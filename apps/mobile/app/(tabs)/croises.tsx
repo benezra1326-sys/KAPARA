@@ -6,7 +6,7 @@ import { Alert, AppState, Linking, Platform, Pressable, RefreshControl, View } f
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
-import { RULES } from '@kapara/config';
+import { crossedVisible, LIMITS, lockCrossed, planFor, RULES } from '@kapara/config';
 import { layout, radius, shadow, space } from '@kapara/design';
 import type { CrossedItem } from '@kapara/shared';
 import { sendPing, useClearCrossed, useCrossed, useCrossedSettings, useSetCrossed } from '../../src/social/api';
@@ -16,6 +16,7 @@ import { Button, columnsFor, DemoBadge, EmptyState, Icon, Screen, Text, useLayou
 import { DEMO_MODE } from '../../src/api/client';
 import { photoSource } from '../../src/demo/images';
 import { imageFade } from '../../src/ui/imageFade';
+import { openPaywall, usePlan } from '../../src/premium/store';
 
 type Perm = 'unknown' | 'granted' | 'denied';
 
@@ -90,7 +91,14 @@ function CrossedList() {
   const { t } = useTranslation();
   const { c } = useTheme();
   const q = useCrossed(true);
-  const items = q.data ?? [];
+  const plan = usePlan();
+  // Most recent first. Past the plan's limit (3 free, 7 Plus, everyone Cercle),
+  // people stay blurred: the API already blanks them, the demo blurs its photo.
+  const current = plan.data?.plan ?? 'free';
+  const limit = crossedVisible(current, plan.data?.isAdmin);
+  const all = lockCrossed(q.data ?? [], limit, false);
+  const open = all.filter((it) => !it.locked);
+  const locked = all.filter((it) => it.locked);
   const { contentWidth } = useLayout();
   // Measured grid width (falls back to the layout estimate before the first layout).
   const [measured, setMeasured] = useState(0);
@@ -98,27 +106,85 @@ function CrossedList() {
   // Portrait cards: 2 columns on phones, up to 5 on desktop, never stretched.
   const cols = Math.max(2, columnsFor(avail, 176, 5));
   const cardWidth = Math.floor((avail - space.md * (cols - 1)) / cols);
+  const grid = { flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: space.lg, gap: space.md, marginBottom: space.xl } as const;
   return (
     <Screen title={t('crossed.title')} subtitle={t('crossed.subtitle')} width="wide"
       refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => void q.refetch()} tintColor={c.accent} />}>
       <DemoNotice />
       <StateLine on />
-      {q.isLoading ? <Loading /> : q.isError ? (
+      {q.isLoading || plan.isLoading ? <Loading /> : q.isError ? (
         <EmptyState title={t('common.offline')} action={{ label: t('common.retry'), onPress: () => void q.refetch() }} />
-      ) : items.length === 0 ? (
+      ) : all.length === 0 ? (
         <EmptyState title={t('crossed.empty')} body={t('crossed.emptyBody')} />
       ) : (
-        <View onLayout={(e) => setMeasured(Math.floor(e.nativeEvent.layout.width) - space.lg * 2)}
-          style={{ flexDirection: 'row', flexWrap: 'wrap', paddingHorizontal: space.lg, gap: space.md, marginBottom: space.xl }}>
-          {items.map((it, i) => (
-            <Animated.View key={it.userId} entering={FadeInDown.delay(60 * Math.min(i, 8)).duration(420)}>
-              <CrossedCard item={it} width={cardWidth} />
-            </Animated.View>
-          ))}
-        </View>
+        <>
+          <View onLayout={(e) => setMeasured(Math.floor(e.nativeEvent.layout.width) - space.lg * 2)} style={grid}>
+            {open.map((it, i) => (
+              <Animated.View key={it.userId} entering={FadeInDown.delay(60 * Math.min(i, 8)).duration(420)}>
+                <CrossedCard item={it} width={cardWidth} />
+              </Animated.View>
+            ))}
+          </View>
+          {locked.length > 0 && limit != null ? (
+            <>
+              <LockedBanner count={locked.length} limit={limit} next={planFor('crossed', current)} />
+              <View style={grid}>
+                {locked.map((it, i) => (
+                  <Animated.View key={it.userId} entering={FadeInDown.delay(60 * Math.min(i + open.length, 8)).duration(420)}>
+                    <LockedCard item={it} width={cardWidth} next={planFor('crossed', current)} />
+                  </Animated.View>
+                ))}
+              </View>
+            </>
+          ) : null}
+        </>
       )}
       <Footer />
     </Screen>
+  );
+}
+
+/** How many more were crossed, and which plan shows them. */
+function LockedBanner({ count, limit, next }: { count: number; limit: number; next: 'free' | 'plus' | 'cercle' }) {
+  const { t } = useTranslation();
+  const { c } = useTheme();
+  return (
+    <View style={{ marginHorizontal: space.lg, marginBottom: space.lg, padding: space.lg, gap: space.md, borderRadius: radius.lg, backgroundColor: c.accentSoft }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+        <Icon name="lock" size={18} color={c.accent} />
+        <Text variant="heading" style={{ flex: 1 }}>{t('crossed.lockedTitle', { count })}</Text>
+      </View>
+      <Text tone="textMuted">{next === 'plus'
+        ? t('crossed.lockedFree', { count: limit, plus: LIMITS.plus.crossedVisible ?? 0 })
+        : t('crossed.lockedPlus', { count: limit })}</Text>
+      <Button label={t('crossed.unlock', { plan: t(`premium.plan.${next}`) })} onPress={() => openPaywall('crossed')} />
+    </View>
+  );
+}
+
+/** A crossing beyond the plan: blurred, nameless, opens the membership page. */
+function LockedCard({ item, width, next }: { item: CrossedItem; width: number; next: 'free' | 'plus' | 'cercle' }) {
+  const { t } = useTranslation();
+  const { c } = useTheme();
+  return (
+    <Pressable onPress={() => openPaywall('crossed')}
+      accessibilityRole="button" accessibilityLabel={t('crossed.lockedCard', { plan: t(`premium.plan.${next}`) })}
+      style={({ pressed }) => [{ width, aspectRatio: 3 / 4, borderRadius: radius.lg, backgroundColor: c.surfaceAlt, overflow: 'hidden',
+        transform: [{ scale: pressed ? 0.98 : 1 }] }, shadow.card]}>
+      {item.photoUrl ? (
+        <Image source={photoSource(item.photoUrl)} style={{ position: 'absolute', width: '100%', height: '100%', transform: [{ scale: 1.15 }] }}
+          contentFit="cover" contentPosition="top" blurRadius={40} accessible={false} />
+      ) : (
+        <LinearGradient colors={[c.accentSoft, c.surfaceAlt]} style={{ position: 'absolute', width: '100%', height: '100%' }} />
+      )}
+      <View style={{ position: 'absolute', inset: 0, backgroundColor: 'rgba(10,10,12,0.25)' }} />
+      <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.sm, padding: space.md }}>
+        <View style={{ width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(255,255,255,0.9)' }}>
+          <Icon name="lock" size={22} color={c.accent} />
+        </View>
+        <Text variant="label" style={{ color: '#FFFFFF', textAlign: 'center' }}>{t('crossed.lockedWith', { plan: t(`premium.plan.${next}`) })}</Text>
+      </View>
+    </Pressable>
   );
 }
 

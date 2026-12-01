@@ -142,6 +142,13 @@ const en: DeepPartial<typeof fr> = {
     best_advice: 'The best advice I’ve been given',
   },
   crossed: {
+    lockedTitle_one: '{{count}} more person crossed',
+    lockedTitle_other: '{{count}} more people crossed',
+    lockedFree: 'The free plan shows your {{count}} latest crossings. Plus shows {{plus}}, Cercle shows everyone.',
+    lockedPlus: 'Plus shows your {{count}} latest crossings. Cercle shows everyone.',
+    unlock: 'See who with {{plan}}',
+    lockedWith: 'Visible with {{plan}}',
+    lockedCard: 'Hidden crossing, visible with {{plan}}. See the plans',
     stateOff: 'Off',
     stateOn: 'On',
     stateOnNote: 'Approximate position, only while the app is open. Never the time, place or distance.',
@@ -1446,6 +1453,7 @@ const en: DeepPartial<typeof fr> = {
     title: 'Meet with more freedom.',
     subtitle: 'Two clear plans. Everything essential stays free, for everyone.',
     reason: {
+      crossed: 'See everyone you crossed paths with.',
       like_one: 'Today’s reaction is sent.',
       like_other: 'Your {{count}} reactions for today are sent.',
       picks_one: 'You’ve seen today’s profile.',
@@ -1473,6 +1481,9 @@ const en: DeepPartial<typeof fr> = {
     month: '/ month',
     recommended: 'Recommended',
     f: {
+      crossed_one: 'Crossed paths: the latest person',
+      crossed_other: 'Crossed paths: the {{count}} latest people',
+      crossedAll: 'Crossed paths: everyone',
       likes_one: '{{count}} reaction a day',
       likes_other: '{{count}} reactions a day',
       likesUnlimited: 'Unlimited reactions',
@@ -1490,6 +1501,7 @@ const en: DeepPartial<typeof fr> = {
     demoPayment: 'Demo: no payment is made. On iPhone, the subscription will go through the App Store and can be cancelled at any time in your settings.',
     compare: 'Compare',
     row: {
+      crossed: 'Crossed paths shown',
       likes: 'Reactions a day',
       picks: 'Profiles a day',
       liveFilters: 'Live: gender and city',
@@ -1501,7 +1513,7 @@ const en: DeepPartial<typeof fr> = {
     },
     liveNote: 'Live is free for everyone: a random match, worldwide. Choosing gender and city is included in Plus and Cercle.',
     alwaysFreeTitle: 'Always free',
-    alwaysFree: 'Your profile, your questions and values-based criteria, Pour toi in your own city, writing to your matches, random Live, Crossed paths and all of safety (block, report, Shabbat mode). What matters to you is never paid for.',
+    alwaysFree: 'Your profile, your questions and values-based criteria, Pour toi in your own city, writing to your matches, random Live, Crossed paths (your 3 latest) and all of safety (block, report, Shabbat mode). What matters to you is never paid for.',
     admin: 'Administrator account: every feature is open, with no limits.',
     adminShort: 'Administrator: everything is open',
     yourPlan: 'Your plan',

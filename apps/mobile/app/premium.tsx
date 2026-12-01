@@ -164,6 +164,7 @@ function PlanCard({ id, selected, onPress, price, recommended }: { id: Paid; sel
   const lines = [
     l.likesPerDay == null ? t('premium.f.likesUnlimited') : t('premium.f.likes', { count: l.likesPerDay }),
     t('premium.f.picks', { count: l.picksPerDay }),
+    l.crossedVisible == null ? t('premium.f.crossedAll') : t('premium.f.crossed', { count: l.crossedVisible }),
     t('premium.f.liveFilters'), t('premium.f.otherCity'),
     t('premium.f.seeLikes'), t('premium.f.rewind'),
     ...(l.discreet ? [t('premium.f.discreet')] : []),
@@ -209,6 +210,7 @@ function Compare({ current }: { current: PlanId }) {
   const rows: [string, (id: PlanId) => number | null | boolean][] = [
     [t('premium.row.likes'), (id) => LIMITS[id].likesPerDay],
     [t('premium.row.picks'), (id) => LIMITS[id].picksPerDay],
+    [t('premium.row.crossed'), (id) => LIMITS[id].crossedVisible],
     [t('premium.row.liveFilters'), (id) => LIMITS[id].liveFilters],
     [t('premium.row.seeLikes'), (id) => LIMITS[id].seeLikes],
     [t('premium.row.rewind'), (id) => LIMITS[id].rewind],
