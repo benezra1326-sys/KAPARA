@@ -169,11 +169,14 @@ function ProfileCard({ m, ringing, disabled, onCall, onCancel }: { m: LiveMember
           <Image source={photoSource(m.photoUrl)} style={{ width: '100%', height: '100%' }} contentFit="cover" contentPosition="top" transition={imageFade(250)}
             accessibilityLabel={m.firstName} />
         ) : null}
-        <View style={{ position: 'absolute', top: space.sm, left: space.sm, flexDirection: 'row', alignItems: 'center', gap: space.xs,
-          paddingHorizontal: space.sm, paddingVertical: 2, borderRadius: radius.pill, backgroundColor: 'rgba(0,0,0,0.45)' }}>
-          <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: c.live }} />
-          <Text variant="caption" style={{ color: '#fff' }}>{t('liveChoose.online')}</Text>
-        </View>
+        {/* « En ligne » only for real members: a fictional profile is never presented as present. */}
+        {!m.isDemo ? (
+          <View style={{ position: 'absolute', top: space.sm, left: space.sm, flexDirection: 'row', alignItems: 'center', gap: space.xs,
+            paddingHorizontal: space.sm, paddingVertical: 2, borderRadius: radius.pill, backgroundColor: 'rgba(0,0,0,0.45)' }}>
+            <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: c.live }} />
+            <Text variant="caption" style={{ color: '#fff' }}>{t('liveChoose.online')}</Text>
+          </View>
+        ) : null}
       </View>
       <View style={{ padding: space.md, gap: space.xs }}>
         <Text variant="bodyStrong" numberOfLines={1}>{`${m.firstName}, ${m.age}`}</Text>

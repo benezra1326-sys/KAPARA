@@ -17,7 +17,7 @@ export interface LiveSearch {
 }
 
 /** How many requests ring at the same time (random search). */
-export const LIVE_PARALLEL_REQUESTS = 3;
+export const LIVE_PARALLEL_REQUESTS = 5;
 /** Live with a choice: how many calls I can make ring at once. */
 export const LIVE_MAX_RINGING = 5;
 

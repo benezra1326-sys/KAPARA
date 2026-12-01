@@ -26,9 +26,18 @@ DEMO_LIVE_ALL.sort((a, b) => Number(PLANNED.has(b.member.userId)) - Number(PLANN
  */
 export function demoLiveMembers(): LiveMember[] {
   const me = meStore.get();
-  return DEMO_LIVE_ALL.filter((x) => seeksMatch(me, x)).map((x) => x.member).slice(0, 12);
+  return DEMO_LIVE_ALL.filter((x) => seeksMatch(me, x)).map((x) => x.member);
 }
+/** How many profiles Live proposes at once (shuffled each time: « Voir d'autres profils »). */
+export const LIVE_SUGGESTIONS = 24;
 export const isDemoLiveMember = (id: string) => DEMO_LIVE_ALL.some((x) => x.member.userId === id);
+
+/** Fisher-Yates: a fair random order (sort with Math.random is biased). */
+function shuffle<T>(a: T[]): T[] {
+  const r = [...a];
+  for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j]!, r[i]!]; }
+  return r;
+}
 
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
@@ -124,7 +133,7 @@ export class DemoTransport implements LiveTransport {
   async liveSuggestions(): Promise<Ack<{ members: LiveMember[] }>> {
     if (!this.settings.liveEnabled) return { ok: false, error: 'live_disabled' };
     const ringing = new Set(this.pending.map((p) => p.peer.userId));
-    return { ok: true, members: demoLiveMembers().filter((m) => !ringing.has(m.userId)).sort(() => Math.random() - 0.5) };
+    return { ok: true, members: shuffle(demoLiveMembers().filter((m) => !ringing.has(m.userId))).slice(0, LIVE_SUGGESTIONS) };
   }
 
   /** A fictional member "rings": some say no after a few seconds, some say yes. */

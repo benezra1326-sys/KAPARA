@@ -173,6 +173,6 @@
       "fait": "Appels : choix vidéo ou audio, réponse en audio seul possible, caméra coupée à tout moment ; vrais appels directs entre deux membres en contact (WebRTC, signalisation Supabase), essayés entre deux navigateurs."
     }
   ],
-  "maj_le": "2026-11-27",
+  "maj_le": "2026-12-01",
   "demo_web": "https://ziv-demo.vercel.app"
 }
