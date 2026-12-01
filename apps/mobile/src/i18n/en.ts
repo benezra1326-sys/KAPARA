@@ -212,6 +212,18 @@ const en: DeepPartial<typeof fr> = {
     filtersLocked: 'With a subscription',
     filtersLockedBody: 'Choosing gender and city is part of the subscription. Without it, requests go out at random, worldwide.',
   },
+  liveSwipe: {
+    title: 'Who is online',
+    body: 'Swipe the profiles. Like starts a video call; {{count}} calls can ring at once, the first to answer wins.',
+    like: 'Like',
+    pass: 'Pass',
+    likeHint: 'Starts a video call. The person chooses whether to answer.',
+    hint: 'Swipe right to call, left to pass.',
+    full: '{{max}} calls are already ringing: wait for an answer or cancel one.',
+    endTitle: 'You have seen everyone online',
+    endBody: 'More members join Live throughout the day.',
+    again: 'See the profiles again',
+  },
   liveChoose: {
     subtitle: 'Who is here now',
     title: 'Want to see each other?',

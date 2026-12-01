@@ -4,7 +4,7 @@ import type { CallMode, CallReportReason, CallSnapshot, LiveMember, LiveSearchFi
 import { IS_PRODUCTION } from '../env';
 import { sb } from '../cloud/client';
 import { cloud } from '../cloud/data';
-import { DemoTransport, isDemoLiveMember } from './demo-transport';
+import { DemoTransport, isDemoLiveMember, LIVE_SUGGESTIONS } from './demo-transport';
 import { RtcSession, rtcSessions } from './rtc';
 import { Emitter, type Ack, type LiveServerEvent, type LiveTransport } from './transport';
 
@@ -109,22 +109,26 @@ export class CloudTransport implements LiveTransport {
   }
 
   async liveSuggestions(filters: LiveSearchFilters): Promise<Ack<{ members: LiveMember[] }>> {
+    const realSide = await this.realSuggestions(filters);
+    if (!this.withDemo) return realSide;
+    // Outside production the screen is never empty: real members online first, then
+    // fictional profiles (badge « démo », simulated call announced) up to a full list.
+    // A failure on the real side (function not installed, network) never hides them.
+    const real = realSide.ok ? realSide.members.filter((m) => !m.isDemo) : [];
+    const demo = await this.demo.liveSuggestions(filters);
+    const fill = (demo.ok ? demo.members : []).filter((m) => !real.some((r) => r.userId === m.userId));
+    return { ok: true, members: [...real, ...fill].slice(0, Math.max(real.length, LIVE_SUGGESTIONS)) };
+  }
+
+  /** Real members present in Live now, at random (database: live_here + live_suggestions). */
+  private async realSuggestions(filters: LiveSearchFilters): Promise<Ack<{ members: LiveMember[] }>> {
     const here = await this.liveHere(filters);
-    let real: LiveMember[] = [];
-    let soon = false;
-    if (here.ok) {
-      const { data, error } = await sb.rpc('live_suggestions', { max_count: 12 });
-      if (error && !missing(error)) return { ok: false, error: 'offline' };
-      soon = !!error;
-      const r = data as { ok: boolean; error?: string; members?: LiveMember[] } | null;
-      if (r && !r.ok) return { ok: false, error: r.error ?? 'unknown' };
-      real = r?.members ?? [];
-    } else if (here.error === 'live_soon') soon = true;
-    else return here;
-    if (!this.withDemo) return soon ? { ok: false, error: 'live_soon' } : { ok: true, members: real };
-    // Real members first; fictional ones fill the list so the screen is never empty in the demo.
-    const demo = await this.demo.liveSuggestions();
-    return { ok: true, members: [...real, ...(demo.ok ? demo.members : [])].slice(0, Math.max(real.length, 8)) };
+    if (!here.ok) return here;
+    const { data, error } = await sb.rpc('live_suggestions', { max_count: LIVE_SUGGESTIONS });
+    if (error) return { ok: false, error: missing(error) ? 'live_soon' : 'offline' };
+    const r = data as { ok: boolean; error?: string; members?: LiveMember[] } | null;
+    if (!r?.ok) return { ok: false, error: r?.error ?? 'unknown' };
+    return { ok: true, members: r.members ?? [] };
   }
 
   async liveCall(peerId: string): Promise<Ack<{ pending: CallSnapshot[] }>> {

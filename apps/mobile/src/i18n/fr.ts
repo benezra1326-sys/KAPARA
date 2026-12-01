@@ -214,6 +214,18 @@ export default {
     filtersLocked: 'Avec l’abonnement',
     filtersLockedBody: 'Choisir le genre et la ville fait partie de l’abonnement. Sans abonnement, les demandes partent au hasard, dans le monde entier.',
   },
+  liveSwipe: {
+    title: 'Qui est en ligne',
+    body: 'Glissez les profils. J’aime lance un appel vidéo ; {{count}} appels peuvent sonner en même temps, le premier qui répond gagne.',
+    like: 'J’aime',
+    pass: 'Passer',
+    likeHint: 'Lance un appel vidéo. La personne choisit de répondre ou non.',
+    hint: 'Glissez à droite pour appeler, à gauche pour passer.',
+    full: '{{max}} appels sonnent déjà : attendez une réponse ou annulez un appel.',
+    endTitle: 'Vous avez vu tous les profils en ligne',
+    endBody: 'D’autres membres arrivent dans le Live au fil de la journée.',
+    again: 'Revoir les profils',
+  },
   liveChoose: {
     subtitle: 'Qui est là maintenant',
     title: 'Envie de vous voir ?',
