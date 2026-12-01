@@ -12,22 +12,20 @@ alter table public.plans add column if not exists direct_messages boolean not nu
 update public.plans set direct_messages = (id in ('plus', 'cercle'));
 
 -- ── Conversations ouvertes par un message direct ──────────────────────────
-alter table public.conversations drop constraint if exists conversations_origin_check;
-alter table public.conversations add constraint conversations_origin_check
-  check (origin in ('like', 'introduction', 'live', 'other', 'direct'));
+-- Une conversation ouverte par un message direct garde origin = 'other' (contrainte
+-- inchangée) et porte opened_by = celui qui a écrit en premier ; l'app la voit 'direct'.
 alter table public.conversations add column if not exists opened_by text references public.members(id) on delete set null;
 
 -- Celui qui a ouvert un message direct attend une réponse avant d'écrire à nouveau.
 create or replace function public.direct_awaiting_reply(conv public.conversations, who text) returns boolean
 language sql stable security definer set search_path = '' as $$
-  select conv.origin = 'direct' and conv.opened_by = who
+  select conv.opened_by is not null and conv.opened_by = who
      and not exists (select 1 from public.messages m where m.conversation_id = conv.id and m.sender_id <> who);
 $$;
 revoke execute on function public.direct_awaiting_reply(public.conversations, text) from public, anon;
 grant execute on function public.direct_awaiting_reply(public.conversations, text) to authenticated;
 
-drop policy if exists "messages : participant écrit si ouverte" on public.messages;
-create policy "messages : participant écrit si ouverte" on public.messages for insert to authenticated
+alter policy "messages : participant écrit si ouverte" on public.messages
   with check (sender_id = (select auth.uid())::text and exists (
     select 1 from public.conversations c where c.id = conversation_id and c.closed_at is null
       and (select auth.uid())::text in (c.a_id, c.b_id)
@@ -152,7 +150,7 @@ begin
       paid := 'credit';
     end if;
     insert into public.conversations (a_id, b_id, origin, opened_by)
-    values (least(me, to_member), greatest(me, to_member), 'direct', me)
+    values (least(me, to_member), greatest(me, to_member), 'other', me)
     returning * into conv;
   end if;
 
@@ -167,12 +165,12 @@ create or replace function public.my_conversations() returns jsonb
 language sql stable security definer set search_path = '' as $$
   select coalesce(jsonb_agg(x order by x->>'sortAt' desc), '[]'::jsonb) from (
     select jsonb_build_object(
-      'id', c.id, 'origin', c.origin, 'createdAt', c.created_at, 'closed', c.closed_at is not null,
+      'id', c.id, 'origin', case when c.opened_by is not null then 'direct' else c.origin end, 'createdAt', c.created_at, 'closed', c.closed_at is not null,
       'other', jsonb_build_object('id', o.id, 'firstName', o.first_name, 'photoUrl', o.photos->0->>'url', 'isDemo', o.is_demo),
       'lastMessage', (select jsonb_build_object('id', mm.id, 'senderId', mm.sender_id, 'mine', mm.sender_id = (auth.uid())::text,
                         'body', mm.body, 'createdAt', mm.created_at)
                       from public.messages mm where mm.conversation_id = c.id order by mm.created_at desc limit 1),
-      'direct', case when c.origin = 'direct' then jsonb_build_object(
+      'direct', case when c.opened_by is not null then jsonb_build_object(
                   'openedByMe', c.opened_by = (auth.uid())::text,
                   'awaitingReply', public.direct_awaiting_reply(c, (auth.uid())::text)) end,
       'sortAt', coalesce((select max(mm.created_at) from public.messages mm where mm.conversation_id = c.id), c.created_at)
