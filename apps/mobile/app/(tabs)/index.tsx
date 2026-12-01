@@ -18,6 +18,7 @@ import { Button, CityButton, CitySheet, EmptyState, Icon, Progress, Screen, Text
 import { ProfileCard } from '../../src/ui/ProfileCard';
 import { PhotoViewer } from '../../src/ui/PhotoViewer';
 import { ReactSheet, type ReactSheetTarget } from '../../src/ui/ReactSheet';
+import { ShareProfileButton } from '../../src/social/ShareButton';
 
 /**
  * "Pour toi": a finite daily selection, one profile at a time, each with the
@@ -123,6 +124,7 @@ export default function ForYou() {
       {rec ? (
         <Animated.View key={rec.profile.id} entering={FadeInDown.duration(400)}>
           <ProfileCard profile={rec.profile} reasons={rec.reasons} onReact={setTarget} onOpenPhoto={setViewing} />
+          <View style={{ marginTop: space.lg }}><ShareProfileButton profileId={rec.profile.id} firstName={rec.profile.firstName} /></View>
         </Animated.View>
       ) : (
         <Animated.View entering={FadeIn.duration(420)}>
