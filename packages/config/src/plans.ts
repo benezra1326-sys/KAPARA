@@ -31,12 +31,14 @@ export interface PlanLimits {
   liveFilters: boolean;
   /** "Pour toi" in another city than one's own (travel, a move to come). */
   otherCity: boolean;
+  /** Write to someone without a match. Free plan: one credit per direct message (see credits.ts). */
+  directMessages: boolean;
 }
 
 export const LIMITS: Record<PlanId, PlanLimits> = {
-  free: { likesPerDay: 20, picksPerDay: 8, liveCallsPerDay: null, seeLikes: false, rewind: false, discreet: false, liveFilters: false, otherCity: false },
-  plus: { likesPerDay: 60, picksPerDay: 20, liveCallsPerDay: null, seeLikes: true, rewind: true, discreet: false, liveFilters: true, otherCity: true },
-  cercle: { likesPerDay: null, picksPerDay: 40, liveCallsPerDay: null, seeLikes: true, rewind: true, discreet: true, liveFilters: true, otherCity: true },
+  free: { likesPerDay: 20, picksPerDay: 8, liveCallsPerDay: null, seeLikes: false, rewind: false, discreet: false, liveFilters: false, otherCity: false, directMessages: false },
+  plus: { likesPerDay: 60, picksPerDay: 20, liveCallsPerDay: null, seeLikes: true, rewind: true, discreet: false, liveFilters: true, otherCity: true, directMessages: true },
+  cercle: { likesPerDay: null, picksPerDay: 40, liveCallsPerDay: null, seeLikes: true, rewind: true, discreet: true, liveFilters: true, otherCity: true, directMessages: true },
 };
 
 /** Monthly price in euros for each commitment (total = monthly × months). */
@@ -61,7 +63,7 @@ export function remaining(limits: PlanLimits, used: Record<QuotaKind, number>, k
 }
 
 /** The cheapest plan that lifts a given limit or unlocks a feature. */
-export function planFor(need: QuotaKind | 'seeLikes' | 'rewind' | 'discreet' | 'picks' | 'liveFilters' | 'otherCity', from: PlanId): PlanId {
+export function planFor(need: QuotaKind | 'seeLikes' | 'rewind' | 'discreet' | 'picks' | 'liveFilters' | 'otherCity' | 'directMessages', from: PlanId): PlanId {
   for (const p of PLAN_ORDER.slice(rank(from) + 1)) {
     const l = LIMITS[p], f = LIMITS[from];
     const better =

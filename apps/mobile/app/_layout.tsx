@@ -78,6 +78,7 @@ function Root() {
         <Stack.Screen name="settings/privacy" />
         <Stack.Screen name="settings/live" options={{ headerShown: true, title: '' }} />
         <Stack.Screen name="premium" options={{ presentation: 'modal', contentStyle: { backgroundColor: palette.night } }} />
+        <Stack.Screen name="credits" options={{ presentation: 'modal', contentStyle: { backgroundColor: palette.night } }} />
         <Stack.Screen name="call/[id]" options={{ presentation: 'fullScreenModal', animation: 'fade', gestureEnabled: false, contentStyle: full }} />
       </Stack>
     </LiveProvider>
