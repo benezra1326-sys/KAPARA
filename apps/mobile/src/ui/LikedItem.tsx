@@ -13,7 +13,7 @@ import { Text } from './Text';
  * garnet capitals and the answer in the display face. `label` says who liked
  * what ("A aimé votre photo", "Vous avez aimé sa réponse"…).
  */
-export function LikedItemQuote({ item, label, comment, size = 'md', mine }: { item: LikedItem | null; label: string; comment?: string | null; size?: 'sm' | 'md'; /** The element is one of mine (a like received). */ mine?: boolean }) {
+export function LikedItemQuote({ item, label, comment, size = 'md', mine, rose }: { item: LikedItem | null; label: string; comment?: string | null; size?: 'sm' | 'md'; /** The element is one of mine (a like received). */ mine?: boolean; /** The like came with a rose. */ rose?: boolean }) {
   const { t } = useTranslation();
   const { c } = useTheme();
   const thumb = size === 'sm' ? { width: 44, height: 55 } : { width: 64, height: 80 };
@@ -21,7 +21,7 @@ export function LikedItemQuote({ item, label, comment, size = 'md', mine }: { it
   return (
     <View style={{ gap: space.sm }} accessible accessibilityLabel={[label, question, item?.kind === 'prompt' ? item.answer : '', comment ?? ''].filter(Boolean).join('. ')}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs }}>
-        <Icon name="heart" size={14} color={c.accent} filled />
+        <Icon name={rose ? 'rose' : 'heart'} size={14} color={c.accent} filled />
         <Text variant="overline" tone="highlight" numberOfLines={1} style={{ flexShrink: 1 }}>{label}</Text>
       </View>
       {item ? (

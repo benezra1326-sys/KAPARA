@@ -10,6 +10,7 @@ export * from './age';
 export * from './support';
 export * from './backend';
 export * from './plans';
+export * from './roses';
 
 export type LocaleCode = 'fr' | 'en' | 'he';
 export const SUPPORTED_LOCALES: LocaleCode[] = ['fr', 'en', 'he'];
