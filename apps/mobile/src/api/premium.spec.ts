@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { canFilterLive, isQuotaError, LIMITS, planFor, remaining, saving, total } from '../premium/plans';
+import { canFilterLive, isQuotaError, LIMITS, planFor, PRICES, remaining, saving, total } from '../premium/plans';
 
 test('free plan: 20 reactions a day, then nothing left; Live never capped', () => {
   assert.equal(remaining(LIMITS.free, { like: 0, liveCall: 0 }, 'like'), 20);
@@ -34,7 +34,9 @@ test('the paywall suggests the cheapest plan that answers the need', () => {
 });
 
 test('prices: longer commitments cost less per month', () => {
-  assert.equal(total('plus', 3), 35.97);
+  assert.equal(total('plus', 3), 31.47);
+  assert.equal(PRICES.plus[1], 12.99);
+  assert.equal(PRICES.cercle[1], 24.99);
   assert.equal(saving('plus', 1), 0);
   assert.ok(saving('cercle', 6) > saving('cercle', 3));
 });
