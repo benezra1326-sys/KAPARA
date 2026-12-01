@@ -1,13 +1,14 @@
 import type { CallMode, CallSnapshot, JoinInfo, LiveMember, LiveMode, LiveSearchFilters, LiveSettings, CallReportReason } from '@kapara/shared';
 import type { LiveTransport } from './transport';
 import { callQuota, type CallContext } from './quota';
+import { LIVE_RINGING_FREE, LIVE_RINGING_PAID } from './demo-transport';
 
 export interface EndedCall { peer: LiveMember; state: 'ended' | 'declined' | 'expired'; durationSec: number; direction: CallSnapshot['direction'] }
 
 /** Live "au hasard": requests sent at random, the first yes starts the call. */
 export interface LiveSearch {
   status: 'idle' | 'searching';
-  /** My requests waiting for an answer (3 at a time). */
+  /** My calls ringing (free 5, paid 10 at a time). */
   pending: CallSnapshot[];
   /** Fictional profiles (announced), when nobody real is in Live. */
   demo: boolean;
@@ -18,8 +19,8 @@ export interface LiveSearch {
 
 /** How many requests ring at the same time (random search). */
 export const LIVE_PARALLEL_REQUESTS = 5;
-/** Live with a choice: how many calls I can make ring at once. */
-export const LIVE_MAX_RINGING = 5;
+/** Live: how many calls I can make ring at once (free 5, paid 10). */
+export const liveMaxRinging = (paid: boolean | null) => (paid ? LIVE_RINGING_PAID : LIVE_RINGING_FREE);
 
 export interface LiveState {
   /** demo = nothing is transmitted. `local` = no server at all (fictional members). */
@@ -135,7 +136,7 @@ export class LiveStore {
   async callMember(m: LiveMember) {
     if (!this.t.liveCall || this.state.call) return false;
     this.patch({ error: null, lastEnded: null });
-    if (this.state.search.pending.length >= LIVE_MAX_RINGING) { this.patch({ error: 'too_many_calls' }); return false; }
+    if (this.state.search.pending.length >= liveMaxRinging(this.state.filtersAllowed)) { this.patch({ error: 'too_many_calls' }); return false; }
     const allowed = await callQuota().check({ mode: 'video', context: 'live' });
     if (!allowed.ok) { this.patch({ error: allowed.reason }); return false; }
     const r = await this.t.liveCall(m.userId).catch(() => ({ ok: false as const, error: 'offline' }));

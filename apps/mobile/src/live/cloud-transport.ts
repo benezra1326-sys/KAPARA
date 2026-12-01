@@ -115,7 +115,7 @@ export class CloudTransport implements LiveTransport {
     // fictional profiles (badge « démo », simulated call announced) up to a full list.
     // A failure on the real side (function not installed, network) never hides them.
     const real = realSide.ok ? realSide.members.filter((m) => !m.isDemo) : [];
-    const demo = await this.demo.liveSuggestions();
+    const demo = await this.demo.liveSuggestions(filters);
     const fill = (demo.ok ? demo.members : []).filter((m) => !real.some((r) => r.userId === m.userId));
     return { ok: true, members: [...real, ...fill].slice(0, Math.max(real.length, LIVE_SUGGESTIONS)) };
   }
