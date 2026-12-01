@@ -1,4 +1,4 @@
-import { Redirect, useFocusEffect } from 'expo-router';
+import { Redirect, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { ScrollView, View, type ViewStyle } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
@@ -48,7 +48,9 @@ export default function Welcome() {
   const { isDesktop, isPhone } = useLayout();
   const status = useAuthStatus();
   const onboarded = useMe((s) => s.onboarded);
-  const [intent, setIntent] = useState<SignInIntent | null>(null);
+  // A shared profile (/s/…) sends visitors here with the choice already made.
+  const params = useLocalSearchParams<{ intent?: string }>();
+  const [intent, setIntent] = useState<SignInIntent | null>(params.intent === 'create' || params.intent === 'signin' ? params.intent : null);
   // The sheet is a modal: close it when another screen opens ("Continuer avec l'adresse email"),
   // or it stays on top of that screen on the web.
   useFocusEffect(useCallback(() => () => setIntent(null), []));

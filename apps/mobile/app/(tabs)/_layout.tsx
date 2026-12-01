@@ -1,9 +1,10 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { Redirect, Tabs } from 'expo-router';
+import { Redirect, router, Tabs } from 'expo-router';
 import { useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useAuthStatus } from '../../src/account';
-import { meStore } from '../../src/me/store';
+import { meStore, useMe } from '../../src/me/store';
+import { pendingShare } from '../../src/social/share';
 import { useTheme } from '../../src/theme';
 import { AppNav, useLayout } from '../../src/ui';
 
@@ -16,6 +17,12 @@ export default function TabsLayout() {
   const { isDesktop } = useLayout();
   const status = useAuthStatus();
   const qc = useQueryClient();
+  const onboarded = useMe((s) => s.onboarded);
+  // A profile shared by a friend before sign-up: opened once the profile is ready.
+  useEffect(() => {
+    if (status !== 'signedIn' || !onboarded) return;
+    void pendingShare.get().then((token) => { if (token) router.push({ pathname: '/s/[token]', params: { token } }); });
+  }, [status, onboarded]);
   // Signed out (by the member, or because the session expired): nothing of the
   // previous account stays in memory.
   useEffect(() => { if (status === 'signedOut') { qc.clear(); meStore.reset(); } }, [status, qc]);

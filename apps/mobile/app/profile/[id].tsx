@@ -15,10 +15,11 @@ import { Button, EmptyState, Screen, Text } from '../../src/ui';
 import { ProfileCard } from '../../src/ui/ProfileCard';
 import { PhotoViewer } from '../../src/ui/PhotoViewer';
 import { ReactSheet, type ReactSheetTarget } from '../../src/ui/ReactSheet';
+import { ShareProfileButton } from '../../src/social/ShareButton';
 
 /** Full profile, opened from Croisés, Live, messages or an introduction. */
 export default function Profile() {
-  const { id, from } = useLocalSearchParams<{ id: string; from?: string }>();
+  const { id, from, by } = useLocalSearchParams<{ id: string; from?: string; by?: string }>();
   const { t } = useTranslation();
   const { c } = useTheme();
   const q = useProfile(id);
@@ -45,13 +46,20 @@ export default function Profile() {
           <Text variant="caption" tone="textMuted">{t('liked.likeBackHint', { name: p.firstName })}</Text>
         </View>
       ) : null}
+      {from === 'share' && !notice ? (
+        <View style={{ marginHorizontal: space.lg, marginBottom: space.lg, padding: space.lg, gap: space.xs, borderRadius: radius.lg, backgroundColor: c.accentSoft }}>
+          <Text variant="label">{by ? t('share.arrivedTitle', { by, name: p.firstName }) : t('share.arrivedTitleAnon', { name: p.firstName })}</Text>
+          <Text variant="caption" tone="textMuted">{t('share.arrivedHint', { name: p.firstName })}</Text>
+        </View>
+      ) : null}
       <ProfileCard profile={p} onReact={setTarget} onOpenPhoto={setViewing} />
       <PhotoViewer profile={p} index={viewing} onClose={() => setViewing(null)}
         onReact={(photoId) => { setViewing(null); setTarget({ kind: 'photo', id: photoId }); }} />
       <ReactSheet profile={p} target={target} onClose={() => setTarget(null)}
         onDone={(matched) => { setTarget(null); setNotice(matched ? t('pick.matched', { name: p.firstName }) : t(CLOUD ? (p.isDemo ? 'cloud.sentToDemo' : 'pick.sent') : DEMO_MODE ? 'pick.sentDemo' : 'pick.sent')); }} />
       {p.id !== 'me' ? (
-        <View style={{ alignItems: 'center', marginVertical: space.xl }}>
+        <View style={{ alignItems: 'center', marginVertical: space.xl, gap: space.sm }}>
+          <ShareProfileButton profileId={p.id} firstName={p.firstName} kind="secondary" />
           <Button kind="ghost" label={t('beta.report.profile', { name: p.firstName })}
             onPress={() => router.push({ pathname: '/safety/report', params: { userId: p.id, name: p.firstName, context: 'profile' } })} />
         </View>
