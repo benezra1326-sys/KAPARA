@@ -2,7 +2,7 @@ import {
   Body, Controller, Delete, ForbiddenException, Get, HttpCode, Injectable, Logger, Module, OnModuleDestroy, OnModuleInit,
   Param, Post, Put, UseGuards,
 } from '@nestjs/common';
-import { RULES } from '@kapara/config';
+import { LIMITS, RULES, lockCrossed, type PlanId } from '@kapara/config';
 import {
   CrossedPing, CrossedSettings, SensitiveZoneCreate, crossedTimes,
   type CrossedItem, type SensitiveZone,
@@ -16,6 +16,8 @@ import { ShabbatService } from '../shabbat/shabbat.module';
 
 import { ageOn as ageOf } from '../common/age';
 const MIN_PING_GAP_SECONDS = 5 * 60;
+// No purchase is validated by the server yet: every member is on the free plan (see discovery).
+const MEMBER_PLAN: PlanId = 'free';
 
 /**
  * Snap to the metric grid, as SQL. Arguments are positional parameter
@@ -106,7 +108,8 @@ class CrossedController {
       select: { id: true, isDemo: true, verifiedAt: true, profile: { select: { firstName: true, birthDate: true, photos: { orderBy: { position: 'asc' }, take: 1 } } } },
     });
     const byId = new Map(users.map((u) => [u.id, u]));
-    return rows.flatMap((r) => {
+    // Most recent first; past the plan's limit, the person stays locked (no name, no photo).
+    return lockCrossed(rows.flatMap((r) => {
       const u = byId.get(r.userId);
       if (!u?.profile) return [];
       return [{
@@ -114,7 +117,7 @@ class CrossedController {
         photoUrl: u.profile.photos[0]?.url ?? null, isDemo: u.isDemo, verified: Boolean(u.verifiedAt),
         times: crossedTimes(Number(r.days)),
       }];
-    });
+    }), LIMITS[MEMBER_PLAN].crossedVisible);
   }
 
   /** Erase my samples now (the feature stays on). */

@@ -144,6 +144,13 @@ export default {
     best_advice: 'Le meilleur conseil qu’on m’ait donné',
   },
   crossed: {
+    lockedTitle_one: '{{count}} autre personne croisée',
+    lockedTitle_other: '{{count}} autres personnes croisées',
+    lockedFree: 'La formule gratuite montre vos {{count}} derniers croisements. Plus en montre {{plus}}, Cercle montre tout le monde.',
+    lockedPlus: 'Plus montre vos {{count}} derniers croisements. Cercle montre tout le monde.',
+    unlock: 'Voir qui avec {{plan}}',
+    lockedWith: 'Visible avec {{plan}}',
+    lockedCard: 'Personne croisée masquée, visible avec {{plan}}. Voir les formules',
     stateOff: 'Désactivé',
     stateOn: 'Activé',
     stateOnNote: 'Position approximative, seulement quand l’app est ouverte. Jamais l’heure, le lieu ni la distance.',
@@ -1436,6 +1443,7 @@ export default {
     title: 'Rencontrez avec plus de liberté.',
     subtitle: 'Deux formules claires. Tout l’essentiel reste gratuit, pour tout le monde.',
     reason: {
+      crossed: 'Voyez toutes les personnes que vous avez croisées.',
       like_one: 'Votre réaction du jour est envoyée.',
       like_other: 'Vos {{count}} réactions du jour sont envoyées.',
       picks_one: 'Vous avez vu votre profil du jour.',
@@ -1463,6 +1471,9 @@ export default {
     month: '/ mois',
     recommended: 'Conseillé',
     f: {
+      crossed_one: 'Croisés : la dernière personne croisée',
+      crossed_other: 'Croisés : les {{count}} dernières personnes croisées',
+      crossedAll: 'Croisés : toutes les personnes croisées',
       likes_one: '{{count}} réaction par jour',
       likes_other: '{{count}} réactions par jour',
       likesUnlimited: 'Réactions illimitées',
@@ -1480,6 +1491,7 @@ export default {
     demoPayment: 'Démonstration : aucun paiement n’est effectué. Sur iPhone, l’abonnement passera par l’App Store et se résiliera à tout moment dans vos réglages.',
     compare: 'Comparer',
     row: {
+      crossed: 'Personnes croisées visibles',
       likes: 'Réactions par jour',
       picks: 'Profils par jour',
       liveFilters: 'Live : sexe et ville au choix',
@@ -1491,7 +1503,7 @@ export default {
     },
     liveNote: 'Le Live est gratuit pour tous : une rencontre au hasard, dans le monde entier. Choisir le sexe et la ville est inclus dans Plus et Cercle.',
     alwaysFreeTitle: 'Toujours gratuit',
-    alwaysFree: 'Votre profil, vos questions et vos critères de valeurs, Pour toi dans votre ville, écrire à vos matchs, le Live aléatoire, les Croisés et toute la sécurité (blocage, signalement, mode Shabbat). Ce qui compte pour vous ne se paie pas.',
+    alwaysFree: 'Votre profil, vos questions et vos critères de valeurs, Pour toi dans votre ville, écrire à vos matchs, le Live aléatoire, les Croisés (vos 3 derniers croisements) et toute la sécurité (blocage, signalement, mode Shabbat). Ce qui compte pour vous ne se paie pas.',
     admin: 'Compte administrateur : toutes les fonctions sont ouvertes, sans limite.',
     adminShort: 'Administrateur : tout est ouvert',
     yourPlan: 'Votre formule',
