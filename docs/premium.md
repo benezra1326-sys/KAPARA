@@ -13,7 +13,7 @@ Ce qui est limité, **par jour** (remise à zéro à minuit, heure locale du mem
 | Voir qui vous a remarqué | nombre seulement | oui | oui |
 | Revenir sur un profil passé | non | oui | oui |
 | Mode discret (visible seulement des personnes remarquées) | non | non | oui |
-| Prix par mois (1 / 3 / 6 mois) | 0 € | 14,99 / 11,99 / 9,99 € | 29,99 / 23,99 / 19,99 € |
+| Prix par mois (1 / 3 / 6 mois) | 0 € | 12,99 / 10,49 / 8,99 € | 24,99 / 19,99 / 16,99 € |
 
 Le Live est gratuit et illimité pour tous, en appariement aléatoire mondial. Choisir le sexe et la ville est inclus dans Plus et Cercle, pour tout le monde sans exception selon le sexe (`can_filter_live()`, choix d'Avishay du 23/11 : un prix selon le sexe pose un risque juridique dans l'UE).
 

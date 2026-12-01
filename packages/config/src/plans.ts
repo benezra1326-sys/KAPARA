@@ -46,8 +46,8 @@ export const LIMITS: Record<PlanId, PlanLimits> = {
 
 /** Monthly price in euros for each commitment (total = monthly × months). */
 export const PRICES: Record<Exclude<PlanId, 'free'>, Record<Months, number>> = {
-  plus: { 1: 14.99, 3: 11.99, 6: 9.99 },
-  cercle: { 1: 29.99, 3: 23.99, 6: 19.99 },
+  plus: { 1: 12.99, 3: 10.49, 6: 8.99 },
+  cercle: { 1: 24.99, 3: 19.99, 6: 16.99 },
 };
 
 export const PLAN_ORDER: PlanId[] = ['free', 'plus', 'cercle'];
