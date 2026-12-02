@@ -16,6 +16,7 @@ import { ProfileCard } from '../../src/ui/ProfileCard';
 import { PhotoViewer } from '../../src/ui/PhotoViewer';
 import { ReactSheet, type ReactSheetTarget } from '../../src/ui/ReactSheet';
 import { ShareProfileButton } from '../../src/social/ShareButton';
+import { DirectMessage } from '../../src/ui/DirectMessage';
 
 /** Full profile, opened from Croisés, Live, messages or an introduction. */
 export default function Profile() {
@@ -57,6 +58,7 @@ export default function Profile() {
         onReact={(photoId) => { setViewing(null); setTarget({ kind: 'photo', id: photoId }); }} />
       <ReactSheet profile={p} target={target} onClose={() => setTarget(null)}
         onDone={(matched) => { setTarget(null); setNotice(matched ? t('pick.matched', { name: p.firstName }) : t(CLOUD ? (p.isDemo ? 'cloud.sentToDemo' : 'pick.sent') : DEMO_MODE ? 'pick.sentDemo' : 'pick.sent')); }} />
+      {p.id !== 'me' ? <DirectMessage profileId={p.id} name={p.firstName} isDemo={p.isDemo} /> : null}
       {p.id !== 'me' ? (
         <View style={{ alignItems: 'center', marginVertical: space.xl, gap: space.sm }}>
           <ShareProfileButton profileId={p.id} firstName={p.firstName} kind="secondary" />
