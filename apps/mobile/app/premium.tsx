@@ -119,6 +119,17 @@ export default function Premium() {
                 <Text variant="overline" style={{ color: N.subtle }}>{t('premium.alwaysFreeTitle')}</Text>
                 <Text style={{ color: N.muted }}>{t('premium.alwaysFree')}</Text>
               </View>
+
+              <Pressable onPress={() => router.push('/roses')} accessibilityRole="button" accessibilityLabel={`${t('roses.title')}. ${t('roses.premiumNote')}`}
+                style={({ pressed }) => ({ marginHorizontal: space.lg, marginTop: space.xl, borderRadius: radius.lg, borderWidth: 1, borderColor: N.line, padding: space.lg,
+                  flexDirection: 'row', gap: space.md, alignItems: 'center', backgroundColor: pressed ? N.card : 'transparent' })}>
+                <Icon name="rose" size={22} color={N.sand} filled />
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text style={{ color: N.text, fontFamily: fonts.bodySemibold }}>{t('roses.title')}</Text>
+                  <Text variant="caption" style={{ color: N.muted }}>{t('roses.premiumNote')}</Text>
+                </View>
+                <Icon name="chevron" size={18} color={N.subtle} />
+              </Pressable>
             </>
           )}
         </View>

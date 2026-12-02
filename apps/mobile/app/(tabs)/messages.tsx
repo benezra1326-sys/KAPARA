@@ -18,6 +18,7 @@ export default function Messages() {
   const pending = (inbox.data ?? []).filter((i) => i.myAnswer === 'pending').length;
   const likes = useLikesInbox();
   const noticed = likes.data?.count ?? 0;
+  const roses = likes.data?.roses ?? 0;
 
   return (
     <Screen title={t('messages.title')} subtitle={t('messages.subtitle')}
@@ -25,15 +26,17 @@ export default function Messages() {
       <DemoNotice real />
       {noticed > 0 ? (
         <Pressable onPress={() => router.push('/likes')} accessibilityRole="button"
-          style={({ pressed }) => ({ marginHorizontal: space.lg, marginBottom: space.lg, padding: space.lg, borderRadius: radius.lg, borderWidth: 1, borderColor: c.border, opacity: pressed ? 0.85 : 1, flexDirection: 'row', alignItems: 'center', gap: space.md })}>
+          style={({ pressed }) => ({ marginHorizontal: space.lg, marginBottom: space.lg, padding: space.lg, borderRadius: radius.lg, borderWidth: roses > 0 ? 1.5 : 1, borderColor: roses > 0 ? c.accent : c.border, opacity: pressed ? 0.85 : 1, flexDirection: 'row', alignItems: 'center', gap: space.md })}>
           <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name="heart" size={20} color={c.accent} filled />
+            <Icon name={roses > 0 ? 'rose' : 'heart'} size={20} color={c.accent} filled />
           </View>
           <View style={{ flex: 1 }}>
             <Text variant="bodyStrong">{t('premium.likesCount', { count: noticed })}</Text>
-            <Text variant="caption" tone="textMuted">{likes.data?.locked ? t('premium.likesLockedShort') : t('premium.likesOpen')}</Text>
+            <Text variant="caption" tone={roses > 0 ? 'highlight' : 'textMuted'}>
+              {roses > 0 ? t('roses.inboxHint', { count: roses }) : likes.data?.locked ? t('premium.likesLockedShort') : t('premium.likesOpen')}
+            </Text>
           </View>
-          <Icon name={likes.data?.locked ? 'lock' : 'chevron'} size={20} color={c.textMuted} />
+          <Icon name={likes.data?.locked && roses === 0 ? 'lock' : 'chevron'} size={20} color={c.textMuted} />
         </Pressable>
       ) : null}
       {pending > 0 ? (
