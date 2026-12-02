@@ -55,6 +55,38 @@ export const PRICES: Record<Exclude<PlanId, 'free'>, Record<Months, number>> = {
 export const PLAN_ORDER: PlanId[] = ['free', 'plus', 'cercle'];
 export const rank = (p: PlanId) => PLAN_ORDER.indexOf(p);
 
+/**
+ * Subscription lengths, as on Hinge (Avishay, 02/12): one week, one, three or
+ * six months. The longer, the cheaper per month. The week is a trial: dearer
+ * per day, nothing to commit. Roses stay sold on their own (roses.ts).
+ * Same list as subscribe_demo_term() in the Supabase base.
+ */
+export type Term = '1w' | '1m' | '3m' | '6m';
+export const TERMS: Term[] = ['1w', '1m', '3m', '6m'];
+/** Months covered by each length (the week is 0: it is counted in days). */
+export const TERM_MONTHS: Record<Term, 0 | Months> = { '1w': 0, '1m': 1, '3m': 3, '6m': 6 };
+
+/** Price of one week, in euros (proposal, to validate). */
+export const WEEK_PRICES: Record<Exclude<PlanId, 'free'>, number> = { plus: 5.99, cercle: 11.99 };
+
+/** Total charged for a length, in euros. */
+export const termPrice = (plan: Exclude<PlanId, 'free'>, term: Term) => {
+  const m = TERM_MONTHS[term];
+  return m === 0 ? WEEK_PRICES[plan] : total(plan, m);
+};
+
+/** What it comes to per month (one week shows its own weekly price instead). */
+export const termMonthly = (plan: Exclude<PlanId, 'free'>, term: Term) => {
+  const m = TERM_MONTHS[term];
+  return m === 0 ? null : PRICES[plan][m];
+};
+
+/** Saving against paying month by month, in whole percent (0 for one week or one month). */
+export const termSaving = (plan: Exclude<PlanId, 'free'>, term: Term) => {
+  const m = TERM_MONTHS[term];
+  return m === 0 ? 0 : saving(plan, m);
+};
+
 /** Total charged for a commitment, rounded to the cent. */
 export const total = (plan: Exclude<PlanId, 'free'>, months: Months) => Math.round(PRICES[plan][months] * months * 100) / 100;
 
