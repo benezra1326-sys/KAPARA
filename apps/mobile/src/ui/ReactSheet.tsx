@@ -17,6 +17,8 @@ import { Text } from './Text';
 import { photoSource } from '../demo/images';
 import { isQuotaError, remaining } from '../premium/plans';
 import { openPaywall, usePlan } from '../premium/store';
+import { isNoRoseError } from '@kapara/config';
+import { isRoseAlreadySent, openRoses, rosesLeft, useRoses, useSendRose } from '../premium/roses';
 
 /** What the sheet opens on: one element, or the choice among all of them. */
 export type ReactSheetTarget = ReactTarget | 'choose';
@@ -37,9 +39,12 @@ export function ReactSheet({ profile, target, onClose, onDone }: { profile?: Pro
   const send = useSendLike();
   const plan = usePlan();
   const left = plan.data ? remaining(plan.data.limits, plan.data.used, 'like') : null;
+  const roses = useRoses();
+  const sendRose = useSendRose();
+  const roseCount = roses.data ? rosesLeft(roses.data) : null;
   useEffect(() => {
     if (!target) return;
-    setComment(''); send.reset();
+    setComment(''); send.reset(); sendRose.reset();
     setPicked(target === 'choose' ? null : target);
   }, [target]); // eslint-disable-line react-hooks/exhaustive-deps
 
@@ -56,6 +61,18 @@ export function ReactSheet({ profile, target, onClose, onDone }: { profile?: Pro
       onError: (e) => { if (isQuotaError(e)) { onClose(); openPaywall('like'); } },
     });
   };
+
+  // A rose: the like goes first in their list, set apart. One free each month, more to buy.
+  const submitRose = () => {
+    if (!profile || !picked) return;
+    if (roseCount === 0) { onClose(); openRoses(); return; }
+    sendRose.mutate({ toProfileId: profile.id, target: picked, comment: comment.trim() || undefined }, {
+      onSuccess: (r) => onDone(r.matched),
+      onError: (e) => { if (isNoRoseError(e)) { onClose(); openRoses(); } },
+    });
+  };
+  const roseError = sendRose.isError && !isNoRoseError(sendRose.error)
+    ? (isRoseAlreadySent(sendRose.error) ? t('roses.alreadySent', { name }) : t('pick.sendError')) : null;
 
   const quota = left != null ? (
     <Text variant="caption" tone="textSubtle" accessibilityLiveRegion="polite">
@@ -117,25 +134,36 @@ export function ReactSheet({ profile, target, onClose, onDone }: { profile?: Pro
           </Pressable>
         ) : null}
       </View>
-      {photo ? (
-        <View style={{ alignSelf: 'center', width: '62%', maxWidth: 260, aspectRatio: 4 / 5, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: c.surfaceAlt }}>
-          <Image source={photoSource(photo.url)} style={{ width: '100%', height: '100%' }} contentFit="cover" contentPosition="top" accessibilityLabel={photo.caption ?? t('pick.aboutPhoto')} />
-          <View style={{ position: 'absolute', end: space.sm, bottom: space.sm, width: 40, height: 40, borderRadius: 20, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name="heart" size={20} color={c.accent} filled />
+      {/* The element and the word scroll; the two buttons stay in view on a small phone. */}
+      <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ gap: space.lg }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled">
+        {photo ? (
+          <View style={{ alignSelf: 'center', width: '46%', maxWidth: 220, aspectRatio: 4 / 5, borderRadius: radius.lg, overflow: 'hidden', backgroundColor: c.surfaceAlt }}>
+            <Image source={photoSource(photo.url)} style={{ width: '100%', height: '100%' }} contentFit="cover" contentPosition="top" accessibilityLabel={photo.caption ?? t('pick.aboutPhoto')} />
+            <View style={{ position: 'absolute', end: space.sm, bottom: space.sm, width: 40, height: 40, borderRadius: 20, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center' }}>
+              <Icon name="heart" size={20} color={c.accent} filled />
+            </View>
           </View>
-        </View>
-      ) : prompt ? (
-        <View style={{ backgroundColor: c.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: c.border, padding: space.xl, gap: space.sm }}>
-          <Text variant="overline" tone="highlight">{t(`prompts.${prompt.id}`, { defaultValue: prompt.id })}</Text>
-          <Text variant="quote" numberOfLines={5} style={{ fontSize: 22, lineHeight: 29 }}>{prompt.answer}</Text>
-        </View>
-      ) : null}
-      <Field label={t('pick.commentLabel')} placeholder={t('forYou.commentPlaceholder')} value={comment} onChangeText={setComment}
-        maxLength={200} multiline counter hint={t('liked.commentHint', { name })} />
-      {send.isError && !isQuotaError(send.error) ? <Text variant="caption" style={{ color: c.danger }}>{t('pick.sendError')}</Text> : null}
-      {DEMO_MODE && !CLOUD ? <Text variant="caption" tone="textSubtle">{t('pick.demoSend')}</Text> : null}
+        ) : prompt ? (
+          <View style={{ backgroundColor: c.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: c.border, padding: space.xl, gap: space.sm }}>
+            <Text variant="overline" tone="highlight">{t(`prompts.${prompt.id}`, { defaultValue: prompt.id })}</Text>
+            <Text variant="quote" numberOfLines={5} style={{ fontSize: 22, lineHeight: 29 }}>{prompt.answer}</Text>
+          </View>
+        ) : null}
+        <Field label={t('pick.commentLabel')} placeholder={t('forYou.commentPlaceholder')} value={comment} onChangeText={setComment}
+          maxLength={200} multiline counter hint={t('liked.commentHint', { name })} />
+        {send.isError && !isQuotaError(send.error) ? <Text variant="caption" style={{ color: c.danger }}>{t('pick.sendError')}</Text> : null}
+        {DEMO_MODE && !CLOUD ? <Text variant="caption" tone="textSubtle">{t('pick.demoSend')}</Text> : null}
+      </ScrollView>
       {quota}
-      <Button kind="accent" icon={left === 0 ? undefined : 'heart'} label={left === 0 ? t('premium.seePlans') : comment.trim() ? t('liked.sendWithWord') : t('liked.sendLike')} onPress={submit} loading={send.isPending} />
+      <Button kind="accent" icon={left === 0 ? undefined : 'heart'} label={left === 0 ? t('premium.seePlans') : comment.trim() ? t('liked.sendWithWord') : t('liked.sendLike')} onPress={submit} loading={send.isPending} disabled={sendRose.isPending} />
+      <View style={{ gap: space.xs }}>
+        <Button kind="secondary" icon="rose" onPress={submitRose} loading={sendRose.isPending} disabled={send.isPending}
+          label={roseCount === 0 ? t('roses.getMore') : t('roses.send')}
+          accessibilityHint={t('roses.sendHint', { name })} />
+        <Text variant="caption" tone="textSubtle" style={{ textAlign: 'center' }} accessibilityLiveRegion="polite">
+          {roseError ?? (roseCount == null ? t('roses.sendHint', { name }) : roseCount > 0 ? t('roses.left', { count: roseCount }) : t('roses.noneLeft'))}
+        </Text>
+      </View>
     </Sheet>
   );
 }

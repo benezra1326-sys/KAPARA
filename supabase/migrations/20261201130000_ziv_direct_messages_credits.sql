@@ -126,18 +126,23 @@ begin
   if not exists (select 1 from public.members where id = me and onboarded and not suspended) then
     raise exception 'profile_incomplete' using errcode = '42501';
   end if;
-  if not exists (select 1 from public.visible_members() v where v.id = to_member) then
+  if exists (select 1 from public.blocks b where (b.blocker_id = me and b.blocked_id = to_member) or (b.blocker_id = to_member and b.blocked_id = me)) then
     raise exception 'not_visible' using errcode = '42501';
-  end if;
-  if exists (select 1 from public.members where id = to_member and is_demo) then
-    raise exception 'demo_profile' using errcode = 'P0001';
   end if;
 
   select * into conv from public.conversations c where c.a_id = least(me, to_member) and c.b_id = greatest(me, to_member) for update;
   if found then
+    -- Conversation déjà ouverte : on y écrit comme d'habitude (gratuit).
     if conv.closed_at is not null then raise exception 'conversation_closed' using errcode = 'P0001'; end if;
     if public.direct_awaiting_reply(conv, me) then raise exception 'wait_for_reply' using errcode = 'P0001'; end if;
   else
+    -- Nouveau message direct : seulement vers un profil visible, jamais un profil de démonstration.
+    if not exists (select 1 from public.visible_members() v where v.id = to_member) then
+      raise exception 'not_visible' using errcode = '42501';
+    end if;
+    if exists (select 1 from public.members where id = to_member and is_demo) then
+      raise exception 'demo_profile' using errcode = 'P0001';
+    end if;
     included := public.is_admin() or coalesce((select p.direct_messages from public.plans p where p.id = public.my_plan_id()), false);
     if included then
       paid := 'plan';

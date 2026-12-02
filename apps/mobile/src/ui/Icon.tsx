@@ -5,7 +5,7 @@ export type IconName =
   // Navigation
   | 'forYou' | 'crossed' | 'live' | 'messages' | 'me'
   // Actions and states
-  | 'heart' | 'close' | 'back' | 'chevron' | 'check' | 'lock' | 'eye' | 'pin' | 'sparkle' | 'info' | 'settings'
+  | 'heart' | 'rose' | 'close' | 'back' | 'chevron' | 'check' | 'lock' | 'eye' | 'pin' | 'sparkle' | 'info' | 'settings' | 'share'
   // Calls
   | 'mic' | 'micOff' | 'video' | 'videoOff' | 'flip' | 'phone' | 'hangup' | 'shield' | 'audio';
 
@@ -45,6 +45,13 @@ export function Icon({ name, size = 24, color, filled }: { name: IconName; size?
         </>
       ) : null}
       {name === 'heart' ? <Path d="M12 20s-7.5-4.6-7.5-10.1A4.4 4.4 0 0 1 12 7.2a4.4 4.4 0 0 1 7.5 2.7C19.5 15.4 12 20 12 20Z" {...fillIf} /> : null}
+      {name === 'rose' ? (
+        <>
+          <Path d="M12 12.6c-3 0-4.9-2-4.9-4.6 0-1.5.6-2.9 1.6-3.7.9.6 1.9.8 3.3.4 1.4.4 2.4.2 3.3-.4 1 .8 1.6 2.2 1.6 3.7 0 2.6-1.9 4.6-4.9 4.6Z" {...fillIf} />
+          {filled ? null : <Path d="M10 7.2c.6 1 2.4 1.3 3.6.4M12 4.5v2.6" {...p} />}
+          <Path d="M12 12.6V21M12 17.2c-1.2-1.7-2.9-2.3-4.6-2 .4 1.8 2.3 2.8 4.6 2Z" {...p} />
+        </>
+      ) : null}
       {name === 'close' ? <Path d="M6 6l12 12M18 6 6 18" {...p} /> : null}
       {name === 'back' ? <Path d="M15 5l-7 7 7 7" {...p} /> : null}
       {name === 'chevron' ? <Path d="m9 5 7 7-7 7" {...p} /> : null}
@@ -65,6 +72,12 @@ export function Icon({ name, size = 24, color, filled }: { name: IconName; size?
         <>
           <Path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z" {...p} />
           <Circle cx={12} cy={10} r={2.3} {...p} />
+        </>
+      ) : null}
+      {name === 'share' ? (
+        <>
+          <Path d="M12 3.5v11M8 7.5l4-4 4 4" {...p} />
+          <Path d="M8.5 10.5H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1.5" {...p} />
         </>
       ) : null}
       {name === 'info' ? (

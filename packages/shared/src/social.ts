@@ -32,6 +32,8 @@ export const CrossedItem = z.object({
   isDemo: z.boolean(),
   verified: z.boolean(),
   times: z.enum(['once', 'several']),
+  /** Beyond the member's plan (see LIMITS.crossedVisible): shown blurred, without name. */
+  locked: z.boolean().optional(),
 });
 export type CrossedItem = z.infer<typeof CrossedItem>;
 

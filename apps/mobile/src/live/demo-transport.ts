@@ -2,9 +2,11 @@ import { RULES } from '@kapara/config';
 import type { CallMode, CallSnapshot, CallState, LiveMember, LiveSearchFilters, LiveSettings, LiveStatus } from '@kapara/shared';
 import { DEMO_PICKS, DEMO_PROFILES } from '../demo/profiles';
 import { DEMO_PEOPLE, DEMO_VIEWER_KEY, demoUserId } from '../demo/people';
-import { meStore } from '../me/store';
-import { seeksMatch } from '../me/seeks';
 import { Emitter, type Ack, type LiveServerEvent, type LiveTransport } from './transport';
+
+/** Calls that can ring at once in Live: free 5, paid 10 (Avishay, 01/12). Same as public.live_max_ringing(). */
+export const LIVE_RINGING_FREE = 5;
+export const LIVE_RINGING_PAID = 10;
 
 /** Every fictional member Live can show (always flagged isDemo), with who they are and who they seek. */
 const DEMO_LIVE_ALL = DEMO_PEOPLE.filter((p) => p.key !== DEMO_VIEWER_KEY).map((p) => {
@@ -20,15 +22,26 @@ const PLANNED = new Set(DEMO_PICKS.map((r) => r.profile.id));
 DEMO_LIVE_ALL.sort((a, b) => Number(PLANNED.has(b.member.userId)) - Number(PLANNED.has(a.member.userId)));
 
 /**
- * Fictional members shown in Live, following "Je recherche" both ways
- * (a man seeking women sees women seeking men, a man seeking men sees men
- * seeking men). Same rule as the database (public.seeks_match).
+ * Fictional members shown in Live. Live shows everyone online (Avishay, 01/12):
+ * no "Je recherche" here; only paid filters (gender, city) narrow it.
+ * Same rule as the database (public.live_can_call).
  */
-export function demoLiveMembers(): LiveMember[] {
-  const me = meStore.get();
-  return DEMO_LIVE_ALL.filter((x) => seeksMatch(me, x)).map((x) => x.member).slice(0, 12);
+export function demoLiveMembers(filters: LiveSearchFilters = {}): LiveMember[] {
+  return DEMO_LIVE_ALL
+    .filter((x) => !filters.gender || x.gender === filters.gender)
+    .filter((x) => !filters.regionCode || x.member.regionCode === filters.regionCode)
+    .map((x) => x.member);
 }
+/** How many profiles the Live swipe deck loads at once (shuffled each time). */
+export const LIVE_SUGGESTIONS = 40;
 export const isDemoLiveMember = (id: string) => DEMO_LIVE_ALL.some((x) => x.member.userId === id);
+
+/** Fisher-Yates: a fair random order (sort with Math.random is biased). */
+function shuffle<T>(a: T[]): T[] {
+  const r = [...a];
+  for (let i = r.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j]!, r[i]!]; }
+  return r;
+}
 
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
@@ -121,10 +134,10 @@ export class DemoTransport implements LiveTransport {
   /* --- Live with a choice, simulated (fictional profiles, announced) --- */
   async liveHere(): Promise<Ack> { return this.settings.liveEnabled ? { ok: true } : { ok: false, error: 'live_disabled' }; }
 
-  async liveSuggestions(): Promise<Ack<{ members: LiveMember[] }>> {
+  async liveSuggestions(filters: LiveSearchFilters = {}): Promise<Ack<{ members: LiveMember[] }>> {
     if (!this.settings.liveEnabled) return { ok: false, error: 'live_disabled' };
     const ringing = new Set(this.pending.map((p) => p.peer.userId));
-    return { ok: true, members: demoLiveMembers().filter((m) => !ringing.has(m.userId)).sort(() => Math.random() - 0.5) };
+    return { ok: true, members: shuffle(demoLiveMembers(filters).filter((m) => !ringing.has(m.userId))).slice(0, LIVE_SUGGESTIONS) };
   }
 
   /** A fictional member "rings": some say no after a few seconds, some say yes. */
@@ -134,7 +147,7 @@ export class DemoTransport implements LiveTransport {
     const peer = demoLiveMembers().find((m) => m.userId === peerId);
     if (!peer) return { ok: false, error: 'not_available' };
     if (!this.pending.some((p) => p.peer.userId === peerId)) {
-      if (this.pending.length >= 5) return { ok: false, error: 'too_many_calls' };
+      if (this.pending.length >= LIVE_RINGING_PAID) return { ok: false, error: 'too_many_calls' }; // the store applies the plan's limit
       const snap: CallSnapshot = { callId: `demo-${Date.now()}-${peer.userId}`, state: 'invited', peer, direction: 'outgoing', mode: 'video' };
       this.pending.push(snap);
       if (Math.random() < 0.5) this.laterSearch(4000 + Math.random() * 5000, () => this.acceptPending(snap.callId));

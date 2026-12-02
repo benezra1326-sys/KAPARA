@@ -31,20 +31,25 @@ export interface PlanLimits {
   liveFilters: boolean;
   /** "Pour toi" in another city than one's own (travel, a move to come). */
   otherCity: boolean;
+  /**
+   * Croisés: how many of the most recent people crossed are shown; the
+   * others stay blurred, behind the next plan. null = everyone (Avishay, 1/12).
+   */
+  crossedVisible: number | null;
   /** Write to someone without a match. Free plan: one credit per direct message (see credits.ts). */
   directMessages: boolean;
 }
 
 export const LIMITS: Record<PlanId, PlanLimits> = {
-  free: { likesPerDay: 20, picksPerDay: 8, liveCallsPerDay: null, seeLikes: false, rewind: false, discreet: false, liveFilters: false, otherCity: false, directMessages: false },
-  plus: { likesPerDay: 60, picksPerDay: 20, liveCallsPerDay: null, seeLikes: true, rewind: true, discreet: false, liveFilters: true, otherCity: true, directMessages: true },
-  cercle: { likesPerDay: null, picksPerDay: 40, liveCallsPerDay: null, seeLikes: true, rewind: true, discreet: true, liveFilters: true, otherCity: true, directMessages: true },
+  free: { likesPerDay: 20, picksPerDay: 8, liveCallsPerDay: null, seeLikes: false, rewind: false, discreet: false, liveFilters: false, otherCity: false, crossedVisible: 3, directMessages: false },
+  plus: { likesPerDay: 60, picksPerDay: 20, liveCallsPerDay: null, seeLikes: true, rewind: true, discreet: false, liveFilters: true, otherCity: true, crossedVisible: 7, directMessages: true },
+  cercle: { likesPerDay: null, picksPerDay: 40, liveCallsPerDay: null, seeLikes: true, rewind: true, discreet: true, liveFilters: true, otherCity: true, crossedVisible: null, directMessages: true },
 };
 
 /** Monthly price in euros for each commitment (total = monthly × months). */
 export const PRICES: Record<Exclude<PlanId, 'free'>, Record<Months, number>> = {
-  plus: { 1: 14.99, 3: 11.99, 6: 9.99 },
-  cercle: { 1: 29.99, 3: 23.99, 6: 19.99 },
+  plus: { 1: 12.99, 3: 10.49, 6: 8.99 },
+  cercle: { 1: 24.99, 3: 19.99, 6: 16.99 },
 };
 
 export const PLAN_ORDER: PlanId[] = ['free', 'plus', 'cercle'];
@@ -63,13 +68,14 @@ export function remaining(limits: PlanLimits, used: Record<QuotaKind, number>, k
 }
 
 /** The cheapest plan that lifts a given limit or unlocks a feature. */
-export function planFor(need: QuotaKind | 'seeLikes' | 'rewind' | 'discreet' | 'picks' | 'liveFilters' | 'otherCity' | 'directMessages', from: PlanId): PlanId {
+export function planFor(need: QuotaKind | 'seeLikes' | 'rewind' | 'discreet' | 'picks' | 'liveFilters' | 'otherCity' | 'crossed' | 'directMessages', from: PlanId): PlanId {
   for (const p of PLAN_ORDER.slice(rank(from) + 1)) {
     const l = LIMITS[p], f = LIMITS[from];
     const better =
       need === 'like' ? l.likesPerDay == null || (f.likesPerDay != null && l.likesPerDay > f.likesPerDay)
       : need === 'liveCall' ? l.liveCallsPerDay == null || (f.liveCallsPerDay != null && l.liveCallsPerDay > f.liveCallsPerDay)
       : need === 'picks' ? l.picksPerDay > f.picksPerDay
+      : need === 'crossed' ? l.crossedVisible == null || (f.crossedVisible != null && l.crossedVisible > f.crossedVisible)
       : l[need];
     if (better) return p;
   }
@@ -87,3 +93,21 @@ export const isQuotaError = (e: unknown) => e instanceof Error && /quota_exceede
 
 /** May look at another city in "Pour toi". The database's limits don't carry it yet: decided by the plan. */
 export const canBrowseOtherCity = (plan: PlanId, isAdmin = false) => isAdmin || LIMITS[plan].otherCity;
+
+/** Croisés: how many of the latest people crossed this member sees in full (null = everyone). */
+export const crossedVisible = (plan: PlanId, isAdmin = false): number | null => (isAdmin ? null : LIMITS[plan].crossedVisible);
+
+/**
+ * Croisés beyond the plan: the list keeps its order (most recent first) and
+ * its length, but anyone past the limit is locked. `strip` blanks who they
+ * are (the API never sends a locked name or photo); without it, the demo
+ * keeps the photo so the screen can blur it.
+ */
+export function lockCrossed<T extends { userId: string; firstName: string; age: number; photoUrl: string | null }>(
+  items: T[], visible: number | null, strip = true,
+): (T & { locked?: boolean })[] {
+  if (visible == null) return items;
+  return items.map((it, i) => (i < visible ? it
+    : strip ? { ...it, userId: `locked-${i}`, firstName: '', age: 0, photoUrl: null, locked: true }
+    : { ...it, locked: true }));
+}

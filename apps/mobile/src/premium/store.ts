@@ -8,6 +8,7 @@ import { DEMO_MODE } from '../api/client';
 import { DEMO_PICKS } from '../demo/profiles';
 import i18n from '../i18n';
 import { meStore } from '../me/store';
+import { likesOrder } from '@kapara/config';
 import { canFilterLive, LIMITS, type Months, type PlanId, type PlanLimits, type QuotaKind } from './plans';
 
 /**
@@ -41,7 +42,7 @@ export interface PlanState {
  */
 export const PAYMENTS: 'simulated' | 'closed' = DEMO_MODE ? 'simulated' : 'closed';
 
-export type PaywallReason = 'like' | 'liveFilters' | 'picks' | 'seeLikes' | 'rewind' | 'discreet' | 'otherCity' | 'direct' | 'browse';
+export type PaywallReason = 'like' | 'liveFilters' | 'picks' | 'seeLikes' | 'rewind' | 'discreet' | 'otherCity' | 'crossed' | 'direct' | 'browse';
 export const openPaywall = (reason: PaywallReason = 'browse') => router.push({ pathname: '/premium', params: { reason } });
 
 const KEY = ['plan'] as const;
@@ -187,10 +188,14 @@ export async function startLiveCall() {
 // ── Who noticed you ───────────────────────────────────────────────────────
 export interface LikesInbox {
   count: number;
+  /** How many of them are roses (visible to everyone, free plan included). */
+  roses?: number;
   /** Free plan: the number only, the people stay hidden (enforced by the database). */
   locked: boolean;
   /** `target`: the photo or answer of mine they liked ({ kind, id }); see src/social/liked.ts. */
-  items: { from: ProfilePublic; target?: { kind?: 'photo' | 'prompt'; id?: string } | null; comment?: string | null; createdAt: string }[];
+  /** Ordered by the database: roses first, then likes from paid members, then the others (newest first in each).
+   *  Free plan: only the roses. */
+  items: { from: ProfilePublic; target?: { kind?: 'photo' | 'prompt'; id?: string } | null; comment?: string | null; createdAt: string; rose?: boolean }[];
   demo?: boolean;
 }
 
@@ -208,7 +213,9 @@ export function useLikesInbox() {
       const me = meStore.get();
       const targets = [me.prompts[0] ? { kind: 'prompt' as const, id: me.prompts[0].id } : null, me.photos[0] ? { kind: 'photo' as const, id: me.photos[0].id } : null, me.prompts[1] ? { kind: 'prompt' as const, id: me.prompts[1].id } : null];
       const words = [i18n.t('liked.demoComment1'), null, i18n.t('liked.demoComment2')];
-      return { count: picks.length, locked, demo: true, items: locked ? [] : picks.map((p, i) => ({ from: p, target: targets[i] ?? (me.photos[0] ? { kind: 'photo' as const, id: me.photos[0].id } : null), comment: words[i], createdAt: new Date(Date.now() - (i + 1) * 3_600_000).toISOString() })) };
+      // The first one sent a rose; the second is a paid member: the order the database applies.
+      const all = likesOrder(picks.map((p, i) => ({ from: p, rose: i === 0, fromPaid: i === 1, target: targets[i] ?? (me.photos[0] ? { kind: 'photo' as const, id: me.photos[0].id } : null), comment: words[i], createdAt: new Date(Date.now() - (i + 1) * 3_600_000).toISOString() })));
+      return { count: all.length, roses: all.filter((x) => x.rose).length, locked, demo: true, items: locked ? all.filter((x) => x.rose) : all };
     },
   });
 }

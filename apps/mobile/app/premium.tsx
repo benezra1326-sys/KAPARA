@@ -120,6 +120,17 @@ export default function Premium() {
                 <Text variant="overline" style={{ color: N.subtle }}>{t('premium.alwaysFreeTitle')}</Text>
                 <Text style={{ color: N.muted }}>{t('premium.alwaysFree')}</Text>
               </View>
+
+              <Pressable onPress={() => router.push('/roses')} accessibilityRole="button" accessibilityLabel={`${t('roses.title')}. ${t('roses.premiumNote')}`}
+                style={({ pressed }) => ({ marginHorizontal: space.lg, marginTop: space.xl, borderRadius: radius.lg, borderWidth: 1, borderColor: N.line, padding: space.lg,
+                  flexDirection: 'row', gap: space.md, alignItems: 'center', backgroundColor: pressed ? N.card : 'transparent' })}>
+                <Icon name="rose" size={22} color={N.sand} filled />
+                <View style={{ flex: 1, gap: 2 }}>
+                  <Text style={{ color: N.text, fontFamily: fonts.bodySemibold }}>{t('roses.title')}</Text>
+                  <Text variant="caption" style={{ color: N.muted }}>{t('roses.premiumNote')}</Text>
+                </View>
+                <Icon name="chevron" size={18} color={N.subtle} />
+              </Pressable>
             </>
           )}
         </View>
@@ -165,6 +176,7 @@ function PlanCard({ id, selected, onPress, price, recommended }: { id: Paid; sel
   const lines = [
     l.likesPerDay == null ? t('premium.f.likesUnlimited') : t('premium.f.likes', { count: l.likesPerDay }),
     t('premium.f.picks', { count: l.picksPerDay }),
+    l.crossedVisible == null ? t('premium.f.crossedAll') : t('premium.f.crossed', { count: l.crossedVisible }),
     t('premium.f.liveFilters'), t('premium.f.otherCity'),
     ...(l.directMessages ? [t('premium.f.direct')] : []),
     t('premium.f.seeLikes'), t('premium.f.rewind'),
@@ -211,6 +223,7 @@ function Compare({ current }: { current: PlanId }) {
   const rows: [string, (id: PlanId) => number | null | boolean][] = [
     [t('premium.row.likes'), (id) => LIMITS[id].likesPerDay],
     [t('premium.row.picks'), (id) => LIMITS[id].picksPerDay],
+    [t('premium.row.crossed'), (id) => LIMITS[id].crossedVisible],
     [t('premium.row.liveFilters'), (id) => LIMITS[id].liveFilters],
     [t('premium.row.seeLikes'), (id) => LIMITS[id].seeLikes],
     [t('premium.row.rewind'), (id) => LIMITS[id].rewind],

@@ -115,6 +115,12 @@
       "statut": "en_revue",
       "avancement": 90,
       "responsable": "apps-dev"
+    },
+    {
+      "nom": "Roses façon Hinge (1 offerte par mois, achat simulé, likes prioritaires)",
+      "statut": "termine",
+      "avancement": 100,
+      "responsable": "apps-dev"
     }
   ],
   "liens": [
@@ -171,6 +177,10 @@
     {
       "date": "2026-11-23",
       "fait": "Appels : choix vidéo ou audio, réponse en audio seul possible, caméra coupée à tout moment ; vrais appels directs entre deux membres en contact (WebRTC, signalisation Supabase), essayés entre deux navigateurs."
+    },
+    {
+      "date": "2026-12-01",
+      "texte": "Partager un profil à un ami (jouer l'entremetteur) : lien privé à jeton, aperçu sans photo ni détail pour qui n'a pas de compte, inscription puis arrivée sur le profil ; blocages, profils masqués et « Je recherche » respectés."
     }
   ],
   "maj_le": "2026-12-01",
