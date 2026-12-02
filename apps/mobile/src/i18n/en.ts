@@ -1378,6 +1378,7 @@ const en: DeepPartial<typeof fr> = {
       email_not_confirmed: 'Email not confirmed yet: open the link we sent you.',
       already_registered: 'An account already exists with this email: sign in.',
       weak_password: 'Password too short: at least 8 characters.',
+      common_password: 'Password too easy to guess: choose another one.',
       invalid_email: 'Invalid email address.',
       rate_limited: 'Too many attempts. Try again in a few minutes.',
       reset_failed: 'The password could not be changed. Ask for a new link.',
