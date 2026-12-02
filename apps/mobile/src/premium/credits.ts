@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import { CREDIT_PACKS, DIRECT_MESSAGE_COST, directIncluded } from '@kapara/config';
+import { DIRECT_MESSAGE_COST, directIncluded } from '@kapara/config';
 import { kv } from '../account/kv';
 import { CLOUD, must, sb } from '../cloud/client';
 import { demo } from '../social/demo';
@@ -8,7 +8,10 @@ import { keys as socialKeys } from '../social/api';
 import { PAYMENTS, usePlan } from './store';
 
 /**
- * Credits and direct messages (Avishay, 01/12).
+ * Credits and direct messages (Avishay, 01/12; 02/12: no more credits for sale,
+ * writing without a match is part of Plus and Cercle, as on Hinge. Credits
+ * bought before stay usable until spent; the server refuses with
+ * "premium_required" otherwise).
  *
  * Writing to someone without a match: included in Plus and Cercle; on the free
  * plan each direct message costs DIRECT_MESSAGE_COST credit. Answering someone
@@ -34,7 +37,6 @@ const LOCAL = 'ziv.credits';
 const readLocal = async () => { try { return Math.max(0, Number(JSON.parse((await kv.get(LOCAL)) ?? '0')) || 0); } catch { return 0; } };
 const writeLocal = (n: number) => kv.set(LOCAL, JSON.stringify(n));
 
-export const openCredits = (to?: { id: string; name: string }) => router.push({ pathname: '/credits', params: to ? { to: to.id, name: to.name } : {} });
 
 export function useCredits() {
   const plan = usePlan();
@@ -47,21 +49,6 @@ export function useCredits() {
       if (CLOUD) return must(await sb.rpc('my_credits')) as CreditsState;
       return { balance: PAYMENTS === 'closed' ? 0 : await readLocal(), directIncluded: included, directCost: DIRECT_MESSAGE_COST };
     },
-  });
-}
-
-/** Simulated purchase (demo and test builds). Real purchases will go through Apple and a server check of the receipt. */
-export function useBuyCredits() {
-  const qc = useQueryClient();
-  return useMutation({
-    mutationFn: async (credits: number) => {
-      if (PAYMENTS === 'closed') throw new Error('payments_closed');
-      if (!CREDIT_PACKS.some((p) => p.credits === credits)) throw new Error('invalid_pack');
-      await new Promise((r) => setTimeout(r, 600));
-      if (CLOUD) { must(await sb.rpc('buy_credits_demo', { quantity: credits })); return; }
-      await writeLocal((await readLocal()) + credits);
-    },
-    onSuccess: () => qc.invalidateQueries({ queryKey: KEY }),
   });
 }
 
@@ -86,7 +73,7 @@ export function useSendDirect() {
       const included = plan.data ? directIncluded(plan.data.plan, plan.data.isAdmin) : false;
       const existing = (await demo.conversations()).find((c) => c.other.id === to);
       const balance = await readLocal();
-      if (!existing && !included && balance < DIRECT_MESSAGE_COST) throw new Error('credits_required');
+      if (!existing && !included && balance < DIRECT_MESSAGE_COST) throw new Error('premium_required');
       const r = await demo.direct(to, text);
       if (!r.created) return { conversationId: r.conversationId, paidWith: 'none' };
       if (included) return { conversationId: r.conversationId, paidWith: 'plan' };

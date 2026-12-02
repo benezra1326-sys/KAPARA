@@ -93,7 +93,7 @@
       "responsable": "apps-design"
     },
     {
-      "nom": "Offre premium (Gratuit, Plus, Cercle) : limites appliquées par la base, page d'abonnement, paiement simulé",
+      "nom": "Offre premium façon Hinge (Gratuit, Plus, Cercle ; 1 semaine, 1, 3 ou 6 mois ; roses à l'unité en plus ; messages directs réservés aux abonnés) : limites appliquées par la base, page d'abonnement, paiement simulé",
       "statut": "a_valider",
       "avancement": 90,
       "responsable": "apps-produit"
@@ -183,6 +183,6 @@
       "texte": "Partager un profil à un ami (jouer l'entremetteur) : lien privé à jeton, aperçu sans photo ni détail pour qui n'a pas de compte, inscription puis arrivée sur le profil ; blocages, profils masqués et « Je recherche » respectés."
     }
   ],
-  "maj_le": "2026-12-01",
+  "maj_le": "2026-12-02",
   "demo_web": "https://ziv-demo.vercel.app"
 }

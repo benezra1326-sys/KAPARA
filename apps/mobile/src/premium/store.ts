@@ -9,7 +9,7 @@ import { DEMO_PICKS } from '../demo/profiles';
 import i18n from '../i18n';
 import { meStore } from '../me/store';
 import { likesOrder } from '@kapara/config';
-import { canFilterLive, LIMITS, type Months, type PlanId, type PlanLimits, type QuotaKind } from './plans';
+import { canFilterLive, LIMITS, type PlanId, type PlanLimits, type QuotaKind, type Term } from './plans';
 
 /**
  * The member's plan, what it allows and what is left today.
@@ -125,12 +125,14 @@ export const useRefreshPlan = () => {
 export function useSubscribe() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ plan, months }: { plan: Exclude<PlanId, 'free'>; months: Months }) => {
+    mutationFn: async ({ plan, term }: { plan: Exclude<PlanId, 'free'>; term: Term }) => {
       if (PAYMENTS === 'closed') throw new Error('payments_closed');
       await new Promise((r) => setTimeout(r, 700));
-      if (CLOUD) { must(await sb.rpc('subscribe_demo', { plan_id: plan, months })); return; }
+      if (CLOUD) { must(await sb.rpc('subscribe_demo_term', { plan_id: plan, term })); return; }
       const v = await readLocal();
-      const until = new Date(); until.setMonth(until.getMonth() + months);
+      const until = new Date();
+      if (term === '1w') until.setDate(until.getDate() + 7);
+      else until.setMonth(until.getMonth() + Number(term[0]));
       await writeLocal({ ...v, plan, until: until.toISOString() });
     },
     onSuccess: () => qc.invalidateQueries(),
