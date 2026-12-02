@@ -26,7 +26,7 @@ const state = {
   crossed: DEMO_CROSSED.map((c) => ({ userId: demoUserId(c.key), times: c.times > 1 ? ('several' as const) : ('once' as const) })),
   zones: [] as SensitiveZone[],
   blocked: [] as { userId: string; firstName: string; blockedAt: string }[],
-  conversations: DEMO_CONVERSATIONS.map((c) => ({ id: c.id, otherId: demoUserId(c.withKey), origin: c.origin.kind, createdAt: ago(c.startedMinutesAgo), closed: false })),
+  conversations: DEMO_CONVERSATIONS.map((c) => ({ id: c.id, otherId: demoUserId(c.withKey), origin: c.origin.kind as ConversationSummary['origin'], createdAt: ago(c.startedMinutesAgo), closed: false, openedByMe: false })),
   messages: Object.fromEntries(DEMO_CONVERSATIONS.map((c) => [c.id, c.messages.map((m, i): ChatMessage => ({
     id: `${c.id}-${i}`, senderId: demoUserId(m.from), mine: m.from === DEMO_VIEWER_KEY, body: m.body, createdAt: ago(m.minutesAgo),
   }))])) as Record<string, ChatMessage[]>,
@@ -73,7 +73,8 @@ export const demo = {
     .map((c) => {
       const p = person(c.otherId)!;
       const msgs = state.messages[c.id] ?? [];
-      return { id: c.id, other: { id: p.id, firstName: p.firstName, photoUrl: p.photoUrl, isDemo: true }, origin: c.origin, lastMessage: msgs[msgs.length - 1] ?? null, createdAt: c.createdAt };
+      const direct = c.origin === 'direct' ? { openedByMe: c.openedByMe, awaitingReply: c.openedByMe && msgs.every((m) => m.mine) } : null;
+      return { id: c.id, other: { id: p.id, firstName: p.firstName, photoUrl: p.photoUrl, isDemo: true }, origin: c.origin, lastMessage: msgs[msgs.length - 1] ?? null, createdAt: c.createdAt, direct };
     })
     .sort((a, b) => (b.lastMessage?.createdAt ?? b.createdAt).localeCompare(a.lastMessage?.createdAt ?? a.createdAt))),
   conversation: (id: string) => {
@@ -85,6 +86,25 @@ export const demo = {
     const m = { id: `m-${Date.now()}`, senderId: DEMO_ME, mine: true, body, createdAt: new Date().toISOString() };
     (state.messages[id] ??= []).push(m);
     return wait(m, 350);
+  },
+  /**
+   * Demo: a direct message to someone without a conversation (the credit is
+   * counted by src/premium/credits.ts). Returns the conversation, or null when
+   * the person is not one of the demo contacts.
+   */
+  direct: (otherId: string, body: string): Promise<{ conversationId: string | null; created: boolean }> => {
+    const found = state.conversations.find((c) => c.otherId === otherId && !c.closed);
+    if (found) {
+      const msgs = state.messages[found.id] ?? [];
+      if (found.origin === 'direct' && found.openedByMe && msgs.every((m) => m.mine)) return Promise.reject(new Error('wait_for_reply'));
+      (state.messages[found.id] ??= []).push({ id: `m-${Date.now()}`, senderId: DEMO_ME, mine: true, body, createdAt: new Date().toISOString() });
+      return wait({ conversationId: found.id, created: false }, 350);
+    }
+    if (!person(otherId)) return wait({ conversationId: null, created: true }, 350);
+    const conv = { id: `c-${Date.now()}`, otherId, origin: 'direct' as const, createdAt: new Date().toISOString(), closed: false, openedByMe: true };
+    state.conversations.push(conv);
+    state.messages[conv.id] = [{ id: `m-${Date.now()}`, senderId: DEMO_ME, mine: true, body, createdAt: conv.createdAt }];
+    return wait({ conversationId: conv.id, created: true }, 350);
   },
   closeConversation: (id: string) => { const c = state.conversations.find((x) => x.id === id); if (c) c.closed = true; return wait(undefined); },
 
@@ -103,7 +123,7 @@ export const demo = {
     if (!i) return wait({ status: 'declined' });
     state.introsReceived = state.introsReceived.filter((x) => x.id !== id);
     if (!accept) return wait({ status: 'declined' });
-    const conv = { id: `c-${Date.now()}`, otherId: i.otherId, origin: 'introduction' as const, createdAt: new Date().toISOString(), closed: false };
+    const conv = { id: `c-${Date.now()}`, otherId: i.otherId, origin: 'introduction' as const, createdAt: new Date().toISOString(), closed: false, openedByMe: false };
     state.conversations.push(conv);
     return wait({ status: 'connected', conversationId: conv.id }, 500);
   },

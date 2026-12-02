@@ -171,6 +171,13 @@ export default function Conversation() {
         />
       )}
 
+      {conv.direct ? (
+        <View accessibilityLiveRegion="polite" style={{ marginHorizontal: space.lg, marginBottom: space.xs, padding: space.md, borderRadius: radius.md, backgroundColor: c.surfaceAlt }}>
+          <Text variant="caption" tone="textMuted">
+            {conv.direct.awaitingReply ? t('credits.direct.awaiting', { name }) : conv.direct.openedByMe ? t('credits.direct.answered', { name }) : t('credits.direct.received', { name })}
+          </Text>
+        </View>
+      ) : null}
       {limit ? (
         <View accessibilityLiveRegion="polite" style={{ paddingHorizontal: space.xl, paddingBottom: space.xs }}>
           <Text variant="caption" style={{ color: c.danger }}>{t(`beta.messages.${limit}`)}</Text>
@@ -184,7 +191,7 @@ export default function Conversation() {
 
       <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: space.sm, paddingHorizontal: space.lg, paddingTop: space.sm, paddingBottom: insets.bottom + space.sm, borderTopWidth: 1, borderTopColor: c.border, backgroundColor: c.surface }}>
         <TextInput
-          value={draft} onChangeText={setDraft} multiline maxLength={2000}
+          value={draft} onChangeText={setDraft} multiline maxLength={2000} editable={!conv.direct?.awaitingReply}
           // Computer keyboard on the web: Enter sends, Shift+Enter goes to a new line. Phones keep Enter for a new line.
           onKeyPress={Platform.OS === 'web' && !HAS_TOUCH ? (e) => {
             const ev = e.nativeEvent as unknown as { key: string; shiftKey?: boolean; isComposing?: boolean };
@@ -193,7 +200,7 @@ export default function Conversation() {
           placeholder={t('messages.placeholder')} placeholderTextColor={c.textSubtle} accessibilityLabel={t('messages.placeholder')}
           style={{ flex: 1, minHeight: hitSlop, maxHeight: 140, borderRadius: radius.lg, backgroundColor: c.surfaceAlt, paddingHorizontal: space.lg, paddingTop: 13, paddingBottom: 13, color: c.text, fontFamily: fontFor(fonts.body), fontSize: 16, textAlign: 'auto' }}
         />
-        <Pressable onPress={() => submit(draft)} disabled={!draft.trim() || send.isPending} accessibilityRole="button" accessibilityLabel={t('messages.send')}
+        <Pressable onPress={() => submit(draft)} disabled={!draft.trim() || send.isPending || !!conv.direct?.awaitingReply} accessibilityRole="button" accessibilityLabel={t('messages.send')}
           accessibilityState={{ disabled: !draft.trim(), busy: send.isPending }}
           style={({ pressed }) => ({ width: hitSlop, height: hitSlop, borderRadius: hitSlop / 2, alignItems: 'center', justifyContent: 'center',
             backgroundColor: pressed ? c.accentPressed : c.accent, opacity: !draft.trim() ? 0.4 : 1 })}>

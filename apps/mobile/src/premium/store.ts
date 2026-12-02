@@ -45,7 +45,7 @@ export interface PlanState {
  */
 export const PAYMENTS: 'simulated' | 'closed' = DEMO_MODE ? 'simulated' : 'closed';
 
-export type PaywallReason = 'like' | 'liveFilters' | 'gender' | 'picks' | 'seeLikes' | 'rewind' | 'discreet' | 'otherCity' | 'crossed' | 'browse';
+export type PaywallReason = 'like' | 'liveFilters' | 'gender' | 'picks' | 'seeLikes' | 'rewind' | 'discreet' | 'otherCity' | 'crossed' | 'direct' | 'browse';
 export const openPaywall = (reason: PaywallReason = 'browse') => router.push({ pathname: '/premium', params: { reason } });
 
 const KEY = ['plan'] as const;
