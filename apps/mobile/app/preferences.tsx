@@ -17,6 +17,7 @@ import { Button, ChoiceList, Chips, CitySheet, EmptyState, Row, Screen, Section,
 import { useBrowseRegion } from '../src/me/browse';
 import { cityOf } from '../src/me/identity';
 import { useMe } from '../src/me/store';
+import { openPaywall, usePlan } from '../src/premium/store';
 
 /**
  * "Mes préférences": who the member wants to meet. Hard limits (age,
@@ -34,6 +35,9 @@ export default function PreferencesScreen() {
   const [cityOpen, setCityOpen] = useState(false);
   const browse = useBrowseRegion();
   const languages = useMe((s) => s.languages);
+  // Choosing the gender is paid (Avishay, 2/12): free sees everyone. The database applies the same rule.
+  const plan = usePlan();
+  const choose = plan.data?.liveFiltersAllowed ?? false;
 
   useEffect(() => { if (q.data && !draft) setDraft(q.data); }, [q.data, draft]);
 
@@ -97,9 +101,16 @@ export default function PreferencesScreen() {
         <CitySheet visible={cityOpen} onClose={() => setCityOpen(false)} />
       </Block>
 
-      <Block title={t('profile.seeking')}>
-        <Chips label={t('profile.seeking')} values={draft.genders} onToggle={toggleGender}
-          options={GENDERS.map((g) => ({ id: g, label: t(`profile.gender.${g}`) }))} />
+      <Block title={t('profile.seeking')} value={choose ? undefined : t('preferences.everyone')}>
+        {choose ? (
+          <Chips label={t('profile.seeking')} values={draft.genders} onToggle={toggleGender}
+            options={GENDERS.map((g) => ({ id: g, label: t(`profile.gender.${g}`) }))} />
+        ) : (
+          <>
+            <Text variant="caption" tone="textMuted">{t('preferences.genderLocked')}</Text>
+            <Button kind="secondary" icon="lock" label={t('preferences.unlockFilters')} onPress={() => openPaywall('gender')} style={{ alignSelf: 'flex-start' }} />
+          </>
+        )}
       </Block>
 
       <Block title={t('preferences.age')} value={t('preferences.ageRange', { min: draft.ageMin, max: draft.ageMax })}>
