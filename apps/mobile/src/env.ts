@@ -1,4 +1,4 @@
-import { checkAppEnv } from '@kapara/config';
+import { checkAppEnv } from '@ziv/config';
 
 /**
  * The backend this build talks to, decided once (see packages/config/src/backend.ts).

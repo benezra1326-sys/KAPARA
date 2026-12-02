@@ -2,7 +2,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import { mkdir, open, rename, rm, stat } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
-import { PHOTO_LIMITS, type PhotoContentType, type PhotoUploadTicket } from '@kapara/shared';
+import { PHOTO_LIMITS, type PhotoContentType, type PhotoUploadTicket } from '@ziv/shared';
 import { env, s3Configured } from '../common/env';
 import { newPhotoKey, parsePhotoKey } from './keys';
 import { presign } from './sigv4';

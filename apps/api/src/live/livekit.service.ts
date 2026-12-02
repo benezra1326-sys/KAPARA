@@ -1,6 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { AccessToken, RoomServiceClient, TrackSource } from 'livekit-server-sdk';
-import type { JoinInfo } from '@kapara/shared';
+import type { JoinInfo } from '@ziv/shared';
 import { env, liveKitConfigured } from '../common/env';
 
 export type { JoinInfo };

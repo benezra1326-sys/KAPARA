@@ -56,7 +56,7 @@ alter table public.credit_moves enable row level security;
 create policy "crédits : je lis mes mouvements" on public.credit_moves for select to authenticated
   using (member_id = (select auth.uid())::text or (select public.is_admin()));
 
--- Packs vendus (même valeurs que CREDIT_PACKS dans @kapara/config).
+-- Packs vendus (même valeurs que CREDIT_PACKS dans @ziv/config).
 create or replace function public.credit_pack_ok(quantity integer) returns boolean
 language sql immutable set search_path = '' as $$ select quantity in (5, 15, 40); $$;
 

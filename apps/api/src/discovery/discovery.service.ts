@@ -1,6 +1,6 @@
 import { ConflictException, Injectable } from '@nestjs/common';
-import { LAUNCH_REGION, REGIONS, RULES } from '@kapara/config';
-import type { JewishLife, Recommendation } from '@kapara/shared';
+import { LAUNCH_REGION, REGIONS, RULES } from '@ziv/config';
+import type { JewishLife, Recommendation } from '@ziv/shared';
 import { ageOn } from '../common/age';
 import { PrismaService } from '../prisma/prisma.service';
 import { ProfilesService } from '../profiles/profiles.service';

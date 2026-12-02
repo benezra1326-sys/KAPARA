@@ -1,4 +1,4 @@
-import { APP } from '@kapara/config';
+import { APP } from '@ziv/config';
 import { Platform, Share } from 'react-native';
 import { kv } from '../account/kv';
 import { CLOUD, sb, must } from '../cloud/client';

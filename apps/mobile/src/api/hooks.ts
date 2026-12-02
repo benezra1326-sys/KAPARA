@@ -1,6 +1,6 @@
 import { useBrowseRegion } from '../me/browse';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { Like, ProfilePublic, Recommendation } from '@kapara/shared';
+import type { Like, ProfilePublic, Recommendation } from '@ziv/shared';
 import { DEMO_PICKS, DEMO_PROFILES, demoPicksIn } from '../demo/profiles';
 import { meStore } from '../me/store';
 import { api, DEMO_MODE } from './client';

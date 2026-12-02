@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { radius, space } from '@kapara/design';
+import { radius, space } from '@ziv/design';
 import { Text } from './Text';
 
 /** Every fictional profile carries this badge. Non-negotiable. */

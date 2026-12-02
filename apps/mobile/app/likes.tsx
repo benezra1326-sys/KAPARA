@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { radius, space } from '@kapara/design';
+import { radius, space } from '@ziv/design';
 import { openPaywall, useLikesInbox, type LikesInbox } from '../src/premium/store';
 import { Avatar, Loading, useFormat } from '../src/social/ui';
 import { useMe } from '../src/me/store';

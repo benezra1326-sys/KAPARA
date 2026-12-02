@@ -1,7 +1,7 @@
 /**
  * Génère supabase/seed/demo-members.json : les profils de démo pour Supabase, à partir
  * du casting partagé (apps/mobile/src/demo/people.ts) : mêmes identifiants (demo-<clé>),
- * mêmes photos (kapara-demo://, embarquées dans l'app), mêmes réponses et visibilités.
+ * mêmes photos (ziv-demo://, embarquées dans l'app), mêmes réponses et visibilités.
  * Chargement : supabase/seed/load-demo-members.sql (remplace les profils de démo,
  * ne touche jamais aux vrais membres).
  *

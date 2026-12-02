@@ -2,7 +2,7 @@ import type { TFunction } from 'i18next';
 import {
   ChildrenWish, CommunityAttendance, HolidaysPractice, ImportanceOfJewishPartner, KashrutPractice,
   PracticeRelation, RelationshipIntent, ShabbatPractice, TraditionPlace, type JewishLife,
-} from '@kapara/shared';
+} from '@ziv/shared';
 
 export type JLKey = keyof JewishLife;
 export type FieldKind = 'single' | 'text' | 'tags';

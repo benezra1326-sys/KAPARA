@@ -1,7 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import type { Like } from '@kapara/shared';
-import { ROSES_FREE_PER_MONTH, type RosePack } from '@kapara/config';
+import type { Like } from '@ziv/shared';
+import { ROSES_FREE_PER_MONTH, type RosePack } from '@ziv/config';
 import { useRole } from '../account';
 import { kv } from '../account/kv';
 import { CLOUD, must, sb } from '../cloud/client';

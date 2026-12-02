@@ -4,7 +4,7 @@
  * Times are relative ("minutes ago") so the demo always looks current.
  * Plain TypeScript (no React Native) — also used by the database seed.
  */
-import type { CallState } from '@kapara/shared';
+import type { CallState } from '@ziv/shared';
 
 export interface DemoPick { key: string; reasons: { key: string; params?: Record<string, string> }[] }
 

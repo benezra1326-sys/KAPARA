@@ -1,5 +1,5 @@
-import type { JewishLife } from '@kapara/shared';
-import { isMatchableField } from '@kapara/shared';
+import type { JewishLife } from '@ziv/shared';
+import { isMatchableField } from '@ziv/shared';
 
 /** Answers a member shared for matching: consented, useForMatching, not "prefer not to say". */
 export type Answers = Partial<Record<string, string>>;

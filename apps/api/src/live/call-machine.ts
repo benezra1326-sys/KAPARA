@@ -1,4 +1,4 @@
-import type { CallState } from '@kapara/shared';
+import type { CallState } from '@ziv/shared';
 
 export type CallEvent =
   | 'accept' | 'decline' | 'timeout' | 'join'

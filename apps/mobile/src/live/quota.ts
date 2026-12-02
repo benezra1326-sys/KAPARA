@@ -1,4 +1,4 @@
-import type { CallMode } from '@kapara/shared';
+import type { CallMode } from '@ziv/shared';
 
 /**
  * Call quotas (free vs premium). One place for the app to ask « may I start

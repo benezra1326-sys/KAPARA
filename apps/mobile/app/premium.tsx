@@ -4,8 +4,8 @@ import { ActivityIndicator, Platform, Pressable, ScrollView, Switch, View } from
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { APP, ROSE_PACKS } from '@kapara/config';
-import { fonts, hitSlop, palette, radius, space } from '@kapara/design';
+import { APP, ROSE_PACKS } from '@ziv/config';
+import { fonts, hitSlop, palette, radius, space } from '@ziv/design';
 import { LIMITS, TERMS, termMonthly, termPrice, termSaving, type PlanId, type Term } from '../src/premium/plans';
 import { PAYMENTS, useCancelPlan, usePlan, useSetAdminPreviewFree, useSetDiscreet, useSubscribe, type PaywallReason } from '../src/premium/store';
 import { Icon, Text, useLayout } from '../src/ui';

@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import { DIRECT_MESSAGE_COST, directIncluded } from '@kapara/config';
+import { DIRECT_MESSAGE_COST, directIncluded } from '@ziv/config';
 import { kv } from '../account/kv';
 import { CLOUD, must, sb } from '../cloud/client';
 import { demo } from '../social/demo';

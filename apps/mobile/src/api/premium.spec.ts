@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { canFilterLive, isQuotaError, LIMITS, planFor, PRICES, remaining, saving, total } from '../premium/plans';
-import { CREDIT_PACKS, creditSaving, DIRECT_MESSAGE_COST, directIncluded, isNoCreditError } from '@kapara/config';
+import { CREDIT_PACKS, creditSaving, DIRECT_MESSAGE_COST, directIncluded, isNoCreditError } from '@ziv/config';
 
 test('free plan: 20 reactions a day, then nothing left; Live never capped', () => {
   assert.equal(remaining(LIMITS.free, { like: 0, liveCall: 0 }, 'like'), 20);

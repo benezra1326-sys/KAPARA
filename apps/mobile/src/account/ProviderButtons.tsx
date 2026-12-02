@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 import { useTranslation } from 'react-i18next';
-import { fonts, hitSlop, radius, space } from '@kapara/design';
+import { fonts, hitSlop, radius, space } from '@ziv/design';
 import { useTheme } from '../theme';
 import { Icon, Text } from '../ui';
 import type { SignInProvider } from './demo-account';

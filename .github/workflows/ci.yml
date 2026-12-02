@@ -6,17 +6,17 @@ jobs:
   check:
     runs-on: ubuntu-latest
     env:
-      DATABASE_URL: postgresql://kapara:kapara@localhost:5432/kapara
+      DATABASE_URL: postgresql://ziv:ziv@localhost:5432/ziv
       JWT_SECRET: ci-only-secret-not-used-anywhere
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version-file: .nvmrc, cache: npm }
       - run: npm ci
-      - run: npm run build -w @kapara/config -w @kapara/shared -w @kapara/design
+      - run: npm run build -w @ziv/config -w @ziv/shared -w @ziv/design
       - run: npx prisma generate
         working-directory: apps/api
       - run: npm run typecheck
-      - run: npm test -w @kapara/api
-      - run: npm test -w @kapara/mobile
-      - run: npm run i18n:check -w @kapara/mobile
+      - run: npm test -w @ziv/api
+      - run: npm test -w @ziv/mobile
+      - run: npm run i18n:check -w @ziv/mobile

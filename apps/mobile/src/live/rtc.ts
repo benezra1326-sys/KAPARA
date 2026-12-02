@@ -7,7 +7,7 @@ import type { MediaIssue } from './stage';
  * One direct call between two phones (WebRTC). Sound and image go straight
  * from one device to the other; the database only carries the short
  * « signalling » messages, on a private channel only the two participants
- * may use (see supabase/migrations/*_motek_calls.sql). Nothing is recorded.
+ * may use (see the calls migration in supabase/migrations). Nothing is recorded.
  *
  * Two media slots are negotiated once at the start (audio + video). The
  * camera is only switched on when the call is in video AND I choose it:

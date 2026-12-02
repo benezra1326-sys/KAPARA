@@ -3,7 +3,7 @@ import type fr from './fr';
 type Catalog<T> = { [K in keyof T]?: T[K] extends object ? Catalog<T[K]> : string } & { [pluralForm: `${string}_two`]: string };
 
 /**
- * Hebrew (RTL) — complete (checked against fr.ts by `npm run i18n:check -w @kapara/mobile`).
+ * Hebrew (RTL) — complete (checked against fr.ts by `npm run i18n:check -w @ziv/mobile`).
  * Addressing the reader: plural or infinitive forms, to stay gender-neutral.
  * Plurals: Hebrew uses _one, _two and _other.
  */

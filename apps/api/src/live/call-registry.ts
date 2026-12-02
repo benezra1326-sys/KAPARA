@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { RULES } from '@kapara/config';
-import type { CallState, InviteRefusal, LiveMember } from '@kapara/shared';
+import { RULES } from '@ziv/config';
+import type { CallState, InviteRefusal, LiveMember } from '@ziv/shared';
 import { isTerminal, next, type CallEvent } from './call-machine';
 
 export interface Call {

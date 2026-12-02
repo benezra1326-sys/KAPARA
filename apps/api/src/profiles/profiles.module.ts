@@ -2,11 +2,11 @@ import {
   BadRequestException, Body, ConflictException, Controller, Delete, ForbiddenException, Get, HttpCode, Module, NotFoundException, Param, Put, Post, Req, UseGuards,
 } from '@nestjs/common';
 import { z } from 'zod';
-import { checkAge, isTimeZone, localDate, REGIONS, RULES } from '@kapara/config';
+import { checkAge, isTimeZone, localDate, REGIONS, RULES } from '@ziv/config';
 import {
   AccountSettings, ConsentGrant, JewishLife, JewishLifeField, LocationUpdate, PhotosUpdate, PreferencesInput, ProfileUpdate,
   PHOTO_LIMITS, SENSITIVE_POLICY_VERSION,
-} from '@kapara/shared';
+} from '@ziv/shared';
 import { AccountsService } from '../auth/accounts.service';
 import { AuthGuard, CurrentUser, type AuthUser } from '../auth/auth.guard';
 import { SessionsService } from '../auth/sessions.service';

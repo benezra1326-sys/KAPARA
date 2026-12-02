@@ -1,6 +1,6 @@
 import { createContext, useContext, useSyncExternalStore, type ReactNode } from 'react';
 import { Platform } from 'react-native';
-import { colors, DEFAULT_SCHEME, type ColorScheme, type ThemeColors } from '@kapara/design';
+import { colors, DEFAULT_SCHEME, type ColorScheme, type ThemeColors } from '@ziv/design';
 
 /**
  * Appearance: white by default, dark on request (Moi > Apparence).

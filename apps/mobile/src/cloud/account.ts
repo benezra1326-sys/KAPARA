@@ -1,7 +1,7 @@
 import type { Session } from '@supabase/supabase-js';
 import { Platform } from 'react-native';
 import { useSyncExternalStore } from 'react';
-import { LAUNCH_REGION } from '@kapara/config';
+import { LAUNCH_REGION } from '@ziv/config';
 import { meStore, type MyProfile } from '../me/store';
 import { effectiveSeeks } from '../me/seeks';
 import type { MyPhoto } from '../me/photos';

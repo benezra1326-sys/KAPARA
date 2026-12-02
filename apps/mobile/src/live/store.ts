@@ -1,4 +1,4 @@
-import type { CallMode, CallSnapshot, JoinInfo, LiveMember, LiveMode, LiveSearchFilters, LiveSettings, CallReportReason } from '@kapara/shared';
+import type { CallMode, CallSnapshot, JoinInfo, LiveMember, LiveMode, LiveSearchFilters, LiveSettings, CallReportReason } from '@ziv/shared';
 import type { LiveTransport } from './transport';
 import { callQuota, type CallContext } from './quota';
 import { LIVE_RINGING_FREE, LIVE_RINGING_PAID } from './demo-transport';

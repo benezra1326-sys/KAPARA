@@ -5,7 +5,7 @@ Base posée le 22/11/2026 pour itérer vite sur le contenu, le style, la disposi
 | Je veux changer… | Fichier |
 | --- | --- |
 | Couleurs, typographie, rayons, ombres, largeurs maximales, points de rupture | `packages/design/src/index.ts` |
-| Un texte de l'app | `apps/mobile/src/i18n/fr.ts` (puis `en.ts`, `he.ts` ; vérifié par `npm run i18n:check -w @kapara/mobile`) |
+| Un texte de l'app | `apps/mobile/src/i18n/fr.ts` (puis `en.ts`, `he.ts` ; vérifié par `npm run i18n:check -w @ziv/mobile`) |
 | Une icône | `apps/mobile/src/ui/Icon.tsx` (jeu unique, trait 1,75, grille 24) |
 | La navigation (barre du bas / barre latérale) | `apps/mobile/src/ui/AppNav.tsx` |
 | Largeur d'une page | prop `width` de `Screen` : `readable` (680 px) ou `wide` (1080 px) |

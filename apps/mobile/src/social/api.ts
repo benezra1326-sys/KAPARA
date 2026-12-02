@@ -3,7 +3,7 @@ import {
   coarsen,
   type ChatMessage, type ConversationSummary, type CrossedItem, type CrossedPing, type IntroductionReceived,
   type IntroductionSent, type ReportCreate, type SensitiveZone, type ShabbatSettings, type ShabbatStatus,
-} from '@kapara/shared';
+} from '@ziv/shared';
 import { api, DEMO_MODE } from '../api/client';
 import { demo } from './demo';
 import { CLOUD } from '../cloud/client';

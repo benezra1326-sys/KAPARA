@@ -1,6 +1,6 @@
 /**
  * French — reference catalogue. Every key added here must also exist in en.ts
- * and he.ts (checked by `npm run i18n:check -w @kapara/mobile`, which also
+ * and he.ts (checked by `npm run i18n:check -w @ziv/mobile`, which also
  * checks that every t('…') key used in the app exists here).
  * Plurals follow i18next suffixes (_one, _other; Hebrew adds _two).
  */

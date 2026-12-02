@@ -1,4 +1,4 @@
-import type { InviteRefusal, LiveCallsFrom } from '@kapara/shared';
+import type { InviteRefusal, LiveCallsFrom } from '@ziv/shared';
 
 export interface MemberFacts {
   exists: boolean;

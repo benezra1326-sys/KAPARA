@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { checkAge, localDate, LAUNCH_REGION, MIN_AGE, REGIONS } from '@kapara/config';
-import { Gender, type ProfileUpdate } from '@kapara/shared';
-import { space } from '@kapara/design';
+import { checkAge, localDate, LAUNCH_REGION, MIN_AGE, REGIONS } from '@ziv/config';
+import { Gender, type ProfileUpdate } from '@ziv/shared';
+import { space } from '@ziv/design';
 import { LANGUAGE_OPTIONS } from '../me/fields';
 import { deviceTimeZone, meStore, useMe, type MyProfile } from '../me/store';
 import { useTheme } from '../theme';

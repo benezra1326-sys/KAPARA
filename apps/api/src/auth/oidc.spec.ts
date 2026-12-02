@@ -7,10 +7,10 @@ import { verifyIdToken, type ProviderConfig } from './oidc';
 async function setup() {
   const { publicKey, privateKey } = await generateKeyPair('RS256');
   const jwk = { ...(await exportJWK(publicKey)), kid: 'k1', alg: 'RS256' };
-  const cfg: ProviderConfig = { provider: 'apple', issuers: ['https://appleid.apple.com'], audiences: ['app.kapara.ios'], keys: createLocalJWKSet({ keys: [jwk] }) };
+  const cfg: ProviderConfig = { provider: 'apple', issuers: ['https://appleid.apple.com'], audiences: ['app.ziv.ios'], keys: createLocalJWKSet({ keys: [jwk] }) };
   const sign = (claims: Record<string, unknown>, o: { iss?: string; aud?: string; exp?: string } = {}) =>
     new SignJWT(claims).setProtectedHeader({ alg: 'RS256', kid: 'k1' }).setSubject('apple-sub-1')
-      .setIssuer(o.iss ?? 'https://appleid.apple.com').setAudience(o.aud ?? 'app.kapara.ios')
+      .setIssuer(o.iss ?? 'https://appleid.apple.com').setAudience(o.aud ?? 'app.ziv.ios')
       .setIssuedAt().setExpirationTime(o.exp ?? '5m').sign(privateKey);
   return { cfg, sign };
 }

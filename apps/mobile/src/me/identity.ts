@@ -1,5 +1,5 @@
-import { LAUNCH_REGION, REGIONS } from '@kapara/config';
-import { visibleSensitive, type JewishLife, type ProfilePublic, type ViewerRelation } from '@kapara/shared';
+import { LAUNCH_REGION, REGIONS } from '@ziv/config';
+import { visibleSensitive, type JewishLife, type ProfilePublic, type ViewerRelation } from '@ziv/shared';
 import i18n from '../i18n';
 import { ageFrom, type MyProfile } from './store';
 

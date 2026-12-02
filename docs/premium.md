@@ -20,7 +20,7 @@ Le Live est gratuit et illimité pour tous, en appariement aléatoire mondial. C
 L'administrateur (Avishay) a tout, sans limite.
 
 ## Où c'est appliqué
-- **Base Supabase** (`supabase/migrations/20261123130000_motek_premium.sql`) : table `plans`, formule sur `members` (`plan`, `plan_until`, `plan_source`, `timezone`), compteurs `usage_daily`. Une réaction au-delà de la limite est refusée par la base (`quota_exceeded`), « Pour toi » est coupé à la taille de la formule, `likes_inbox()` ne renvoie les profils qu'à Plus et Cercle, le mode discret est appliqué dans `visible_members()`. Un membre ne peut pas écrire sa formule lui-même.
+- **Base Supabase** (migration `20261123130000_*_premium.sql`) : table `plans`, formule sur `members` (`plan`, `plan_until`, `plan_source`, `timezone`), compteurs `usage_daily`. Une réaction au-delà de la limite est refusée par la base (`quota_exceeded`), « Pour toi » est coupé à la taille de la formule, `likes_inbox()` ne renvoie les profils qu'à Plus et Cercle, le mode discret est appliqué dans `visible_members()`. Un membre ne peut pas écrire sa formule lui-même.
 - **App** : `apps/mobile/src/premium/` (limites, état, paiement simulé), page `app/premium.tsx`, `app/likes.tsx`, `app/city.tsx`.
 
 ## Paiement

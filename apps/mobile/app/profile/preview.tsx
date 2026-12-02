@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import type { ViewerRelation } from '@kapara/shared';
-import { hitSlop, radius, space } from '@kapara/design';
+import type { ViewerRelation } from '@ziv/shared';
+import { hitSlop, radius, space } from '@ziv/design';
 import { myPublicProfile } from '../../src/me/identity';
 import { useMe } from '../../src/me/store';
 import { useTheme } from '../../src/theme';

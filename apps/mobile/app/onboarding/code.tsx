@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, TextInput, View, type TextInputInstance } from 'react-native';
 import Animated, { FadeIn } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
-import { fonts, radius, space } from '@kapara/design';
+import { fonts, radius, space } from '@ziv/design';
 import { auth } from '../../src/api/client';
 import { authErrorMessage } from '../../src/api/auth-errors';
 import { meStore } from '../../src/me/store';

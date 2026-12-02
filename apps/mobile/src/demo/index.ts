@@ -2,7 +2,7 @@
  * Demo mode, ready to use by screens. Everything here is fictional and must
  * be shown with <DemoBadge /> (profiles) or the Live demo notice (calls).
  */
-import type { ProfilePublic } from '@kapara/shared';
+import type { ProfilePublic } from '@ziv/shared';
 import { DEMO_PEOPLE, DEMO_VIEWER_KEY, demoUserId, personByKey } from './people';
 import { DEMO_PROFILES, toPublicProfile } from './profiles';
 import { DEMO_CONVERSATIONS, DEMO_CROSSED, DEMO_INTRODUCTIONS, DEMO_LIKES_RECEIVED, DEMO_LIVE, minutesAgo } from './scenarios';

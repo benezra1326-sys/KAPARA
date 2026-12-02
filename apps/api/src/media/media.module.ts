@@ -1,6 +1,6 @@
 import { Body, Controller, Get, HttpCode, HttpException, Module, NotFoundException, Param, Post, Put, Req, Res, UseGuards } from '@nestjs/common';
 import { requestBase, type HttpRequest, type HttpResponse } from './http';
-import { PhotoUploadRequest, type PhotoUploadTicket } from '@kapara/shared';
+import { PhotoUploadRequest, type PhotoUploadTicket } from '@ziv/shared';
 import { AuthGuard, CurrentUser, type AuthUser } from '../auth/auth.guard';
 import { RateLimiter } from '../auth/rate-limit';
 import { ZodPipe } from '../common/zod.pipe';

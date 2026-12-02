@@ -1,7 +1,7 @@
 /**
  * i18n completeness check: every key of fr.ts (the reference) must exist in
  * en.ts and he.ts with the same {{variables}}; plural keys must have every
- * plural form the language needs. Run: npm run i18n:check -w @kapara/mobile
+ * plural form the language needs. Run: npm run i18n:check -w @ziv/mobile
  */
 import fr from './fr.ts';
 import en from './en.ts';

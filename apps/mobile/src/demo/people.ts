@@ -13,7 +13,7 @@
  *
  * Plain TypeScript only (no React Native imports) so Node can import it.
  */
-import type { JewishLife } from '@kapara/shared';
+import type { JewishLife } from '@ziv/shared';
 
 export type Gender = 'woman' | 'man' | 'nonbinary';
 export type Visibility = 'private' | 'matches' | 'members';
@@ -53,7 +53,7 @@ export interface DemoPerson {
   gender: Gender;
   seeks: Gender[];
   birthDate: string; // ISO date
-  /** A region code from REGIONS (@kapara/config). */
+  /** A region code from REGIONS (@ziv/config). */
   regionCode: string;
   languages: string[];
   headline: string;
@@ -940,10 +940,10 @@ export const personByKey = (key: string): DemoPerson => {
 
 /** Stable demo ids, identical in the offline app and the seeded database. */
 export const demoUserId = (key: string) => `demo-${key}`;
-export const demoEmail = (key: string) => `demo${DEMO_PEOPLE.findIndex((p) => p.key === key) + 1}@demo.kapara.invalid`;
+export const demoEmail = (key: string) => `demo${DEMO_PEOPLE.findIndex((p) => p.key === key) + 1}@demo.ziv.invalid`;
 
 /** Photo URLs use a private scheme resolved to bundled images (see ./images). */
-export const DEMO_IMAGE_SCHEME = 'kapara-demo://';
+export const DEMO_IMAGE_SCHEME = 'ziv-demo://';
 export const portraitUrl = (key: string) => `${DEMO_IMAGE_SCHEME}portraits/${key}.jpg`;
 export const momentUrl = (key: string, i: number) => `${DEMO_IMAGE_SCHEME}moments/${key}-${i}.jpg`;
 

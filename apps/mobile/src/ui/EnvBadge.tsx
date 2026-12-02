@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { radius, space } from '@kapara/design';
+import { radius, space } from '@ziv/design';
 import { BACKEND, ENV, IS_PRODUCTION } from '../env';
 import { useTheme } from '../theme';
 import { Text } from './Text';

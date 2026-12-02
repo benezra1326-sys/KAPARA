@@ -1,6 +1,6 @@
 import { Body, Controller, Get, Put, UseGuards } from '@nestjs/common';
-import { RULES } from '@kapara/config';
-import { LiveSettings, type LiveStatus } from '@kapara/shared';
+import { RULES } from '@ziv/config';
+import { LiveSettings, type LiveStatus } from '@ziv/shared';
 import { AuthGuard, CurrentUser, type AuthUser } from '../auth/auth.guard';
 import { ZodPipe } from '../common/zod.pipe';
 import { LiveKitService } from './livekit.service';

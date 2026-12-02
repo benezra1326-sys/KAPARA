@@ -1,5 +1,5 @@
-import { RULES } from '@kapara/config';
-import type { CallMode, CallSnapshot, CallState, LiveMember, LiveSearchFilters, LiveSettings, LiveStatus } from '@kapara/shared';
+import { RULES } from '@ziv/config';
+import type { CallMode, CallSnapshot, CallState, LiveMember, LiveSearchFilters, LiveSettings, LiveStatus } from '@ziv/shared';
 import { DEMO_PICKS, DEMO_PROFILES } from '../demo/profiles';
 import { DEMO_PEOPLE, DEMO_VIEWER_KEY, demoUserId } from '../demo/people';
 import { Emitter, type Ack, type LiveServerEvent, type LiveTransport } from './transport';

@@ -1,4 +1,4 @@
-import type { JewishLife } from '@kapara/shared';
+import type { JewishLife } from '@ziv/shared';
 
 type Field = { value: unknown; preferNotToSay?: boolean; note?: string };
 

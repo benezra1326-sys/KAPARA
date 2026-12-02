@@ -6,9 +6,9 @@ import { Alert, AppState, Linking, Platform, Pressable, RefreshControl, View } f
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
-import { crossedVisible, LIMITS, lockCrossed, planFor, RULES } from '@kapara/config';
-import { layout, radius, shadow, space } from '@kapara/design';
-import type { CrossedItem } from '@kapara/shared';
+import { crossedVisible, LIMITS, lockCrossed, planFor, RULES } from '@ziv/config';
+import { layout, radius, shadow, space } from '@ziv/design';
+import type { CrossedItem } from '@ziv/shared';
 import { sendPing, useClearCrossed, useCrossed, useCrossedSettings, useSetCrossed } from '../../src/social/api';
 import { Card, DemoNotice, Loading, Row, RowGroup, Section } from '../../src/social/ui';
 import { useTheme } from '../../src/theme';

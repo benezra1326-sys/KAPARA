@@ -2,7 +2,7 @@ import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { space } from '@kapara/design';
+import { space } from '@ziv/design';
 import { useSaveMe } from '../../../src/me/api';
 import { fieldMeta } from '../../../src/me/fields';
 import { emptyField, meStore, storesData, useMe, type SensitiveField } from '../../../src/me/store';

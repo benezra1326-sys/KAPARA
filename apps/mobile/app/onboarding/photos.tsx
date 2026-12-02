@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { space } from '@kapara/design';
+import { space } from '@ziv/design';
 import { uploadsPending } from '../../src/me/photos';
 import { useMe } from '../../src/me/store';
 import { Button, PhotoGrid, Progress, SkipToEnd, Screen, Section, Text } from '../../src/ui';

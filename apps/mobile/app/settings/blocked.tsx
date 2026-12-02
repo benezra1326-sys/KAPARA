@@ -1,7 +1,7 @@
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { space } from '@kapara/design';
+import { space } from '@ziv/design';
 import { useBlocks, useUnblock } from '../../src/social/api';
 import { Card, DemoNotice, Loading, Row, RowGroup, Section, StackHeader, useFormat } from '../../src/social/ui';
 import { useTheme } from '../../src/theme';

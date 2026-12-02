@@ -1,5 +1,5 @@
 import { StyleSheet, Text as RNText, type TextProps, type TextStyle } from 'react-native';
-import { hebrewFonts, type } from '@kapara/design';
+import { hebrewFonts, type } from '@ziv/design';
 import { isHebrew } from '../i18n';
 import { useTheme } from '../theme';
 

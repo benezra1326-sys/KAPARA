@@ -2,8 +2,8 @@ import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
 import { View, type ViewStyle } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import type { LiveMember } from '@kapara/shared';
-import { radius, space } from '@kapara/design';
+import type { LiveMember } from '@ziv/shared';
+import { radius, space } from '@ziv/design';
 import { Text } from '../ui';
 import { photoSource } from '../demo/images';
 import { imageFade } from '../ui/imageFade';
@@ -51,7 +51,7 @@ export type MediaIssue = 'mic_denied' | 'camera_denied' | 'connect_failed' | 'ne
 
 export interface CallMediaProps {
   peer: LiveMember;
-  join: import('@kapara/shared').JoinInfo | null;
+  join: import('@ziv/shared').JoinInfo | null;
   /** True only in video_on: both accepted. */
   videoAllowed: boolean;
   micOn: boolean;

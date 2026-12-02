@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { RULES } from '@kapara/config';
+import { RULES } from '@ziv/config';
 import { CallRegistry } from './call-registry';
 
 test('one call at a time per member', () => {

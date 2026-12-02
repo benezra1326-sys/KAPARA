@@ -1,5 +1,5 @@
 import { Body, Controller, Delete, ForbiddenException, Get, Global, HttpCode, HttpException, HttpStatus, Injectable, Logger, Module, NotFoundException, Param, Post, UseGuards } from '@nestjs/common';
-import { ReportCreate } from '@kapara/shared';
+import { ReportCreate } from '@ziv/shared';
 import { AuthGuard, CurrentUser, type AuthUser } from '../auth/auth.guard';
 import { ZodPipe } from '../common/zod.pipe';
 import { PrismaService } from '../prisma/prisma.service';

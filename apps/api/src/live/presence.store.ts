@@ -1,4 +1,4 @@
-import { RULES } from '@kapara/config';
+import { RULES } from '@ziv/config';
 
 interface Entry { sockets: Set<string>; availableUntil: number; lastSeen: number }
 

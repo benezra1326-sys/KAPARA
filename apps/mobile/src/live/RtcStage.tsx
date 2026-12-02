@@ -4,7 +4,7 @@ import { ActivityIndicator, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
-import { space } from '@kapara/design';
+import { space } from '@ziv/design';
 import { Text } from '../ui';
 import { photoSource } from '../demo/images';
 import { rtcSessions, type RtcView } from './rtc';

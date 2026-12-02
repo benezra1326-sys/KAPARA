@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { Pressable, ScrollView, View, type ScrollViewProps } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { hitSlop, layout, space } from '@kapara/design';
+import { hitSlop, layout, space } from '@ziv/design';
 import { useTheme } from '../theme';
 import { Icon } from './Icon';
 import { useLayout, type PageWidth } from './layout';

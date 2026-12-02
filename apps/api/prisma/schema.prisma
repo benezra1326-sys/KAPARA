@@ -89,7 +89,7 @@ model Profile {
   gender     Gender
   headline   String?
   languages  String[]
-  /// Structured, nuanced Jewish-life answers (see @kapara/shared JewishLife).
+  /// Structured, nuanced Jewish-life answers (see @ziv/shared JewishLife).
   /// Each field holds { value, preferNotToSay, note, visibility, useForMatching }.
   jewishLife Json     @default("{}")
   prompts    Json     @default("[]")

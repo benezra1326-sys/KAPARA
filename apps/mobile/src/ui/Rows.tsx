@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Pressable, Switch, View } from 'react-native';
-import { hitSlop, radius, space } from '@kapara/design';
+import { hitSlop, radius, space } from '@ziv/design';
 import { useTheme } from '../theme';
 import { Icon } from './Icon';
 import { Text } from './Text';

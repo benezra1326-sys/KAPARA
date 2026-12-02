@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Platform, TextInput, View, type TextInputProps } from 'react-native';
-import { fonts, radius, space } from '@kapara/design';
+import { fonts, radius, space } from '@ziv/design';
 import { useTheme } from '../theme';
 import { fontFor, Text } from './Text';
 

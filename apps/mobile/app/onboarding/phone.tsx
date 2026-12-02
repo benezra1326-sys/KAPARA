@@ -3,7 +3,7 @@ import * as Haptics from 'expo-haptics';
 import { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, TextInput, View, type TextInputInstance } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { fonts, radius, space } from '@kapara/design';
+import { fonts, radius, space } from '@ziv/design';
 import { demoAccount } from '../../src/account';
 import { afterSignIn } from '../../src/account/SignInChoices';
 import { defaultDialCode, prettyPhone, toE164 } from '../../src/account/phone';

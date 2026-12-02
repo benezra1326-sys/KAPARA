@@ -1,8 +1,8 @@
 import { router } from 'expo-router';
 import { Pressable, RefreshControl, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { radius, space } from '@kapara/design';
-import type { ConversationSummary } from '@kapara/shared';
+import { radius, space } from '@ziv/design';
+import type { ConversationSummary } from '@ziv/shared';
 import { useLikesInbox } from '../../src/premium/store';
 import { useConversations, useIntroInbox } from '../../src/social/api';
 import { Avatar, DemoNotice, Loading, Pill, useFormat } from '../../src/social/ui';

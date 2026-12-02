@@ -11,9 +11,9 @@ import { sniffImage } from './sniff';
 import { LocalUploadError, PhotoStorage, signLocalToken, verifyLocalToken } from './storage';
 
 // env() is read lazily: local storage settings only need to be set before the first call.
-process.env.DATABASE_URL ??= 'postgresql://kapara:kapara@localhost:5432/kapara';
+process.env.DATABASE_URL ??= 'postgresql://ziv:ziv@localhost:5432/ziv';
 process.env.JWT_SECRET ??= 'test-secret-at-least-16-chars';
-process.env.UPLOAD_DIR = mkdtempSync(join(tmpdir(), 'kapara-photos-'));
+process.env.UPLOAD_DIR = mkdtempSync(join(tmpdir(), 'ziv-photos-'));
 for (const k of ['S3_BUCKET', 'S3_REGION', 'S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS_KEY']) delete process.env[k];
 
 

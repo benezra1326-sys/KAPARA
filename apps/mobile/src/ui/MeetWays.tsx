@@ -3,7 +3,7 @@ import { PanResponder, Pressable, View } from 'react-native';
 import Animated, { Easing, cancelAnimation, useAnimatedStyle, useReducedMotion, useSharedValue, withRepeat, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { useTranslation } from 'react-i18next';
-import { hitSlop, radius, space } from '@kapara/design';
+import { hitSlop, radius, space } from '@ziv/design';
 import { useTheme } from '../theme';
 import { Icon } from './Icon';
 import { Text } from './Text';

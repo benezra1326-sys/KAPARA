@@ -1,4 +1,4 @@
-import type { PhotoRef } from '@kapara/shared';
+import type { PhotoRef } from '@ziv/shared';
 import { isOwnPhotoKey } from './keys';
 
 export type PlannedPhoto =

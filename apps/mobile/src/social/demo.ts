@@ -1,6 +1,6 @@
 import type {
   ChatMessage, ConversationSummary, CrossedItem, IntroductionReceived, IntroductionSent, SensitiveZone, ShabbatStatus,
-} from '@kapara/shared';
+} from '@ziv/shared';
 import { ageOf, DEMO_PEOPLE, DEMO_VIEWER_KEY, demoUserId, portraitUrl } from '../demo/people';
 import { DEMO_CONVERSATIONS, DEMO_CROSSED, DEMO_INTRODUCTIONS } from '../demo/scenarios';
 import { meStore } from '../me/store';

@@ -1,8 +1,8 @@
 import { useLocalSearchParams } from 'expo-router';
 import { Linking, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { SUPPORT, supportConfigured } from '@kapara/config';
-import { radius, space } from '@kapara/design';
+import { SUPPORT, supportConfigured } from '@ziv/config';
+import { radius, space } from '@ziv/design';
 import { useTheme } from '../../src/theme';
 import { Button, Screen, Text } from '../../src/ui';
 

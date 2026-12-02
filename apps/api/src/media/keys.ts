@@ -1,5 +1,5 @@
 import { randomBytes } from 'node:crypto';
-import type { PhotoContentType } from '@kapara/shared';
+import type { PhotoContentType } from '@ziv/shared';
 
 const EXT: Record<PhotoContentType, string> = { 'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp' };
 

@@ -1,5 +1,5 @@
-import { REGIONS } from '@kapara/config';
-import type { ChatMessage, ConversationSummary, Like, ProfilePublic, Recommendation, ReportCreate } from '@kapara/shared';
+import { REGIONS } from '@ziv/config';
+import type { ChatMessage, ConversationSummary, Like, ProfilePublic, Recommendation, ReportCreate } from '@ziv/shared';
 import { meStore } from '../me/store';
 import { must, sb } from './client';
 

@@ -1,5 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { MATCHABLE_FIELDS, PreferencesInput, type Gender, type MatchableField } from '@kapara/shared';
+import { MATCHABLE_FIELDS, PreferencesInput, type Gender, type MatchableField } from '@ziv/shared';
 import { DEMO_PEOPLE, DEMO_VIEWER_KEY } from '../demo/people';
 import { api, DEMO_MODE } from '../api/client';
 import { loadPreferences, savePreferences } from '../cloud/account';
