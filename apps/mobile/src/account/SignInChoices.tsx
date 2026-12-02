@@ -8,6 +8,7 @@ import { DEMO_MODE } from '../api/client';
 import { Button, Field, Sheet, Text } from '../ui';
 import { demoAccount, type SignInProvider } from './demo-account';
 import { cloudAccount } from '../cloud/account';
+import { meStore } from '../me/store';
 import { CLOUD, enabledProviders } from '../cloud/client';
 import { ProviderButtons } from './ProviderButtons';
 import { GOOGLE_WEB, GoogleWebButton } from '../cloud/google-web';
@@ -87,8 +88,10 @@ export function SignInChoices({ intent = 'create' }: { intent?: SignInIntent }) 
       const on = await enabledProviders();
       if (!on[p]) { say(t('cloud.providerOff', { provider: NAME[p] })); return; }
       qc.clear();
-      if (!(await cloudAccount.signInWith(p))) say(t('cloud.err.generic'));
-      // Web: the page leaves for the provider and comes back signed in.
+      const r = await cloudAccount.signInWith(p);
+      if (!r) say(t('cloud.err.generic'));
+      // Web: the page leaves for the provider and comes back signed in. iPhone: back in the app, signed in.
+      else if (r === 'signed_in') afterSignIn(meStore.get().onboarded);
     } finally { setBusy(null); }
   };
 
