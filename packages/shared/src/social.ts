@@ -95,9 +95,11 @@ export type ChatMessage = z.infer<typeof ChatMessage>;
 export const ConversationSummary = z.object({
   id: z.string(),
   other: z.object({ id: z.string(), firstName: z.string(), photoUrl: z.string().nullable(), isDemo: z.boolean() }),
-  origin: z.enum(['like', 'introduction', 'live', 'other']),
+  origin: z.enum(['like', 'introduction', 'live', 'other', 'direct']),
   lastMessage: ChatMessage.nullable(),
   createdAt: z.string(),
+  /** Opened by a direct message (no match): who wrote first, and whether they wait for an answer before writing again. */
+  direct: z.object({ openedByMe: z.boolean(), awaitingReply: z.boolean() }).nullable().optional(),
 });
 export type ConversationSummary = z.infer<typeof ConversationSummary>;
 

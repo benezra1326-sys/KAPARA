@@ -16,10 +16,15 @@ export const effectiveSeeks = (gender?: Gender, seeks?: readonly Gender[] | null
 
 type Side = { gender?: Gender | null; seeks?: readonly Gender[] | null };
 
-/** Both ways: I seek their gender, they seek mine. Someone without a gender never shows. */
-export function seeksMatch(me: Side, other: Side): boolean {
+/**
+ * Both ways: I seek their gender, they seek mine. Someone without a gender never shows.
+ * `choose: false` (free plan, Avishay 2/12): choosing the gender is paid, so my
+ * side is open to everyone; the other person's own choice still applies.
+ * Same rule as public.viewer_seeks_match in the database.
+ */
+export function seeksMatch(me: Side, other: Side, { choose = true }: { choose?: boolean } = {}): boolean {
   if (!other.gender) return false;
-  if (!effectiveSeeks(me.gender ?? undefined, me.seeks).includes(other.gender)) return false;
+  if (choose && !effectiveSeeks(me.gender ?? undefined, me.seeks).includes(other.gender)) return false;
   if (!me.gender) return true;
   return effectiveSeeks(other.gender, other.seeks).includes(me.gender);
 }

@@ -27,7 +27,7 @@ export interface PlanLimits {
   rewind: boolean;
   /** Discreet mode: only people you noticed can see you. */
   discreet: boolean;
-  /** Live: choose gender and city. Free Live is a random worldwide match. */
+  /** Choose gender and city, everywhere (Live, Pour toi, Mes préférences). Free sees everyone (Avishay, 2/12). */
   liveFilters: boolean;
   /** "Pour toi" in another city than one's own (travel, a move to come). */
   otherCity: boolean;
@@ -36,12 +36,14 @@ export interface PlanLimits {
    * others stay blurred, behind the next plan. null = everyone (Avishay, 1/12).
    */
   crossedVisible: number | null;
+  /** Write to someone without a match. Free plan: one credit per direct message (see credits.ts). */
+  directMessages: boolean;
 }
 
 export const LIMITS: Record<PlanId, PlanLimits> = {
-  free: { likesPerDay: 20, picksPerDay: 8, liveCallsPerDay: null, seeLikes: false, rewind: false, discreet: false, liveFilters: false, otherCity: false, crossedVisible: 3 },
-  plus: { likesPerDay: 60, picksPerDay: 20, liveCallsPerDay: null, seeLikes: true, rewind: true, discreet: false, liveFilters: true, otherCity: true, crossedVisible: 7 },
-  cercle: { likesPerDay: null, picksPerDay: 40, liveCallsPerDay: null, seeLikes: true, rewind: true, discreet: true, liveFilters: true, otherCity: true, crossedVisible: null },
+  free: { likesPerDay: 20, picksPerDay: 8, liveCallsPerDay: null, seeLikes: false, rewind: false, discreet: false, liveFilters: false, otherCity: false, crossedVisible: 3, directMessages: false },
+  plus: { likesPerDay: 60, picksPerDay: 20, liveCallsPerDay: null, seeLikes: true, rewind: true, discreet: false, liveFilters: true, otherCity: true, crossedVisible: 7, directMessages: true },
+  cercle: { likesPerDay: null, picksPerDay: 40, liveCallsPerDay: null, seeLikes: true, rewind: true, discreet: true, liveFilters: true, otherCity: true, crossedVisible: null, directMessages: true },
 };
 
 /** Monthly price in euros for each commitment (total = monthly × months). */
@@ -52,6 +54,38 @@ export const PRICES: Record<Exclude<PlanId, 'free'>, Record<Months, number>> = {
 
 export const PLAN_ORDER: PlanId[] = ['free', 'plus', 'cercle'];
 export const rank = (p: PlanId) => PLAN_ORDER.indexOf(p);
+
+/**
+ * Subscription lengths, as on Hinge (Avishay, 02/12): one week, one, three or
+ * six months. The longer, the cheaper per month. The week is a trial: dearer
+ * per day, nothing to commit. Roses stay sold on their own (roses.ts).
+ * Same list as subscribe_demo_term() in the Supabase base.
+ */
+export type Term = '1w' | '1m' | '3m' | '6m';
+export const TERMS: Term[] = ['1w', '1m', '3m', '6m'];
+/** Months covered by each length (the week is 0: it is counted in days). */
+export const TERM_MONTHS: Record<Term, 0 | Months> = { '1w': 0, '1m': 1, '3m': 3, '6m': 6 };
+
+/** Price of one week, in euros (proposal, to validate). */
+export const WEEK_PRICES: Record<Exclude<PlanId, 'free'>, number> = { plus: 5.99, cercle: 11.99 };
+
+/** Total charged for a length, in euros. */
+export const termPrice = (plan: Exclude<PlanId, 'free'>, term: Term) => {
+  const m = TERM_MONTHS[term];
+  return m === 0 ? WEEK_PRICES[plan] : total(plan, m);
+};
+
+/** What it comes to per month (one week shows its own weekly price instead). */
+export const termMonthly = (plan: Exclude<PlanId, 'free'>, term: Term) => {
+  const m = TERM_MONTHS[term];
+  return m === 0 ? null : PRICES[plan][m];
+};
+
+/** Saving against paying month by month, in whole percent (0 for one week or one month). */
+export const termSaving = (plan: Exclude<PlanId, 'free'>, term: Term) => {
+  const m = TERM_MONTHS[term];
+  return m === 0 ? 0 : saving(plan, m);
+};
 
 /** Total charged for a commitment, rounded to the cent. */
 export const total = (plan: Exclude<PlanId, 'free'>, months: Months) => Math.round(PRICES[plan][months] * months * 100) / 100;
@@ -66,7 +100,7 @@ export function remaining(limits: PlanLimits, used: Record<QuotaKind, number>, k
 }
 
 /** The cheapest plan that lifts a given limit or unlocks a feature. */
-export function planFor(need: QuotaKind | 'seeLikes' | 'rewind' | 'discreet' | 'picks' | 'liveFilters' | 'otherCity' | 'crossed', from: PlanId): PlanId {
+export function planFor(need: QuotaKind | 'seeLikes' | 'rewind' | 'discreet' | 'picks' | 'liveFilters' | 'otherCity' | 'crossed' | 'directMessages', from: PlanId): PlanId {
   for (const p of PLAN_ORDER.slice(rank(from) + 1)) {
     const l = LIMITS[p], f = LIMITS[from];
     const better =
