@@ -1,11 +1,12 @@
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
-import { useEffect, useState } from 'react';
-import { ActivityIndicator, Alert, Pressable, ScrollView, View } from 'react-native';
+import { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Pressable, ScrollView, View, type ScrollViewInstance } from 'react-native';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { MATCHABLE_FIELDS, type MatchableField } from '@kapara/shared';
 import { hitSlop, radius, space } from '@kapara/design';
+import { confirm, notify } from '../src/account/confirm';
 import { DEMO_MODE } from '../src/api/client';
 import { CLOUD } from '../src/cloud/client';
 import {
@@ -44,18 +45,32 @@ export default function PreferencesScreen() {
   const dirty = !!draft && !!q.data && (q.data.isDefault || !samePrefs(draft, q.data));
   const valid = !!draft && draft.genders.length > 0 && draft.ageMin <= draft.ageMax;
 
+  // Opened from a shared link or after a reload, the web demo has no screen to go back to.
+  const close = () => (router.canGoBack() ? router.back() : router.replace('/moi'));
+  // react-native-web's Alert shows nothing: confirm/notify also work in Safari.
   const leave = () => {
-    if (!dirty) return router.back();
-    Alert.alert(t('preferences.discardTitle'), t('preferences.discardBody'), [
-      { text: t('ui.cancel'), style: 'cancel' },
-      { text: t('preferences.discard'), style: 'destructive', onPress: () => router.back() },
-    ]);
+    if (!dirty) return close();
+    confirm(t('preferences.discardTitle'), t('preferences.discardBody'), t('preferences.discard'), t('ui.cancel'), close);
   };
   const submit = () => {
     if (!draft || !valid) return;
     save.mutate(draft, {
-      onSuccess: () => { void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); router.back(); },
-      onError: () => Alert.alert(t('common.error'), t('errors.generic')),
+      onSuccess: () => { void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); close(); },
+      onError: () => notify(t('common.error'), t('errors.generic')),
+    });
+  };
+  // A criterion (vie juive, projet de vie) is saved as soon as its sheet is confirmed (Avishay, 2/12):
+  // choosing then leaving without "Enregistrer" used to lose the change.
+  const [savedKey, setSavedKey] = useState<MatchableField | null>(null);
+  const saveCriterion = (key: MatchableField, cr: Criterion) => {
+    if (!draft) return;
+    const next = withCriterion(draft, key, cr);
+    setDraft(next);
+    setEditing(null);
+    if (!(next.genders.length > 0 && next.ageMin <= next.ageMax)) return;
+    save.mutate(next, {
+      onSuccess: () => { void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); setSavedKey(key); },
+      onError: () => notify(t('common.error'), t('errors.generic')),
     });
   };
 
@@ -129,7 +144,7 @@ export default function PreferencesScreen() {
       {CRITERIA.includes('relationshipIntent' as MatchableField) ? (
         <Block title={t('preferences.intentBlock')}>
           <Text>{intent.mode === 'none' ? t('preferences.intentNone') : summary(t, 'relationshipIntent' as MatchableField, intent)}</Text>
-          <Button kind="secondary" label={t('preferences.change')} onPress={() => setEditing('relationshipIntent' as MatchableField)} style={{ alignSelf: 'flex-start' }} />
+          <Button kind="secondary" label={t('preferences.change')} onPress={() => { setSavedKey(null); setEditing('relationshipIntent' as MatchableField); }} style={{ alignSelf: 'flex-start' }} />
         </Block>
       ) : null}
 
@@ -146,8 +161,8 @@ export default function PreferencesScreen() {
         {CRITERIA.map((key, i) => {
           const cr = criterionOf(draft, key);
           return (
-            <Row key={key} first={i === 0} title={t(`jl.short.${key}`)} onPress={() => setEditing(key)}
-              value={summary(t, key, cr)}
+            <Row key={key} first={i === 0} title={t(`jl.short.${key}`)} onPress={() => { setSavedKey(null); setEditing(key); }}
+              value={savedKey === key && !save.isPending ? `${summary(t, key, cr)} · ${t('preferences.saved')}` : summary(t, key, cr)}
               trailing={cr.mode === 'dealbreaker' ? <Tag label={t('preferences.mode.dealbreaker')} strong /> : cr.mode === 'soft' ? <Tag label={t(`preferences.weight.${cr.weight}`)} /> : undefined} />
           );
         })}
@@ -155,7 +170,7 @@ export default function PreferencesScreen() {
 
       {editing ? (
         <CriterionSheet field={editing} initial={criterionOf(draft, editing)} onClose={() => setEditing(null)}
-          onDone={(cr) => { setDraft(withCriterion(draft, editing, cr)); setEditing(null); }} />
+          onDone={(cr) => saveCriterion(editing, cr)} />
       ) : null}
     </Screen>
   );
@@ -217,15 +232,21 @@ function Stepper({ label, value, min, max, onChange }: { label: string; value: n
 
 function CriterionSheet({ field, initial, onClose, onDone }: { field: MatchableField; initial: Criterion; onClose: () => void; onDone: (c: Criterion) => void }) {
   const { t } = useTranslation();
+  const { c } = useTheme();
   const [cr, setCr] = useState<Criterion>(initial);
+  const scroll = useRef<ScrollViewInstance>(null);
   const options = MATCHABLE_FIELDS[field] as readonly string[];
   const toggle = (v: string) => setCr({ ...cr, values: cr.values.includes(v) ? cr.values.filter((x) => x !== v) : [...cr.values, v] });
   const needsValues = cr.mode !== 'none' && !cr.values.length;
   return (
     <Sheet visible onClose={onClose}>
       <Text variant="heading" accessibilityRole="header">{t(`jl.short.${field}`)}</Text>
-      <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ gap: space.lg }}>
-      <ChoiceList label={t(`jl.short.${field}`)} value={cr.mode} onChange={(mode) => setCr({ ...cr, mode: mode as Criterion['mode'] })}
+      <ScrollView ref={scroll} style={{ flexShrink: 1 }} contentContainerStyle={{ gap: space.lg }}>
+      <ChoiceList label={t(`jl.short.${field}`)} value={cr.mode} onChange={(mode) => {
+        setCr({ ...cr, mode: mode as Criterion['mode'] });
+        // The answers to pick appear under the three modes: bring them into view on a phone.
+        if (mode !== 'none') setTimeout(() => scroll.current?.scrollToEnd({ animated: true }), 50);
+      }}
         options={(['none', 'soft', 'dealbreaker'] as const).map((m) => ({ id: m, label: t(`preferences.mode.${m}`), hint: t(`preferences.modeHint.${m}`) }))} />
       {cr.mode !== 'none' ? (
         <View style={{ gap: space.md }}>
@@ -242,7 +263,8 @@ function CriterionSheet({ field, initial, onClose, onDone }: { field: MatchableF
         </View>
       ) : null}
       </ScrollView>
-      <Button label={t('common.done')} disabled={needsValues} onPress={() => onDone(cr)} />
+      {needsValues ? <Text variant="caption" style={{ color: c.danger }} accessibilityLiveRegion="polite">{t('preferences.pickOne')}</Text> : null}
+      <Button label={t('common.save')} disabled={needsValues} onPress={() => onDone(cr)} />
     </Sheet>
   );
 }

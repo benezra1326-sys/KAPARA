@@ -513,6 +513,8 @@ const en: DeepPartial<typeof fr> = {
       soft: 'Matching profiles come first; others stay visible.',
       dealbreaker: 'You only see matching profiles, and only they see you.',
     },
+    pickOne: 'Pick at least one answer above.',
+    saved: 'saved',
     valuesSoft: 'I prefer',
     valuesDealbreaker: 'Only',
     importance: 'Importance',

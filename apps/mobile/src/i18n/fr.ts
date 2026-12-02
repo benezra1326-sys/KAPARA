@@ -515,6 +515,8 @@ export default {
       soft: 'Les profils qui correspondent remontent, les autres restent visibles.',
       dealbreaker: 'Seuls les profils qui correspondent vous sont proposés, et réciproquement.',
     },
+    pickOne: 'Choisissez au moins une réponse ci-dessus.',
+    saved: 'enregistré',
     valuesSoft: 'Je préfère',
     valuesDealbreaker: 'Uniquement',
     importance: 'Importance',
