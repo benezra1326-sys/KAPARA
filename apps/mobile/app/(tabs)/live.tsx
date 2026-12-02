@@ -1,7 +1,8 @@
 import { Image } from 'expo-image';
 import { useFocusEffect, useRouter } from 'expo-router';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Animated, Dimensions, PanResponder, Pressable, RefreshControl, ScrollView, View } from 'react-native';
+import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Alert, Animated, Dimensions, PanResponder, Pressable, RefreshControl, ScrollView, View, useWindowDimensions } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useTranslation } from 'react-i18next';
 import { REGIONS } from '@kapara/config';
 import type { CallSnapshot, LiveMember, LiveSearchFilters } from '@kapara/shared';
@@ -34,6 +35,7 @@ export default function Live() {
   const s = useLive();
   const now = useNow(2_000);
   const [refreshing, setRefreshing] = useState(false);
+  const [showFilters, setShowFilters] = useState(false);
 
   const onRefresh = useCallback(async () => { setRefreshing(true); await store.refresh(); setRefreshing(false); }, [store]);
   const enabled = s.settings?.liveEnabled === true;
@@ -77,13 +79,14 @@ export default function Live() {
       ) : !enabled ? (
         <Intro onEnable={() => void store.saveSettings({ ...s.settings!, liveEnabled: true })} onSettings={() => router.push('/settings/live')} />
       ) : (
-        <View style={{ gap: space.lg }}>
+        <View style={{ gap: space.md }}>
+          {/* Above the card, so the answer to a call is on screen. */}
+          {s.error && !s.call ? errorNotice : null}
+          {showFilters ? <Filters allowed={s.filtersAllowed === true} value={s.search.filters} onChange={(f) => store.setFilters(f)} /> : null}
           <SwipeStage members={s.suggestions} status={s.suggestionsStatus} pending={s.search.pending} max={liveMaxRinging(s.filtersAllowed)} busy={!!s.call}
+            filtered={!!(s.search.filters.gender || s.search.filters.regionCode)} filtersOpen={showFilters} onToggleFilters={() => setShowFilters((v) => !v)}
             onCall={(m) => void store.callMember(m)} onCancel={(id) => void store.cancelCall(id)}
             onCancelAll={() => void store.cancelAllCalls()} onMore={() => void store.loadSuggestions()} />
-          {/* Right under the profiles, so the answer to a call is on screen. */}
-          {s.error && !s.call ? errorNotice : null}
-          <Filters allowed={s.filtersAllowed === true} value={s.search.filters} onChange={(f) => store.setFilters(f)} />
         </View>
       )}
 
@@ -104,18 +107,20 @@ export default function Live() {
 }
 
 /**
- * Live as a swipe deck (Avishay, 01/12): one profile online at a time.
- * « J'aime » (or swipe right) calls in video, « Passer » (or swipe left) shows
- * the next one. Up to 5 calls ring at once (paid: 10); the first one who
- * answers takes the call. The deck ends when everyone has been seen: no
- * endless swipe, « Revoir les profils » starts again.
+ * Live, immersive (inspired by the pace of random video apps, ZIV's own look):
+ * one member online fills the screen; swipe right or « J'aime » calls in video,
+ * swipe left or « Passer » shows the next one at once. Up to 5 calls ring at
+ * once (paid: 10); the first one who answers takes the call. The deck ends
+ * when everyone has been seen (no endless swipe): « Revoir les profils ».
  */
-function SwipeStage({ members, status, pending, max, busy, onCall, onCancel, onCancelAll, onMore }: {
+function SwipeStage({ members, status, pending, max, busy, filtered, filtersOpen, onToggleFilters, onCall, onCancel, onCancelAll, onMore }: {
   members: LiveMember[]; status: 'idle' | 'loading' | 'ready' | 'error'; pending: CallSnapshot[]; max: number; busy: boolean;
+  filtered: boolean; filtersOpen: boolean; onToggleFilters: () => void;
   onCall: (m: LiveMember) => void; onCancel: (callId: string) => void; onCancelAll: () => void; onMore: () => void;
 }) {
   const { t } = useTranslation();
   const { c } = useTheme();
+  const { height } = useWindowDimensions();
   const [seen, setSeen] = useState<Set<string>>(() => new Set());
   const ringingBy = new Map(pending.map((p) => [p.peer.userId, p.callId]));
   const full = pending.length >= max;
@@ -125,66 +130,87 @@ function SwipeStage({ members, status, pending, max, busy, onCall, onCancel, onC
   const pass = (m: LiveMember) => setSeen((x) => new Set(x).add(m.userId));
   const like = (m: LiveMember) => { onCall(m); pass(m); };
   const again = () => { setSeen(new Set()); onMore(); };
+  // The card takes the screen: title above, tab bar below.
+  const cardHeight = Math.max(420, Math.min(780, height - 230));
+
+  const shell = (child: ReactNode) => (
+    <View style={{ marginHorizontal: space.md, height: cardHeight, borderRadius: radius.xl, overflow: 'hidden', backgroundColor: '#14100F' }}>{child}</View>
+  );
 
   return (
-    <View style={{ gap: space.lg }}>
-      <Text variant="caption" tone="textMuted" style={{ marginHorizontal: space.lg }} accessibilityRole="header">{t('liveSwipe.body', { count: max })}</Text>
-
-      {pending.length ? <RingingStrip pending={pending} max={max} onCancel={onCancel} onCancelAll={onCancelAll} /> : null}
-
-      {status === 'loading' && !members.length ? (
-        <ActivityIndicator color={c.accent} style={{ marginVertical: space.xl }} accessibilityLabel={t('common.loading')} />
-      ) : !members.length ? (
-        <EmptyState title={t('liveChoose.emptyTitle')} body={t('liveChoose.emptyBody')} action={{ label: t('liveChoose.more'), onPress: onMore }} />
-      ) : !current ? (
-        <EmptyState title={t('liveSwipe.endTitle')} body={t('liveSwipe.endBody')} action={{ label: t('liveSwipe.again'), onPress: again }} />
+    <View style={{ gap: space.sm }}>
+      {status === 'loading' && !members.length ? shell(
+        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}><ActivityIndicator color="#fff" accessibilityLabel={t('common.loading')} /></View>,
+      ) : !members.length || !current ? shell(
+        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', padding: space.xl, gap: space.md }}>
+          <Text variant="heading" style={{ color: '#fff', textAlign: 'center' }}>{t(members.length ? 'liveSwipe.endTitle' : 'liveChoose.emptyTitle')}</Text>
+          <Text style={{ color: 'rgba(255,255,255,0.75)', textAlign: 'center' }}>{t(members.length ? 'liveSwipe.endBody' : 'liveChoose.emptyBody')}</Text>
+          <Button label={t(members.length ? 'liveSwipe.again' : 'liveChoose.more')} onPress={members.length ? again : onMore} />
+        </View>,
       ) : (
-        <View style={{ alignItems: 'center', paddingHorizontal: space.lg }}>
-          <View style={{ width: '100%', maxWidth: 420 }}>
-            {/* The next profile waits under the current one. */}
-            {next ? <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden style={{ position: 'absolute', top: 0, left: 0, right: 0, transform: [{ scale: 0.96 }], opacity: 0.6 }}><SwipeCard m={next} /></View> : null}
-            <SwipeableCard key={current.userId} m={current} canLike={!busy && !full}
-              onLike={() => like(current)} onPass={() => pass(current)} />
-          </View>
-          <View style={{ flexDirection: 'row', gap: space.xl, marginTop: space.lg, alignItems: 'center' }}>
-            <RoundButton icon="close" label={`${t('liveSwipe.pass')} : ${current.firstName}`} onPress={() => pass(current)} tone="neutral" />
-            <RoundButton icon="heart" label={`${t('liveSwipe.like')} : ${current.firstName}`}
-              hint={current.isDemo ? t('liveChoose.demoHint') : t('liveSwipe.likeHint')}
-              onPress={() => like(current)} tone="accent" disabled={busy || full} />
-          </View>
-          <Text variant="caption" tone="textMuted" style={{ marginTop: space.sm, textAlign: 'center' }}>
-            {full ? t('liveSwipe.full', { max }) : t('liveSwipe.hint')}
-          </Text>
+        <View style={{ marginHorizontal: space.md, height: cardHeight }}>
+          {/* The next member waits under the current one, so « Passer » is instant. */}
+          {next ? (
+            <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden style={{ position: 'absolute', inset: 0 }}>
+              <SwipeCard m={next} />
+            </View>
+          ) : null}
+          <SwipeableCard key={current.userId} m={current} canLike={!busy && !full} onLike={() => like(current)} onPass={() => pass(current)}>
+            {/* Top: calls ringing, and the filters. */}
+            <View style={{ position: 'absolute', top: space.md, left: space.md, right: space.md, flexDirection: 'row', alignItems: 'flex-start', gap: space.sm }}>
+              <View style={{ flex: 1 }}>
+                {pending.length ? <RingingStrip pending={pending} max={max} onCancel={onCancel} onCancelAll={onCancelAll} /> : null}
+              </View>
+              <Pressable onPress={onToggleFilters} accessibilityRole="button" accessibilityLabel={t('liveRandom.filtersTitle')} accessibilityState={{ expanded: filtersOpen }}
+                style={({ pressed }) => ({ width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center',
+                  backgroundColor: pressed || filtersOpen || filtered ? 'rgba(255,255,255,0.35)' : 'rgba(0,0,0,0.35)' })}>
+                <Icon name="settings" size={22} color="#fff" />
+              </Pressable>
+            </View>
+            {/* Bottom: who, then the two actions. */}
+            <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: space.lg, gap: space.md }}>
+              <View style={{ alignItems: 'center', flexDirection: 'row', justifyContent: 'center', gap: space.xxl }}>
+                <RoundButton icon="close" label={`${t('liveSwipe.pass')} : ${current.firstName}`} onPress={() => pass(current)} tone="neutral" />
+                <RoundButton icon="heart" label={`${t('liveSwipe.like')} : ${current.firstName}`}
+                  hint={current.isDemo ? t('liveChoose.demoHint') : t('liveSwipe.likeHint')}
+                  onPress={() => like(current)} tone="accent" disabled={busy || full} />
+              </View>
+              <Text variant="caption" style={{ color: 'rgba(255,255,255,0.8)', textAlign: 'center' }}>
+                {full ? t('liveSwipe.full', { max }) : t('liveSwipe.hint')}
+              </Text>
+            </View>
+          </SwipeableCard>
         </View>
       )}
+      <Text variant="caption" tone="textMuted" style={{ marginHorizontal: space.lg, textAlign: 'center' }}>{t('liveSwipe.body', { count: max })}</Text>
     </View>
   );
 }
 
-/** Calls ringing now: small faces, each can be cancelled. */
+/** Calls ringing now, over the card: small faces, each can be cancelled. */
 function RingingStrip({ pending, max, onCancel, onCancelAll }: { pending: CallSnapshot[]; max: number; onCancel: (id: string) => void; onCancelAll: () => void }) {
   const { t } = useTranslation();
   const { c } = useTheme();
   return (
-    <View style={{ gap: space.sm }} accessibilityLiveRegion="polite">
-      <View style={{ marginHorizontal: space.lg, flexDirection: 'row', alignItems: 'center', gap: space.md }}>
-        <View style={{ width: 20, height: 20, alignItems: 'center', justifyContent: 'center' }}>
-          <Pulse color={c.live} size={20} active />
+    <View style={{ alignSelf: 'flex-start', maxWidth: '100%', padding: space.sm, borderRadius: radius.lg, backgroundColor: 'rgba(0,0,0,0.45)', gap: space.xs }}
+      accessibilityLiveRegion="polite">
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
+        <View style={{ width: 16, height: 16, alignItems: 'center', justifyContent: 'center' }}>
+          <Pulse color={c.live} size={16} active />
           <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: c.live }} />
         </View>
-        <Text variant="label" style={{ flex: 1 }}>{t('liveChoose.ringing', { count: pending.length, max })}</Text>
-        <Pressable onPress={onCancelAll} accessibilityRole="button" hitSlop={12} style={{ minHeight: 48, justifyContent: 'center' }}>
-          <Text variant="label" tone="accent">{t('liveChoose.stopAll')}</Text>
+        <Text variant="caption" style={{ color: '#fff', flexShrink: 1 }}>{t('liveChoose.ringing', { count: pending.length, max })}</Text>
+        <Pressable onPress={onCancelAll} accessibilityRole="button" hitSlop={12} style={{ minHeight: 32, justifyContent: 'center' }}>
+          <Text variant="caption" style={{ color: '#fff', textDecorationLine: 'underline' }}>{t('liveChoose.stopAll')}</Text>
         </Pressable>
       </View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: space.lg, gap: space.md }}>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm }}>
         {pending.map((p) => (
-          <Pressable key={p.callId} onPress={() => onCancel(p.callId)} accessibilityRole="button"
-            accessibilityLabel={`${t('liveChoose.cancel')} : ${p.peer.firstName}`} style={{ alignItems: 'center', gap: 2, minWidth: 56 }}>
-            <View style={{ width: 52, height: 52, borderRadius: 26, borderWidth: 2, borderColor: c.live, overflow: 'hidden', backgroundColor: c.surfaceAlt }}>
+          <Pressable key={p.callId} onPress={() => onCancel(p.callId)} accessibilityRole="button" hitSlop={4}
+            accessibilityLabel={`${t('liveChoose.cancel')} : ${p.peer.firstName}`}>
+            <View style={{ width: 44, height: 44, borderRadius: 22, borderWidth: 2, borderColor: c.live, overflow: 'hidden', backgroundColor: '#333' }}>
               {p.peer.photoUrl ? <Image source={photoSource(p.peer.photoUrl)} style={{ width: '100%', height: '100%' }} contentFit="cover" contentPosition="top" /> : null}
             </View>
-            <Text variant="caption" numberOfLines={1}>{p.peer.firstName}</Text>
           </Pressable>
         ))}
       </ScrollView>
@@ -193,7 +219,7 @@ function RingingStrip({ pending, max, onCancel, onCancelAll }: { pending: CallSn
 }
 
 /** Drag the card: right = « J'aime » (call), left = « Passer ». Buttons do the same for everyone. */
-function SwipeableCard({ m, canLike, onLike, onPass }: { m: LiveMember; canLike: boolean; onLike: () => void; onPass: () => void }) {
+function SwipeableCard({ m, canLike, onLike, onPass, children }: { m: LiveMember; canLike: boolean; onLike: () => void; onPass: () => void; children?: ReactNode }) {
   const x = useRef(new Animated.Value(0)).current;
   const width = Dimensions.get('window').width;
   const latest = useRef({ canLike, onLike, onPass });
@@ -203,78 +229,80 @@ function SwipeableCard({ m, canLike, onLike, onPass }: { m: LiveMember; canLike:
     onPanResponderMove: Animated.event([null, { dx: x }], { useNativeDriver: false }),
     onPanResponderRelease: (_e, g) => {
       const { canLike: ok, onLike: like, onPass: pass } = latest.current;
-      const right = g.dx > 110 && ok;
-      const left = g.dx < -110;
+      const right = (g.dx > 100 || g.vx > 0.8) && g.dx > 30 && ok;
+      const left = g.dx < -100 || (g.vx < -0.8 && g.dx < -30);
       if (right || left) {
-        Animated.timing(x, { toValue: (right ? 1 : -1) * width * 1.2, duration: 180, useNativeDriver: false }).start(() => (right ? like() : pass()));
+        Animated.timing(x, { toValue: (right ? 1 : -1) * width * 1.3, duration: 160, useNativeDriver: false }).start(() => (right ? like() : pass()));
       } else Animated.spring(x, { toValue: 0, useNativeDriver: false }).start();
     },
     onPanResponderTerminate: () => Animated.spring(x, { toValue: 0, useNativeDriver: false }).start(),
   })).current;
-  const rotate = x.interpolate({ inputRange: [-width, 0, width], outputRange: ['-12deg', '0deg', '12deg'] });
-  const likeOpacity = x.interpolate({ inputRange: [0, 110], outputRange: [0, 1], extrapolate: 'clamp' });
-  const passOpacity = x.interpolate({ inputRange: [-110, 0], outputRange: [1, 0], extrapolate: 'clamp' });
+  const rotate = x.interpolate({ inputRange: [-width, 0, width], outputRange: ['-10deg', '0deg', '10deg'] });
+  const likeOpacity = x.interpolate({ inputRange: [0, 100], outputRange: [0, 1], extrapolate: 'clamp' });
+  const passOpacity = x.interpolate({ inputRange: [-100, 0], outputRange: [1, 0], extrapolate: 'clamp' });
   return (
-    <Animated.View {...pan.panHandlers} style={{ transform: [{ translateX: x }, { rotate }] }}>
+    <Animated.View {...pan.panHandlers} style={{ position: 'absolute', inset: 0, transform: [{ translateX: x }, { rotate }] }}>
       <SwipeCard m={m} likeOpacity={likeOpacity} passOpacity={passOpacity} />
+      {children}
     </Animated.View>
   );
 }
 
+/** Full-bleed portrait, name and city over a dark gradient, room for the actions at the bottom. */
 function SwipeCard({ m, likeOpacity, passOpacity }: { m: LiveMember; likeOpacity?: Animated.AnimatedInterpolation<number>; passOpacity?: Animated.AnimatedInterpolation<number> }) {
   const { t } = useTranslation();
   const { c } = useTheme();
   const city = m.regionCode ? cityOf(m.regionCode) : null;
   return (
-    <View style={[{ borderRadius: radius.xl, backgroundColor: c.surface, overflow: 'hidden' }, shadow.card]}>
-      {/* Photo sized so the card and its two buttons fit on a phone screen. */}
-      <View style={{ height: Math.min(520, Math.max(300, Dimensions.get('window').height * 0.44)), backgroundColor: c.surfaceAlt }}>
-        {m.photoUrl ? (
-          <Image source={photoSource(m.photoUrl)} style={{ width: '100%', height: '100%' }} contentFit="cover" contentPosition="top" transition={imageFade(200)}
-            accessibilityLabel={m.firstName} />
-        ) : null}
-        {/* « En ligne » only for real members: a fictional profile is never presented as present. */}
-        {!m.isDemo ? (
-          <View style={{ position: 'absolute', top: space.md, left: space.md, flexDirection: 'row', alignItems: 'center', gap: space.xs,
-            paddingHorizontal: space.sm, paddingVertical: 2, borderRadius: radius.pill, backgroundColor: 'rgba(0,0,0,0.45)' }}>
-            <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: c.live }} />
-            <Text variant="caption" style={{ color: '#fff' }}>{t('liveChoose.online')}</Text>
-          </View>
-        ) : null}
-        {likeOpacity ? (
-          <Animated.View pointerEvents="none" style={{ position: 'absolute', top: space.xl, right: space.xl, opacity: likeOpacity, borderWidth: 3, borderColor: c.live,
-            borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.xs, transform: [{ rotate: '12deg' }] }}>
-            <Text variant="heading" style={{ color: c.live }}>{t('liveSwipe.like')}</Text>
-          </Animated.View>
-        ) : null}
-        {passOpacity ? (
-          <Animated.View pointerEvents="none" style={{ position: 'absolute', top: space.xl, left: space.xl, opacity: passOpacity, borderWidth: 3, borderColor: '#fff',
-            borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.xs, transform: [{ rotate: '-12deg' }] }}>
-            <Text variant="heading" style={{ color: '#fff' }}>{t('liveSwipe.pass')}</Text>
-          </Animated.View>
-        ) : null}
-        <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, padding: space.lg, paddingTop: space.xxl, backgroundColor: 'rgba(0,0,0,0.38)', gap: 2 }}>
-          <Text variant="title" numberOfLines={1} style={{ color: '#fff' }}>{`${m.firstName}, ${m.age}`}</Text>
-          {city ? <Text numberOfLines={1} style={{ color: '#fff' }}>{city}</Text> : null}
+    <View style={[{ flex: 1, borderRadius: radius.xl, overflow: 'hidden', backgroundColor: '#14100F' }, shadow.card]}>
+      {m.photoUrl ? (
+        <Image source={photoSource(m.photoUrl)} style={{ position: 'absolute', width: '100%', height: '100%' }} contentFit="cover" contentPosition="top"
+          transition={imageFade(150)} accessibilityLabel={m.firstName} />
+      ) : null}
+      <LinearGradient pointerEvents="none" colors={['rgba(0,0,0,0.45)', 'rgba(0,0,0,0)']} style={{ position: 'absolute', top: 0, left: 0, right: 0, height: 140 }} />
+      <LinearGradient pointerEvents="none" colors={['rgba(0,0,0,0)', 'rgba(0,0,0,0.55)', 'rgba(0,0,0,0.9)']} locations={[0, 0.45, 1]}
+        style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '55%' }} />
+      {/* Who: above the action buttons. */}
+      <View pointerEvents="none" style={{ position: 'absolute', left: space.lg, right: space.lg, bottom: 156, gap: 2 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, flexWrap: 'wrap' }}>
+          {/* « En ligne » only for real members: a fictional profile is never presented as present. */}
+          {!m.isDemo ? (
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs, paddingHorizontal: space.sm, paddingVertical: 2, borderRadius: radius.pill, backgroundColor: 'rgba(0,0,0,0.45)' }}>
+              <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: c.live }} />
+              <Text variant="caption" style={{ color: '#fff' }}>{t('liveChoose.online')}</Text>
+            </View>
+          ) : <DemoBadge compact />}
         </View>
+        <Text variant="title" numberOfLines={1} style={{ color: '#fff' }}>{`${m.firstName}, ${m.age}`}</Text>
+        {city ? <Text numberOfLines={1} style={{ color: 'rgba(255,255,255,0.9)' }}>{city}</Text> : null}
+        {m.headline ? <Text numberOfLines={1} style={{ color: 'rgba(255,255,255,0.85)' }}>{m.headline}</Text> : null}
       </View>
-      <View style={{ paddingHorizontal: space.lg, paddingVertical: space.md, gap: space.xs, flexDirection: 'row', alignItems: 'center' }}>
-        <Text numberOfLines={1} style={{ flex: 1 }} tone={m.headline ? 'text' : 'textMuted'}>{m.headline ?? ''}</Text>
-        {m.isDemo ? <DemoBadge compact /> : null}
-      </View>
+      {likeOpacity ? (
+        <Animated.View pointerEvents="none" style={{ position: 'absolute', top: '30%', left: space.xl, opacity: likeOpacity, borderWidth: 3, borderColor: c.live,
+          borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.xs, transform: [{ rotate: '-10deg' }] }}>
+          <Text variant="heading" style={{ color: c.live }}>{t('liveSwipe.like')}</Text>
+        </Animated.View>
+      ) : null}
+      {passOpacity ? (
+        <Animated.View pointerEvents="none" style={{ position: 'absolute', top: '30%', right: space.xl, opacity: passOpacity, borderWidth: 3, borderColor: '#fff',
+          borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.xs, transform: [{ rotate: '10deg' }] }}>
+          <Text variant="heading" style={{ color: '#fff' }}>{t('liveSwipe.pass')}</Text>
+        </Animated.View>
+      ) : null}
     </View>
   );
 }
 
 function RoundButton({ icon, label, hint, onPress, tone, disabled }: { icon: 'close' | 'heart'; label: string; hint?: string; onPress: () => void; tone: 'accent' | 'neutral'; disabled?: boolean }) {
   const { c } = useTheme();
-  const size = tone === 'accent' ? 72 : 60;
+  const size = tone === 'accent' ? 76 : 60;
   return (
     <Pressable onPress={onPress} disabled={disabled} accessibilityRole="button" accessibilityLabel={label} accessibilityHint={hint} accessibilityState={{ disabled }}
-      style={({ pressed }) => [{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.4 : 1,
-        backgroundColor: tone === 'accent' ? (pressed ? c.accentPressed : c.accent) : pressed ? c.surfaceAlt : c.surface,
-        borderWidth: tone === 'neutral' ? 1 : 0, borderColor: c.border }, shadow.card]}>
-      <Icon name={icon} size={tone === 'accent' ? 30 : 24} color={tone === 'accent' ? c.onAccent : c.text} />
+      style={({ pressed }) => ({ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', opacity: disabled ? 0.4 : 1,
+        transform: [{ scale: pressed ? 0.94 : 1 }],
+        backgroundColor: tone === 'accent' ? c.accent : 'rgba(255,255,255,0.18)',
+        borderWidth: tone === 'neutral' ? 1.5 : 0, borderColor: 'rgba(255,255,255,0.7)' })}>
+      <Icon name={icon} size={tone === 'accent' ? 34 : 26} color={tone === 'accent' ? c.onAccent : '#fff'} />
     </Pressable>
   );
 }
