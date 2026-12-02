@@ -5,7 +5,7 @@ export type IconName =
   // Navigation
   | 'forYou' | 'crossed' | 'live' | 'messages' | 'me'
   // Actions and states
-  | 'heart' | 'rose' | 'close' | 'back' | 'chevron' | 'check' | 'lock' | 'eye' | 'pin' | 'sparkle' | 'info' | 'settings'
+  | 'heart' | 'rose' | 'close' | 'back' | 'chevron' | 'check' | 'lock' | 'eye' | 'pin' | 'sparkle' | 'info' | 'settings' | 'share'
   // Calls
   | 'mic' | 'micOff' | 'video' | 'videoOff' | 'flip' | 'phone' | 'hangup' | 'shield' | 'audio';
 
@@ -72,6 +72,12 @@ export function Icon({ name, size = 24, color, filled }: { name: IconName; size?
         <>
           <Path d="M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z" {...p} />
           <Circle cx={12} cy={10} r={2.3} {...p} />
+        </>
+      ) : null}
+      {name === 'share' ? (
+        <>
+          <Path d="M12 3.5v11M8 7.5l4-4 4 4" {...p} />
+          <Path d="M8.5 10.5H7a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-1.5" {...p} />
         </>
       ) : null}
       {name === 'info' ? (
