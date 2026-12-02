@@ -1,7 +1,10 @@
 {
   "name": "kapara-monorepo",
   "private": true,
-  "workspaces": ["apps/*", "packages/*"],
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
     "dev:api": "npm run dev -w @kapara/api",
     "dev:mobile": "npm run start -w @kapara/mobile",
@@ -12,5 +15,11 @@
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present"
   },
-  "engines": { "node": ">=22" }
+  "engines": {
+    "node": ">=22"
+  },
+  "overrides": {
+    "effect": "^3.22.6",
+    "ws@^8.0.0": "^8.23.1"
+  }
 }

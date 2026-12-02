@@ -37,6 +37,12 @@ const Env = z.object({
   API_INSTANCES: z.coerce.number().int().min(1).default(1),
   /** Comma-separated e-mail addresses of the people allowed to review reports (moderation routes). */
   MODERATOR_EMAILS: z.string().optional().default(''),
+  /** Comma-separated https origins of the websites allowed to call the API from a browser (production). The phone app needs none. */
+  CORS_ORIGINS: z.string().optional().default(''),
+  /** Requests allowed per IP and per minute, all routes together. */
+  RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(10).default(300),
+  /** Number of reverse proxies in front of the API (for the client IP used by the rate limit). */
+  TRUST_PROXY_HOPS: z.coerce.number().int().min(0).default(1),
   /** Escape hatch for a staging database seeded with demo members. Never in production. */
   ALLOW_DEMO_DATA: z.enum(['0', '1']).default('0'),
 });
@@ -69,6 +75,7 @@ export function productionProblems(e: Env = env()): string[] {
   const lk = [e.LIVEKIT_URL, e.LIVEKIT_API_KEY, e.LIVEKIT_API_SECRET].filter(Boolean).length;
   if (lk > 0 && lk < 3) p.push('LIVEKIT_URL, LIVEKIT_API_KEY and LIVEKIT_API_SECRET go together (or leave all three empty: Live is then off).');
   if (e.API_INSTANCES > 1) p.push('API_INSTANCES > 1: Live presence and calls are in memory, run a single instance until a shared store (Redis) is implemented.');
+  if (list(e.CORS_ORIGINS ?? '').some((o) => !/^https:\/\/[a-z0-9.-]+(:\d+)?$/i.test(o))) p.push('CORS_ORIGINS must list https origins only (no *, no http).');
   if (e.ALLOW_DEMO_DATA === '1') p.push('ALLOW_DEMO_DATA=1 is not allowed in production.');
   return p;
 }

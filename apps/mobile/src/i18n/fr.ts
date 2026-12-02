@@ -1376,6 +1376,7 @@ export default {
       email_not_confirmed: 'Adresse pas encore confirmée : ouvrez le lien reçu par e-mail.',
       already_registered: 'Un compte existe déjà avec cette adresse : connectez-vous.',
       weak_password: 'Mot de passe trop court : 8 caractères minimum.',
+      common_password: 'Mot de passe trop facile à deviner : choisissez-en un autre.',
       invalid_email: 'Adresse email invalide.',
       rate_limited: 'Trop d’essais. Réessayez dans quelques minutes.',
       reset_failed: 'Le mot de passe n’a pas pu être changé. Redemandez un lien.',
