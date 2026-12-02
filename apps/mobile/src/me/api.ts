@@ -1,5 +1,5 @@
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { SENSITIVE_POLICY_VERSION, type Gender, type JewishLife, type ProfilePublic } from '@kapara/shared';
+import { SENSITIVE_POLICY_VERSION, type Gender, type JewishLife, type ProfilePublic } from '@ziv/shared';
 import { api, ApiError, DEMO_MODE } from '../api/client';
 import type { JLKey } from './fields';
 import { commitPhotos } from './photos';

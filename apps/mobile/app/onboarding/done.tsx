@@ -3,7 +3,7 @@ import { View } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { space } from '@kapara/design';
+import { space } from '@ziv/design';
 import { ApiError } from '../../src/api/client';
 import { useSaveMe } from '../../src/me/api';
 import type { JLKey } from '../../src/me/fields';

@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { REGIONS } from '@kapara/config';
-import { hitSlop, radius, space } from '@kapara/design';
+import { REGIONS } from '@ziv/config';
+import { hitSlop, radius, space } from '@ziv/design';
 import { browseStore, useBrowseRegion } from '../me/browse';
 import { cityOf } from '../me/identity';
 import { meStore } from '../me/store';

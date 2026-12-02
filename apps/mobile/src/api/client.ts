@@ -1,7 +1,7 @@
 import Constants from 'expo-constants';
 import * as SecureStore from 'expo-secure-store';
 import { useSyncExternalStore } from 'react';
-import type { AuthTokens, OtpRequestResult } from '@kapara/shared';
+import type { AuthTokens, OtpRequestResult } from '@ziv/shared';
 import { Session, type SessionStatus, type StoredSession } from './session';
 
 import { BACKEND, ENV } from '../env';
@@ -30,14 +30,23 @@ export class ApiError extends Error {
   }
 }
 
-const KEY = 'kapara.session';
+const KEY = 'ziv.session';
+/** Key used before the 02/12/2026 rename, read once then moved to KEY. */
+const OLD_KEY = 'kapara.session';
 const LEGACY_KEY = 'token';
 
 /** Tokens live in the OS keychain / keystore only. */
 export const session = new Session(API_BASE, {
   async load() {
     void SecureStore.deleteItemAsync(LEGACY_KEY).catch(() => undefined);
-    const raw = await SecureStore.getItemAsync(KEY);
+    let raw = await SecureStore.getItemAsync(KEY);
+    if (!raw) {
+      raw = await SecureStore.getItemAsync(OLD_KEY).catch(() => null);
+      if (raw) {
+        await SecureStore.setItemAsync(KEY, raw).catch(() => undefined);
+        void SecureStore.deleteItemAsync(OLD_KEY).catch(() => undefined);
+      }
+    }
     return raw ? (JSON.parse(raw) as StoredSession) : null;
   },
   async save(s) {

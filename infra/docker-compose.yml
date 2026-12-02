@@ -2,7 +2,7 @@
 services:
   db:
     image: postgis/postgis:17-3.5
-    environment: { POSTGRES_USER: kapara, POSTGRES_PASSWORD: kapara, POSTGRES_DB: kapara }
+    environment: { POSTGRES_USER: ziv, POSTGRES_PASSWORD: ziv, POSTGRES_DB: ziv }
     ports: ["5432:5432"]
     volumes: [db:/var/lib/postgresql/data]
   redis:

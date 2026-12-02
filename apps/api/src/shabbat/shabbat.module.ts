@@ -1,6 +1,6 @@
 import { Body, Controller, Get, Global, Injectable, Module, Put, UseGuards } from '@nestjs/common';
-import { LAUNCH_REGION, REGIONS, type Region } from '@kapara/config';
-import { ShabbatSettings, type ShabbatStatus, type ShabbatWindow } from '@kapara/shared';
+import { LAUNCH_REGION, REGIONS, type Region } from '@ziv/config';
+import { ShabbatSettings, type ShabbatStatus, type ShabbatWindow } from '@ziv/shared';
 import { AuthGuard, CurrentUser, type AuthUser } from '../auth/auth.guard';
 import { ZodPipe } from '../common/zod.pipe';
 import { PrismaService } from '../prisma/prisma.service';

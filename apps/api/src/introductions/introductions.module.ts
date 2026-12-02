@@ -2,7 +2,7 @@ import {
   Body, Controller, ForbiddenException, Get, Injectable, Logger, Module, NotFoundException, OnModuleDestroy, OnModuleInit,
   Param, Post, UseGuards,
 } from '@nestjs/common';
-import { IntroductionRequest, IntroductionResponse, type IntroductionReceived, type IntroductionSent } from '@kapara/shared';
+import { IntroductionRequest, IntroductionResponse, type IntroductionReceived, type IntroductionSent } from '@ziv/shared';
 import { AuthGuard, CurrentUser, type AuthUser } from '../auth/auth.guard';
 import { ZodPipe } from '../common/zod.pipe';
 import { ConversationsModule, ConversationsService } from '../conversations/conversations.module';

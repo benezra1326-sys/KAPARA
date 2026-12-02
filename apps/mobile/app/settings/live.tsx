@@ -1,9 +1,9 @@
 import { Stack } from 'expo-router';
 import { ActivityIndicator, Pressable, Switch, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { RULES } from '@kapara/config';
-import { LiveCallsFrom } from '@kapara/shared';
-import { radius, space } from '@kapara/design';
+import { RULES } from '@ziv/config';
+import { LiveCallsFrom } from '@ziv/shared';
+import { radius, space } from '@ziv/design';
 import { Icon } from '../../src/live/icons';
 import { useLive, useLiveStore } from '../../src/live/LiveProvider';
 import { useTheme } from '../../src/theme';

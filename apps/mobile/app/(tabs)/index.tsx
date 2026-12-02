@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, FadeOut } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
-import { hitSlop, radius, space } from '@kapara/design';
+import { hitSlop, radius, space } from '@ziv/design';
 import { useForYou, useSuggestionFeedback } from '../../src/api/hooks';
 import { DEMO_MODE } from '../../src/api/client';
 import { CLOUD } from '../../src/cloud/client';

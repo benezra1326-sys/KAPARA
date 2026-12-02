@@ -2,11 +2,11 @@ import {
   Body, Controller, Delete, ForbiddenException, Get, HttpCode, Injectable, Logger, Module, OnModuleDestroy, OnModuleInit,
   Param, Post, Put, UseGuards,
 } from '@nestjs/common';
-import { LIMITS, RULES, lockCrossed, type PlanId } from '@kapara/config';
+import { LIMITS, RULES, lockCrossed, type PlanId } from '@ziv/config';
 import {
   CrossedPing, CrossedSettings, SensitiveZoneCreate, crossedTimes,
   type CrossedItem, type SensitiveZone,
-} from '@kapara/shared';
+} from '@ziv/shared';
 import { z } from 'zod';
 import { AuthGuard, CurrentUser, type AuthUser } from '../auth/auth.guard';
 import { ZodPipe } from '../common/zod.pipe';

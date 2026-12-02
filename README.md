@@ -1,7 +1,7 @@
 # ZIV
 
 Application de rencontres mobile pour la communauté juive, ouverte partout dans le monde dès la bêta : n’importe qui peut s’inscrire depuis n’importe quelle ville.
-**ZIV est le nom de travail actuel** : il est centralisé dans [`packages/config/src/brand.json`](packages/config/src/brand.json). Les identifiants techniques restent `kapara` pendant le prototype.
+**ZIV est le nom de travail actuel** : il est centralisé dans [`packages/config/src/brand.json`](packages/config/src/brand.json). Les identifiants techniques (paquets `@ziv/*`, slug, schéma, bundle id) portent aussi le nom ZIV.
 
 Trois façons de se rencontrer, un seul profil :
 
@@ -18,7 +18,7 @@ Plus : présentations par un ami en double opt-in, conversations sans accusés d
 ```bash
 nvm use               # Node 22 LTS
 npm install
-npm run build -w @kapara/config -w @kapara/shared -w @kapara/design
+npm run build -w @ziv/config -w @ziv/shared -w @ziv/design
 
 # Base de données (PostgreSQL 17 + PostGIS 3.5)
 npm run db:up
@@ -43,7 +43,7 @@ Une compilation parle à un seul backend : `EXPO_PUBLIC_BACKEND=demo` (défaut, 
 - Pour toi, Croisés, Messages, présentations, sécurité, mode Shabbat et Live utilisent l’API réelle. La connexion Live ne s’ouvre qu’une fois connecté.
 - Sur le web, le trousseau n’existe pas : la session ne survit pas à un rechargement de page (le web sert d’aperçu, pas de cible).
 
-Comptes de démo seedés : `demo1@demo.kapara.invalid` (Ilan, le membre « vous » de la démo) … `demo29@…`, accessibles avec le code e-mail ou via `POST /v1/auth/demo-login` (désactivé en production).
+Comptes de démo seedés : `demo1@demo.ziv.invalid` (Ilan, le membre « vous » de la démo) … `demo29@…`, accessibles avec le code e-mail ou via `POST /v1/auth/demo-login` (désactivé en production).
 
 ## Ce qui est réel et ce qui est simulé
 
@@ -53,7 +53,7 @@ Comptes de démo seedés : `demo1@demo.kapara.invalid` (Ilan, le membre « vous 
 | Paiement | Aucun en v1. |
 | IA | Aucune. « Pour toi » est un score explicable (critères déclarés + proximité + retours « pas pour moi »). |
 | Photos de profil | **Réelles** : choix dans la photothèque (sélecteur système, sans accès à toute la galerie) ou appareil photo, recadrage 4:5, ré-encodage JPEG 1600 px sur le téléphone (métadonnées et position GPS retirées), envoi direct vers un stockage compatible S3 par URL pré-signée. Sans `S3_*` : stockage sur le disque de l’API en développement (annoncé `mode: "local"`), refus en production. App en mode démo : les photos restent sur le téléphone. |
-| Photos de démo | Portraits **illustrés générés par code** (`apps/mobile/src/demo/art`), sans visage ni personne réelle, embarqués dans l’app (`kapara-demo://…`). Badge « Profil de démonstration ». |
+| Photos de démo | Portraits **illustrés générés par code** (`apps/mobile/src/demo/art`), sans visage ni personne réelle, embarqués dans l’app (`ziv-demo://…`). Badge « Profil de démonstration ». |
 | Authentification | **Réelle** : code à usage unique par e-mail (Resend), Sign in with Apple, Sign in with Google (jetons vérifiés côté serveur). Sans clé, la méthode est annoncée indisponible (`GET /v1/auth/methods`) ; en développement, le code e-mail est renvoyé dans la réponse avec `delivery: "demo"`. |
 
 ## API profils, préférences, découverte (chantier B)
@@ -112,7 +112,7 @@ packages/
   design/   jetons de design (couleurs, typo, espacements, mouvement)
 infra/      docker-compose (PostGIS, Redis optionnel, LiveKit dev optionnel)
 docs/       benchmark, décisions
-status/     kapara.json, lu par le back-office
+status/     ziv.json, lu par le back-office
 ```
 
 ### Choix techniques et compromis
@@ -152,12 +152,12 @@ Limite connue : présence et appels sont en mémoire (une instance d’API). Au-
 29 membres fictifs (Paris surtout, plus Londres, Tel-Aviv et New York pour le Live), avec des pratiques, origines, âges (24 à 51 ans), situations familiales et orientations variées, des réponses nuancées dont certaines privées ou « je préfère ne pas répondre ». Autour du membre de démo : 8 suggestions expliquées, 5 croisements, 6 présences Live, 4 conversations, 4 présentations, 3 réactions reçues.
 
 - Source unique : `apps/mobile/src/demo/{people,scenarios}.ts`, utilisée par l’app hors ligne **et** par `npm run db:seed` (mêmes identifiants `demo-<prénom>`).
-- Portraits : `npm run demo:art -w @kapara/mobile` régénère les 87 images (Chromium de Playwright).
-- Traductions : `npm run i18n:check -w @kapara/mobile` vérifie que en et he couvrent toutes les clés de fr.ts (variables et pluriels compris) et que chaque `t('…')` utilisé dans l’app existe. Lancé en CI.
+- Portraits : `npm run demo:art -w @ziv/mobile` régénère les 87 images (Chromium de Playwright).
+- Traductions : `npm run i18n:check -w @ziv/mobile` vérifie que en et he couvrent toutes les clés de fr.ts (variables et pluriels compris) et que chaque `t('…')` utilisé dans l’app existe. Lancé en CI.
 
 ## Tests
 
 ```bash
-npm test -w @kapara/api          # visibilité, scoring, machine d’appel
+npm test -w @ziv/api          # visibilité, scoring, machine d’appel
 npm run typecheck
 ```

@@ -1,5 +1,5 @@
-import type { ProfilePublic, Recommendation } from '@kapara/shared';
-import { REGIONS, RULES } from '@kapara/config';
+import type { ProfilePublic, Recommendation } from '@ziv/shared';
+import { REGIONS, RULES } from '@ziv/config';
 import { ageOf, DEMO_PEOPLE, DEMO_VIEWER_KEY, demoUserId, momentUrl, personByKey, portraitUrl, type DemoPerson, type Gender } from './people';
 import { DEMO_PICKS_PLAN } from './scenarios';
 import { seeksMatch } from '../me/seeks';

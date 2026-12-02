@@ -1,8 +1,8 @@
--- MOTEK, 26/11 : Live au hasard + suppression de compte + lecture du dossier photos.
+-- ZIV, 26/11 : Live au hasard + suppression de compte + lecture du dossier photos.
 -- À coller en entier dans l'éditeur SQL de Supabase (nouvelle requête vide), puis Run.
 -- Tout passe ou rien ne passe ; peut être relancé sans erreur.
 begin;
--- MOTEK : Live façon Azar. On ne parcourt plus une liste : on lance une recherche, et l'app envoie
+-- ZIV : Live façon Azar. On ne parcourt plus une liste : on lance une recherche, et l'app envoie
 -- 3 ou 4 demandes d'appel en même temps à des membres présents dans le Live, au hasard.
 -- La première personne qui accepte gagne, les autres demandes s'arrêtent ; après un refus, on en relance.
 -- Gratuit : hasard dans le monde entier. Abonnement : choix du genre et de la ville.
@@ -187,7 +187,7 @@ language sql stable security definer set search_path = '' as $$
   where c.id = call_id and (auth.uid())::text in (c.caller_id, c.callee_id);
 $$;
 
--- MOTEK : suppression de compte (la fonction de 20261123142000 n'avait pas été appliquée en base)
+-- ZIV : suppression de compte (la fonction de 20261123142000 n'avait pas été appliquée en base)
 -- et lecture de son propre dossier photos (sans elle, storage list() revient vide).
 
 create or replace function public.delete_my_account()

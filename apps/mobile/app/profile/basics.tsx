@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { space } from '@kapara/design';
+import { space } from '@ziv/design';
 import { useSaveMe } from '../../src/me/api';
 import { meStore, useMe } from '../../src/me/store';
 import { useTheme } from '../../src/theme';

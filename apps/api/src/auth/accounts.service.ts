@@ -1,5 +1,5 @@
 import { BadRequestException, ForbiddenException, Injectable } from '@nestjs/common';
-import { LAUNCH_REGION, REGIONS, SUPPORTED_LOCALES } from '@kapara/config';
+import { LAUNCH_REGION, REGIONS, SUPPORTED_LOCALES } from '@ziv/config';
 import { PrismaService } from '../prisma/prisma.service';
 import type { VerifiedIdentity } from './oidc';
 
@@ -8,7 +8,7 @@ import type { VerifiedIdentity } from './oidc';
 export class AccountsService {
   constructor(private readonly prisma: PrismaService) {}
 
-  /** Region rows are seeded from @kapara/config; make sure the requested one exists. */
+  /** Region rows are seeded from @ziv/config; make sure the requested one exists. */
   async resolveRegion(code?: string) {
     const r = REGIONS.find((x) => x.code === (code ?? LAUNCH_REGION.code));
     if (!r) throw new BadRequestException('unknown_region');

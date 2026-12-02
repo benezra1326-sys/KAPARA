@@ -1,6 +1,6 @@
 import type { RealtimeChannel } from '@supabase/supabase-js';
-import { RULES } from '@kapara/config';
-import type { CallMode, CallReportReason, CallSnapshot, LiveMember, LiveSearchFilters, LiveSettings } from '@kapara/shared';
+import { RULES } from '@ziv/config';
+import type { CallMode, CallReportReason, CallSnapshot, LiveMember, LiveSearchFilters, LiveSettings } from '@ziv/shared';
 import { IS_PRODUCTION } from '../env';
 import { sb } from '../cloud/client';
 import { cloud } from '../cloud/data';

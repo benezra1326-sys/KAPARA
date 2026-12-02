@@ -1,14 +1,14 @@
 # ZIV — consignes pour les agents
 
 - Langue produit : français d’abord (fr.ts est la référence), puis en/he. Aucune chaîne en dur dans les écrans : `t('…')`.
-- Ne jamais écrire le nom de l’app en dur : `APP.name` (`@kapara/config`). Nom affiché : **ZIV** (ex-MOTEK, ex-KAPARA) ; `kapara` ne reste que dans les identifiants techniques (paquets `@kapara/*`, slug, bundle id, schéma). Rien de visible ne doit dire KAPARA ou MOTEK.
+- Ne jamais écrire le nom de l’app en dur : `APP.name` (`@ziv/config`). Nom affiché et technique : **ZIV** (paquets `@ziv/*`, slug, schéma, bundle id). Les anciens noms de l’app ne doivent réapparaître nulle part.
 - Types partagés app/API dans `packages/shared` (zod). Changer un contrat = changer `shared` d’abord.
 - Données sensibles (vie juive) : privées par défaut, consentement explicite, jamais déduites, jamais loguées. Tout nouveau champ passe par `sensitive()`.
 - Pas de swipe infini, pas d’accusés de lecture, pas de fausse fonctionnalité : un service non configuré affiche un mode démo annoncé comme tel.
 - Profils de démo : `isDemo: true` + `DemoBadge`.
 - Accessibilité : cibles ≥ 48, `accessibilityLabel`, tailles de texte dynamiques (composant `Text`).
-- Après modification : `npm run typecheck` et `npm test -w @kapara/api`.
-- Mettre à jour `status/kapara.json` (champ `maj_le`) quand un chantier change d’état.
+- Après modification : `npm run typecheck` et `npm test -w @ziv/api`.
+- Mettre à jour `status/ziv.json` (champ `maj_le`) quand un chantier change d’état.
 
 ## Chantiers et frontières (un fil = un dossier)
 

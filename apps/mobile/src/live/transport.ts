@@ -1,4 +1,4 @@
-import type { CallMode, CallSnapshot, InviteRefusal, JoinInfo, LiveMember, LiveSearchFilters, LiveSettings, LiveStatus, CallReportReason } from '@kapara/shared';
+import type { CallMode, CallSnapshot, InviteRefusal, JoinInfo, LiveMember, LiveSearchFilters, LiveSettings, LiveStatus, CallReportReason } from '@ziv/shared';
 
 export type Ack<T = object> = ({ ok: true } & T) | { ok: false; error: InviteRefusal | string };
 

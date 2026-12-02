@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { useEffect } from 'react';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { space } from '@kapara/design';
+import { space } from '@ziv/design';
 import { Button, Text } from '../ui';
 import { CLOUD } from './client';
 import { retrySave, useSaveState } from './account';

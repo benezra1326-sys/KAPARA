@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import { APP } from '@kapara/config';
+import { APP } from '@ziv/config';
 import { env, mailConfigured } from '../common/env';
 
 const COPY: Record<string, (code: string) => { subject: string; text: string }> = {

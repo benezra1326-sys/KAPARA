@@ -1,4 +1,4 @@
-import type { Gender } from '@kapara/shared';
+import type { Gender } from '@ziv/shared';
 
 /**
  * "Je recherche": who a member wants to meet. Same rule as the database

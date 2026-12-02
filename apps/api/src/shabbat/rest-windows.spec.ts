@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { REGIONS } from '@kapara/config';
+import { REGIONS } from '@ziv/config';
 import { nextWindow, restWindows, windowAt } from './rest-windows';
 
 const paris = REGIONS.find((r) => r.code === 'fr-paris')!;

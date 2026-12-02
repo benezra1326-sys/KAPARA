@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
-import { REGIONS } from '@kapara/config';
-import type { JewishLife, ProfilePublic } from '@kapara/shared';
+import { REGIONS } from '@ziv/config';
+import type { JewishLife, ProfilePublic } from '@ziv/shared';
 import { ageOn } from '../common/age';
 import { distanceBucket } from '../common/distance';
 import { filterJewishLife, type ViewerRelation } from '../common/visibility';

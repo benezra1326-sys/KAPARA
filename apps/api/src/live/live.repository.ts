@@ -1,5 +1,5 @@
 import { Injectable, Logger } from '@nestjs/common';
-import type { CallState, LiveCallsFrom, LiveMember, LiveSettings, CallReportReason } from '@kapara/shared';
+import type { CallState, LiveCallsFrom, LiveMember, LiveSettings, CallReportReason } from '@ziv/shared';
 import { PrismaService } from '../prisma/prisma.service';
 import { PhotoStorage } from '../media/storage';
 import type { MemberFacts, Relationship } from './call-policy';

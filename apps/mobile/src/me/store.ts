@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from 'react';
-import { ageNow, LAUNCH_REGION } from '@kapara/config';
-import type { Gender, JewishLife, Prompt, ProfileUpdate, Visibility } from '@kapara/shared';
+import { ageNow, LAUNCH_REGION } from '@ziv/config';
+import type { Gender, JewishLife, Prompt, ProfileUpdate, Visibility } from '@ziv/shared';
 import { DEMO_MODE } from '../api/client';
 import { CLOUD } from '../cloud/client';
 import { DEMO_VIEWER_KEY, momentUrl, portraitUrl } from '../demo/people';
@@ -97,7 +97,7 @@ export const deviceTimeZone = (): string | undefined => {
   try { return Intl.DateTimeFormat().resolvedOptions().timeZone || undefined; } catch { return undefined; }
 };
 
-/** Age in calendar years on the device's local date (same rule as the API: @kapara/config checkAge). */
+/** Age in calendar years on the device's local date (same rule as the API: @ziv/config checkAge). */
 export function ageFrom(birthDate?: string, now = new Date()): number | null {
   if (!birthDate) return null;
   return ageNow(birthDate, deviceTimeZone(), now);

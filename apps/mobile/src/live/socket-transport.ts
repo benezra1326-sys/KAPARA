@@ -1,5 +1,5 @@
 import { io, type Socket } from 'socket.io-client';
-import { LIVE_EVENTS_V1 as EV, type CallMode, type CallSnapshot, type JoinInfo, type LiveMember, type LiveSettings, type LiveStatus, type CallReportReason } from '@kapara/shared';
+import { LIVE_EVENTS_V1 as EV, type CallMode, type CallSnapshot, type JoinInfo, type LiveMember, type LiveSettings, type LiveStatus, type CallReportReason } from '@ziv/shared';
 import { api, API_BASE, session } from '../api/client';
 import { Emitter, type Ack, type LiveServerEvent, type LiveTransport } from './transport';
 

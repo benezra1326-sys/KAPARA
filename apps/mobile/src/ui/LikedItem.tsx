@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { radius, space } from '@kapara/design';
+import { radius, space } from '@ziv/design';
 import { photoSource } from '../demo/images';
 import type { LikedItem } from '../social/liked';
 import { useTheme } from '../theme';

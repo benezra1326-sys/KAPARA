@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { LIMITS, RULES, crossedVisible, lockCrossed, planFor } from '@kapara/config';
-import { coarsen, crossedTimes } from '@kapara/shared';
+import { LIMITS, RULES, crossedVisible, lockCrossed, planFor } from '@ziv/config';
+import { coarsen, crossedTimes } from '@ziv/shared';
 
 test('the device rounds to ~110 m before sending', () => {
   assert.deepEqual(coarsen({ lat: 48.856614, lng: 2.352219 }), { lat: 48.857, lng: 2.352 });

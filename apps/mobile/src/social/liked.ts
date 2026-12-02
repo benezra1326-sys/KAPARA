@@ -1,4 +1,4 @@
-import type { Photo, Prompt } from '@kapara/shared';
+import type { Photo, Prompt } from '@ziv/shared';
 
 /** What a like was about, as stored with it ({ kind, id }). Older likes may carry none. */
 export type LikeTarget = { kind: 'photo' | 'prompt'; id: string };

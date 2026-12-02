@@ -1,6 +1,6 @@
 import { View } from 'react-native';
-import { APP } from '@kapara/config';
-import { fonts, palette } from '@kapara/design';
+import { APP } from '@ziv/config';
+import { fonts, palette } from '@ziv/design';
 import { useTheme } from '../theme';
 import { Text } from './Text';
 

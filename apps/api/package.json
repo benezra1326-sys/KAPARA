@@ -1,5 +1,5 @@
 {
-  "name": "@kapara/api",
+  "name": "@ziv/api",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -15,8 +15,8 @@
   },
   "dependencies": {
     "@hebcal/core": "^6.16.1",
-    "@kapara/config": "*",
-    "@kapara/shared": "*",
+    "@ziv/config": "*",
+    "@ziv/shared": "*",
     "@nestjs/common": "^12.6.0",
     "@nestjs/core": "^12.6.0",
     "@nestjs/jwt": "^12.0.5",

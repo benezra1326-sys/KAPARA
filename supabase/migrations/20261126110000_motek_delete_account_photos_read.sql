@@ -1,4 +1,4 @@
--- MOTEK : suppression de compte (la fonction de 20261123142000 n'avait pas été appliquée en base)
+-- ZIV : suppression de compte (la fonction de 20261123142000 n'avait pas été appliquée en base)
 -- et lecture de son propre dossier photos (sans elle, storage list() revient vide).
 
 create or replace function public.delete_my_account()

@@ -1,8 +1,8 @@
 import * as Haptics from 'expo-haptics';
 import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import type { Visibility } from '@kapara/shared';
-import { hitSlop, radius, space } from '@kapara/design';
+import type { Visibility } from '@ziv/shared';
+import { hitSlop, radius, space } from '@ziv/design';
 import { useTheme } from '../theme';
 import { Text } from './Text';
 

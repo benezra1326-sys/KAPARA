@@ -2,7 +2,7 @@ import {
   HttpException, HttpStatus, Body, Controller, Delete, Get, HttpCode, Injectable, Module, NotFoundException, Param, Post, Query,
   UnprocessableEntityException, UseGuards, ForbiddenException,
 } from '@nestjs/common';
-import { SendMessage, type ChatMessage, type ConversationSummary } from '@kapara/shared';
+import { SendMessage, type ChatMessage, type ConversationSummary } from '@ziv/shared';
 import { AuthGuard, CurrentUser, type AuthUser } from '../auth/auth.guard';
 import { ZodPipe } from '../common/zod.pipe';
 import { PrismaService } from '../prisma/prisma.service';

@@ -1,7 +1,7 @@
 import type fr from './fr';
 type DeepPartial<T> = { [K in keyof T]?: T[K] extends object ? DeepPartial<T[K]> : string };
 
-/** English — complete (checked against fr.ts by `npm run i18n:check -w @kapara/mobile`). */
+/** English — complete (checked against fr.ts by `npm run i18n:check -w @ziv/mobile`). */
 const en: DeepPartial<typeof fr> = {
   nav: {
     demoFooter: 'Demo: fictional profiles, nothing is sent.',

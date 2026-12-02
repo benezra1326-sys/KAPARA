@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { space } from '@kapara/design';
+import { space } from '@ziv/design';
 import { FIELD_GROUPS, MAX_PROMPTS, answerLabel, type FieldMeta } from '../../src/me/fields';
 import { nameAndAge } from '../../src/me/identity';
 import { useMe, type SensitiveField } from '../../src/me/store';

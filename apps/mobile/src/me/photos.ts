@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { Linking, Platform } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { ImageManipulator, SaveFormat } from 'expo-image-manipulator';
-import { PHOTO_LIMITS, type Photo, type PhotoRef, type PhotoUploadTicket, type ProfilePublic } from '@kapara/shared';
+import { PHOTO_LIMITS, type Photo, type PhotoRef, type PhotoUploadTicket, type ProfilePublic } from '@ziv/shared';
 import { api, ApiError, DEMO_MODE } from '../api/client';
 import { meStore } from './store';
 import { CLOUD, sb } from '../cloud/client';

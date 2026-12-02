@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { hitSlop, space } from '@kapara/design';
+import { hitSlop, space } from '@ziv/design';
 import { CULTURAL_TAG_SUGGESTIONS, type FieldMeta } from '../me/fields';
 import type { SensitiveField } from '../me/store';
 import { useTheme } from '../theme';

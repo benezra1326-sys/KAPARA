@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { ageNow, checkAge, localDate, parseYmd } from '@kapara/config';
+import { ageNow, checkAge, localDate, parseYmd } from '@ziv/config';
 
 test('17 years old is refused', () => {
   assert.deepEqual(checkAge('2009-06-15', '2026-11-27'), { ok: false, reason: 'adults_only' });

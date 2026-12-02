@@ -2,8 +2,8 @@ import { Image } from 'expo-image';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import type { ProfilePublic } from '@kapara/shared';
-import { radius, space } from '@kapara/design';
+import type { ProfilePublic } from '@ziv/shared';
+import { radius, space } from '@ziv/design';
 import { DEMO_MODE } from '../api/client';
 import { CLOUD } from '../cloud/client';
 import { useSendLike } from '../api/hooks';
@@ -17,7 +17,7 @@ import { Text } from './Text';
 import { photoSource } from '../demo/images';
 import { isQuotaError, remaining } from '../premium/plans';
 import { openPaywall, usePlan } from '../premium/store';
-import { isNoRoseError } from '@kapara/config';
+import { isNoRoseError } from '@ziv/config';
 import { isRoseAlreadySent, openRoses, rosesLeft, useRoses, useSendRose } from '../premium/roses';
 
 /** What the sheet opens on: one element, or the choice among all of them. */

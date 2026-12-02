@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { checkAppEnv } from '@kapara/config';
+import { checkAppEnv } from '@ziv/config';
 import { productionProblems, type Env } from './env';
 
 test('app: production must use the real API over https', () => {

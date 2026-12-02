@@ -1,6 +1,6 @@
 import { Body, Controller, Get, HttpCode, HttpException, HttpStatus, Module, NotFoundException, Post, UseGuards } from '@nestjs/common';
-import { LIMITS, type PlanId } from '@kapara/config';
-import { Like, RecommendationFeedbackInput } from '@kapara/shared';
+import { LIMITS, type PlanId } from '@ziv/config';
+import { Like, RecommendationFeedbackInput } from '@ziv/shared';
 import { AuthGuard, CurrentUser, type AuthUser } from '../auth/auth.guard';
 import { ZodPipe } from '../common/zod.pipe';
 import { PrismaService } from '../prisma/prisma.service';
@@ -45,7 +45,7 @@ class DiscoveryController {
     if (!target) throw new NotFoundException('profile_not_found');
     const ok = b.target.kind === 'photo' ? target.photos.some((p) => p.id === b.target.id) : target.prompts.some((p) => p.id === b.target.id);
     if (!ok) throw new NotFoundException('target_not_found');
-    // Daily limit from the single offer table (@kapara/config LIMITS). No purchase is validated
+    // Daily limit from the single offer table (@ziv/config LIMITS). No purchase is validated
     // by this server yet, so every member is on the free plan: nothing unlocks from the app.
     const max = LIMITS[MEMBER_PLAN].likesPerDay;
     const already = await this.prisma.like.findUnique({ where: { fromId_toId: { fromId: me.id, toId: b.toProfileId } }, select: { id: true } });

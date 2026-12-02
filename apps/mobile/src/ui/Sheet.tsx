@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { KeyboardAvoidingView, Modal, Platform, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { radius, space } from '@kapara/design';
+import { radius, space } from '@ziv/design';
 import { useTheme } from '../theme';
 
 /** Bottom sheet over a dimmed backdrop. Tap outside or system back to dismiss. Never wider than 600. */

@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
-import type { ProfilePublic } from '@kapara/shared';
+import type { ProfilePublic } from '@ziv/shared';
 import { useRole } from '../account';
 import { kv } from '../account/kv';
 import { CLOUD, must, sb } from '../cloud/client';
@@ -8,7 +8,7 @@ import { DEMO_MODE } from '../api/client';
 import { DEMO_PICKS } from '../demo/profiles';
 import i18n from '../i18n';
 import { meStore } from '../me/store';
-import { likesOrder } from '@kapara/config';
+import { likesOrder } from '@ziv/config';
 import { setChoosesFilters } from './gate';
 import { canFilterLive, LIMITS, type PlanId, type PlanLimits, type QuotaKind, type Term } from './plans';
 

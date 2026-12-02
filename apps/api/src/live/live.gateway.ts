@@ -6,8 +6,8 @@ import {
 } from '@nestjs/websockets';
 import type { Server, Socket } from 'socket.io';
 import type { z } from 'zod';
-import { RULES } from '@kapara/config';
-import { LIVE_EVENTS_V1 as EV, LivePayloads as P, type CallSnapshot, type InviteRefusal, type LiveMember } from '@kapara/shared';
+import { RULES } from '@ziv/config';
+import { LIVE_EVENTS_V1 as EV, LivePayloads as P, type CallSnapshot, type InviteRefusal, type LiveMember } from '@ziv/shared';
 import { isTerminal, type CallEvent } from './call-machine';
 import { canReach } from './call-policy';
 import { CallRegistry, type Call } from './call-registry';

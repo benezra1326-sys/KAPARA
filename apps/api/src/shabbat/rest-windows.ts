@@ -1,5 +1,5 @@
 import { calendar, flags, Location } from '@hebcal/core/dist/esm/index'; // ESM-only package, loaded through Node 22 require(esm)
-import type { Region } from '@kapara/config';
+import type { Region } from '@ziv/config';
 
 export interface RestSettings {
   includeHolidays: boolean;

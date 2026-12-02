@@ -4,9 +4,9 @@ import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
 import { ActivityIndicator, Animated, Dimensions, PanResponder, Pressable, RefreshControl, ScrollView, View, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useTranslation } from 'react-i18next';
-import { REGIONS } from '@kapara/config';
-import type { CallSnapshot, LiveMember, LiveSearchFilters } from '@kapara/shared';
-import { radius, shadow, space } from '@kapara/design';
+import { REGIONS } from '@ziv/config';
+import type { CallSnapshot, LiveMember, LiveSearchFilters } from '@ziv/shared';
+import { radius, shadow, space } from '@ziv/design';
 import { Icon } from '../../src/live/icons';
 import { useLive, useLiveStore } from '../../src/live/LiveProvider';
 import { Pulse } from '../../src/live/Pulse';

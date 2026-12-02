@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react';
 import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { fonts, radius, space } from '@kapara/design';
+import { fonts, radius, space } from '@ziv/design';
 import { DEMO_MODE } from '../../src/api/client';
 import { useConversations, useProposeIntro } from '../../src/social/api';
 import { demo } from '../../src/social/demo';

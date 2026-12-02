@@ -25,5 +25,5 @@ Au premier build, EAS associe le projet à votre compte (`extra.eas.projectId`).
 ## Publication actuelle de la démo (sans lien Git)
 Tant que l'app Vercel n'a pas accès au dépôt, la démo est publiée ainsi :
 1. `EXPO_PUBLIC_DEMO=1 npx expo export --platform web` (dans `apps/mobile`), puis pousser le dossier exporté sur la branche `demo-web` (historique d'un seul commit).
-2. Projet Vercel `motek-demo` (ancien nom technique) : un `index.html` + un `vercel.json` qui renvoie `/_expo/*`, `/assets/*` et l'icône vers jsDelivr (`cdn.jsdelivr.net/gh/benezra1326-sys/KAPARA@<commit demo-web>`), le reste vers `index.html`.
-Lien : https://ziv-demo.vercel.app (les anciennes adresses motek-demo.vercel.app et kapara-demo.vercel.app servent la même chose ou une version antérieure).
+2. Projet Vercel de la démo : un `index.html` + un `vercel.json` qui renvoie `/_expo/*`, `/assets/*` et l'icône vers jsDelivr (`cdn.jsdelivr.net/gh/benezra1326-sys/KAPARA@<commit demo-web>`), le reste vers `index.html`.
+Lien : https://ziv-demo.vercel.app.

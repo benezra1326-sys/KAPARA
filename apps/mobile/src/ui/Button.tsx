@@ -1,6 +1,6 @@
 import * as Haptics from 'expo-haptics';
 import { ActivityIndicator, Platform, Pressable, View, type PressableProps, type StyleProp, type ViewStyle } from 'react-native';
-import { fonts, hitSlop, radius, space } from '@kapara/design';
+import { fonts, hitSlop, radius, space } from '@ziv/design';
 import { useTheme } from '../theme';
 import { Icon, type IconName } from './Icon';
 import { Text } from './Text';

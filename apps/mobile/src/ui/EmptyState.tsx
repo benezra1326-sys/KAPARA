@@ -1,5 +1,5 @@
 import { View } from 'react-native';
-import { space } from '@kapara/design';
+import { space } from '@ziv/design';
 import { Button } from './Button';
 import { useTheme } from '../theme';
 import { Icon } from './Icon';

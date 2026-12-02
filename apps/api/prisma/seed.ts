@@ -1,20 +1,20 @@
 /**
  * Demo data seed. Every account is fictional and flagged isDemo=true (the app
  * shows a "Profil de démonstration" badge). Portraits are generated
- * illustrations bundled with the app (kapara-demo:// URLs), never photos of
+ * illustrations bundled with the app (ziv-demo:// URLs), never photos of
  * real people.
  *
  * The cast and the scenarios come from apps/mobile/src/demo so the offline
  * app and the database tell the same story, with the same ids (demo-<key>).
  * Re-running the seed replaces demo data only; real accounts are untouched.
  *
- *   npm run db:seed            # demo1@demo.kapara.invalid is the demo viewer (Ilan)
+ *   npm run db:seed            # demo1@demo.ziv.invalid is the demo viewer (Ilan)
  */
 import 'dotenv/config';
 import { PrismaPg } from '@prisma/adapter-pg';
 import { PrismaClient, type Gender, type IntroStatus } from '../src/generated/prisma/client';
-import { REGIONS, RULES } from '@kapara/config';
-import { SENSITIVE_POLICY_VERSION } from '@kapara/shared';
+import { REGIONS, RULES } from '@ziv/config';
+import { SENSITIVE_POLICY_VERSION } from '@ziv/shared';
 import { DEMO_PEOPLE, DEMO_VIEWER_KEY, demoEmail, demoUserId as id, momentUrl, portraitUrl } from '../../mobile/src/demo/people';
 import { DEMO_CONVERSATIONS, DEMO_CROSSED, DEMO_INTRODUCTIONS, DEMO_LIKES_RECEIVED, minutesAgo } from '../../mobile/src/demo/scenarios';
 

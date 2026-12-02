@@ -3,7 +3,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { fonts, radius, space } from '@kapara/design';
+import { fonts, radius, space } from '@ziv/design';
 import { cloudAccount } from '../cloud/account';
 import { sb } from '../cloud/client';
 import { useTheme } from '../theme';

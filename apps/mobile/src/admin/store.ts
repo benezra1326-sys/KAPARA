@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import type { ReportReason } from '@kapara/shared';
+import type { ReportReason } from '@ziv/shared';
 import { DEMO_PEOPLE, ageOf, demoUserId, momentUrl, portraitUrl } from '../demo/people';
 import { CLOUD, must, sb } from '../cloud/client';
 import { api, DEMO_MODE } from '../api/client';

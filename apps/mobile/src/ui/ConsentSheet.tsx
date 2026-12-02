@@ -1,7 +1,7 @@
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import type { Visibility } from '@kapara/shared';
-import { space } from '@kapara/design';
+import type { Visibility } from '@ziv/shared';
+import { space } from '@ziv/design';
 import { Button } from './Button';
 import { Sheet } from './Sheet';
 import { Text } from './Text';

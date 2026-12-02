@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { MAX_PROMPTS } from '../../src/me/fields';
-import { space } from '@kapara/design';
+import { space } from '@ziv/design';
 import { useMe } from '../../src/me/store';
 import { Button, Progress, SkipToEnd, Row, Screen, Section, Text } from '../../src/ui';
 

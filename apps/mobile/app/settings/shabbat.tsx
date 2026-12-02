@@ -1,8 +1,8 @@
 import { ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { radius, space } from '@kapara/design';
-import type { ShabbatSettings, ShabbatStatus } from '@kapara/shared';
+import { radius, space } from '@ziv/design';
+import type { ShabbatSettings, ShabbatStatus } from '@ziv/shared';
 import { useSetShabbat, useShabbat } from '../../src/social/api';
 import { Card, DemoNotice, Loading, Row, RowGroup, Section, StackHeader, ToggleRow, useFormat } from '../../src/social/ui';
 import { useTheme } from '../../src/theme';

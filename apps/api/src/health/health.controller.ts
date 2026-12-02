@@ -1,5 +1,5 @@
 import { Controller, Get } from '@nestjs/common';
-import { APP } from '@kapara/config';
+import { APP } from '@ziv/config';
 import { env, liveKitConfigured } from '../common/env';
 import { PrismaService } from '../prisma/prisma.service';
 

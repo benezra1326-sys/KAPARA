@@ -1,7 +1,7 @@
 import 'reflect-metadata';
 import { afterEach, beforeEach, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { LIVE_EVENTS_V1 as EV, type LiveMember } from '@kapara/shared';
+import { LIVE_EVENTS_V1 as EV, type LiveMember } from '@ziv/shared';
 import type { MemberFacts } from './call-policy';
 import { LiveGateway } from './live.gateway';
 

@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useState } from 'react';
 import { Alert, Platform, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { space } from '@kapara/design';
+import { space } from '@ziv/design';
 import { DEMO_MODE } from '../api/client';
 import { Button, Field, Sheet, Text } from '../ui';
 import { demoAccount, type SignInProvider } from './demo-account';

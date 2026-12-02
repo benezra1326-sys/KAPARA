@@ -7,7 +7,7 @@ import { z } from 'zod';
 import {
   OtpRequest, OtpVerify, RefreshRequest, SocialSignIn,
   type AuthMethods, type AuthTokens, type OtpRequestResult,
-} from '@kapara/shared';
+} from '@ziv/shared';
 import { env, list } from '../common/env';
 import { ZodPipe } from '../common/zod.pipe';
 import { PrismaService } from '../prisma/prisma.service';

@@ -1,4 +1,4 @@
-import type { PhotoContentType } from '@kapara/shared';
+import type { PhotoContentType } from '@ziv/shared';
 
 /**
  * Recognises an image from its first bytes. The declared content type is

@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 import { ActivityIndicator, Pressable, Switch, View, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { hitSlop, radius, space } from '@kapara/design';
+import { hitSlop, radius, space } from '@ziv/design';
 import { DEMO_MODE } from '../api/client';
 import { CLOUD } from '../cloud/client';
 import { useTheme } from '../theme';

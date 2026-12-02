@@ -1,4 +1,4 @@
-import type { JewishLife, Visibility } from '@kapara/shared';
+import type { JewishLife, Visibility } from '@ziv/shared';
 
 export type ViewerRelation = 'self' | 'match' | 'member';
 const rank: Record<Visibility, number> = { private: 0, matches: 1, members: 2 };

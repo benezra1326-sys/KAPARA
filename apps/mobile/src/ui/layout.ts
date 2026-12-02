@@ -1,5 +1,5 @@
 import { useWindowDimensions } from 'react-native';
-import { breakpoints, layout } from '@kapara/design';
+import { breakpoints, layout } from '@ziv/design';
 
 export type Breakpoint = 'phone' | 'tablet' | 'desktop';
 export type PageWidth = 'readable' | 'wide';

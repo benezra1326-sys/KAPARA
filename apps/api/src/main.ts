@@ -2,7 +2,7 @@ import 'reflect-metadata';
 import 'dotenv/config';
 import { NestFactory } from '@nestjs/core';
 import { Logger } from 'nestjs-pino';
-import { APP } from '@kapara/config';
+import { APP } from '@ziv/config';
 import { AppModule } from './app.module';
 import type { NestExpressApplication } from '@nestjs/platform-express';
 import { env, productionProblems } from './common/env';
@@ -21,7 +21,7 @@ async function bootstrap() {
   if (e.NODE_ENV === 'production') {
     const demo = await app.get(PrismaService).user.count({ where: { isDemo: true } });
     if (demo > 0) {
-      console.error(`Refusing to start in production: ${demo} demo accounts are in this database. Remove them with "npm run db:purge-demo -w @kapara/api".`);
+      console.error(`Refusing to start in production: ${demo} demo accounts are in this database. Remove them with "npm run db:purge-demo -w @ziv/api".`);
       process.exit(1);
     }
   }
