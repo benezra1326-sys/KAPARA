@@ -624,6 +624,8 @@ const he: Catalog<typeof fr> = {
       soft: 'פרופילים מתאימים מופיעים קודם, האחרים נשארים גלויים.',
       dealbreaker: 'יוצגו רק פרופילים מתאימים, ורק הם יראו אתכם.',
     },
+    pickOne: 'יש לבחור לפחות תשובה אחת למעלה.',
+    saved: 'נשמר',
     valuesSoft: 'מה שמתאים לי',
     valuesDealbreaker: 'רק',
     importance: 'חשיבות',
