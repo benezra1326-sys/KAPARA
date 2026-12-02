@@ -27,3 +27,12 @@ test('no gender on the other side: never shown; no answer yet: default from gend
   assert.deepEqual(defaultSeeks('man'), ['woman']);
   assert.equal(seeksMatch({ gender: 'man' }, { gender: 'man', seeks: [] }), false);
 });
+
+test('free plan (Avishay, 2/12): my side open to every gender, the other side still chooses', () => {
+  const me = { gender: 'man' as const, seeks: ['woman' as const] };
+  const free = { choose: false };
+  assert.equal(seeksMatch(me, { gender: 'man', seeks: ['man'] }, free), true);
+  assert.equal(seeksMatch(me, { gender: 'woman', seeks: ['man'] }, free), true);
+  assert.equal(seeksMatch(me, { gender: 'woman', seeks: ['woman'] }, free), false);
+  assert.equal(seeksMatch(me, { gender: null, seeks: [] }, free), false);
+});

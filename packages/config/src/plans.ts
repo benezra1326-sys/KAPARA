@@ -27,7 +27,7 @@ export interface PlanLimits {
   rewind: boolean;
   /** Discreet mode: only people you noticed can see you. */
   discreet: boolean;
-  /** Live: choose gender and city. Free Live is a random worldwide match. */
+  /** Choose gender and city, everywhere (Live, Pour toi, Mes préférences). Free sees everyone (Avishay, 2/12). */
   liveFilters: boolean;
   /** "Pour toi" in another city than one's own (travel, a move to come). */
   otherCity: boolean;
