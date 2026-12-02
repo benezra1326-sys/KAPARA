@@ -1,5 +1,7 @@
 import type { Session } from '@supabase/supabase-js';
 import { Platform } from 'react-native';
+import * as Linking from 'expo-linking';
+import * as WebBrowser from 'expo-web-browser';
 import { useSyncExternalStore } from 'react';
 import { LAUNCH_REGION } from '@kapara/config';
 import { meStore, type MyProfile } from '../me/store';
@@ -214,11 +216,27 @@ export const cloudAccount = {
     return !error;
   },
 
-  /** Web: leaves for the provider and comes back signed in. */
-  async signInWith(provider: CloudProvider) {
-    const redirectTo = Platform.OS === 'web' ? `${window.location.origin}/onboarding` : undefined;
-    const { error } = await sb.auth.signInWithOAuth({ provider, options: { redirectTo } });
-    return !error;
+  /**
+   * Web: leaves for the provider and comes back signed in.
+   * iPhone / Android: opens the provider in a secure in-app browser, which
+   * returns to the app (PKCE code), then exchanges the code for a session.
+   */
+  async signInWith(provider: CloudProvider): Promise<boolean | 'signed_in'> {
+    if (Platform.OS === 'web') {
+      const { error } = await sb.auth.signInWithOAuth({ provider, options: { redirectTo: `${window.location.origin}/onboarding` } });
+      return !error;
+    }
+    const redirectTo = Linking.createURL('onboarding');
+    const { data, error } = await sb.auth.signInWithOAuth({ provider, options: { redirectTo, skipBrowserRedirect: true } });
+    if (error || !data?.url) return false;
+    const res = await WebBrowser.openAuthSessionAsync(data.url, redirectTo);
+    if (res.type !== 'success') return res.type === 'cancel' || res.type === 'dismiss';
+    const code = new URL(res.url).searchParams.get('code');
+    if (!code) return false;
+    const { data: done, error: failed } = await sb.auth.exchangeCodeForSession(code);
+    if (failed || !done.session) return false;
+    await adopt(done.session);
+    return 'signed_in';
   },
 
   /** Web: Google's own button hands back an ID token; Supabase checks it (and the nonce). */

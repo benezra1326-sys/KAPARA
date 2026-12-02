@@ -7,8 +7,22 @@ Sur iPhone, pour l'avoir comme une app : ouvrir le lien dans **Safari**, bouton 
 
 La démo est déployée par Vercel à chaque fusion sur `main` (réglages dans `vercel.json` à la racine : build Expo web avec `EXPO_PUBLIC_DEMO=1`). Mise en place, une seule fois : importer le dépôt sur https://vercel.com/new/import?s=https://github.com/benezra1326-sys/KAPARA et cliquer « Deploy » sans rien changer.
 
-## 2. L'app native (Android / iPhone) via EAS
-Les appels Live utilisent des modules natifs (LiveKit/WebRTC) : **Expo Go ne suffit pas**, il faut un build.
+## 2. L'app native sur iPhone, sans compte : Expo Go
+Lien : **https://ziv-iphone.vercel.app** (dans Safari sur l'iPhone).
+1. Installer **Expo Go** (gratuit, App Store).
+2. Ouvrir le lien dans Safari et toucher « Ouvrir ZIV dans Expo Go » (ou directement `exps://ziv-iphone.vercel.app/app`).
+
+C'est la vraie app native (React Native, pas le site web), branchée sur Supabase comme la démo web. Limites d'Expo Go : les appels vidéo réels (LiveKit) restent en mode démo, la connexion Google demande que `exps://ziv-iphone.vercel.app/--/onboarding` soit dans Supabase › Authentication › URL Configuration › Redirect URLs (l'e-mail marche sans rien régler), pas de notifications push.
+
+Comment c'est publié (aucun ordinateur allumé, aucun compte Expo) : Expo Go ouvre toute adresse qui répond avec un manifeste Expo.
+1. Dans `apps/mobile`, avec les mêmes variables que la démo web (`EXPO_PUBLIC_BACKEND=test`, `EXPO_PUBLIC_APP_ENV=preview`, `EXPO_PUBLIC_SUPABASE_URL`, `EXPO_PUBLIC_SUPABASE_KEY`, voir `vercel.json`) :
+   `npx expo export --platform ios --no-bytecode --output-dir /tmp/ziv-ios`
+2. `node scripts/native-preview.mjs --export /tmp/ziv-ios --out native-preview --host ziv-iphone.vercel.app` puis committer `native-preview/files` (`git add -f`, dossier ignoré) et pousser.
+3. Relancer le script avec `--cdn https://cdn.jsdelivr.net/gh/benezra1326-sys/<dépôt>@<ce commit>/apps/mobile/native-preview/files` : il écrit `native-preview/site/` (manifeste, page d'accueil, `vercel.json`).
+4. Déployer `native-preview/site/` sur le projet Vercel `ziv-app` (production), puis retirer `native-preview/files` dans un commit suivant. Fusionner la PR en « merge commit » pour que le commit d'export reste dans l'historique (jsDelivr le sert à partir de là).
+
+## 3. L'app native complète via EAS (TestFlight)
+Pour les appels Live réels (modules natifs LiveKit/WebRTC), les notifications et la publication, il faut un build.
 
 Une seule fois :
 1. Créer un compte gratuit sur https://expo.dev.
