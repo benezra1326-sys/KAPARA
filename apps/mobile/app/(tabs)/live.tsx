@@ -1,7 +1,7 @@
 import { Image } from 'expo-image';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { type ReactNode, useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Alert, Animated, Dimensions, PanResponder, Pressable, RefreshControl, ScrollView, View, useWindowDimensions } from 'react-native';
+import { ActivityIndicator, Animated, Dimensions, PanResponder, Pressable, RefreshControl, ScrollView, View, useWindowDimensions } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useTranslation } from 'react-i18next';
 import { REGIONS } from '@kapara/config';
@@ -313,10 +313,8 @@ const GENDERS = ['woman', 'man', 'nonbinary'] as const;
 function Filters({ allowed, value, onChange }: { allowed: boolean; value: LiveSearchFilters; onChange: (f: LiveSearchFilters) => void }) {
   const { t } = useTranslation();
   const { c } = useTheme();
-  const upsell = () => {
-    const open = liveFiltersUpsell();
-    if (open) open(); else Alert.alert(t('liveRandom.filtersLocked'), t('liveRandom.filtersLockedBody'));
-  };
+  // Locked: straight to the offer page, on this reason (Plus put forward, Cercle beside it).
+  const upsell = () => { const open = liveFiltersUpsell(); if (open) open(); else openPaywall('liveFilters'); };
   const chip = (key: string, label: string, selected: boolean, onPress: () => void) => (
     <Pressable key={key} onPress={allowed ? onPress : upsell} accessibilityRole="button" accessibilityState={{ selected, disabled: !allowed && !selected }}
       style={({ pressed }) => ({ minHeight: 48, paddingHorizontal: space.lg, borderRadius: radius.pill, flexDirection: 'row', alignItems: 'center', gap: space.xs,

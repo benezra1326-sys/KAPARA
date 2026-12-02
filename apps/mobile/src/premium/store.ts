@@ -9,6 +9,7 @@ import { DEMO_PICKS } from '../demo/profiles';
 import i18n from '../i18n';
 import { meStore } from '../me/store';
 import { likesOrder } from '@kapara/config';
+import { setChoosesFilters } from './gate';
 import { canFilterLive, LIMITS, type PlanId, type PlanLimits, type QuotaKind, type Term } from './plans';
 
 /**
@@ -32,6 +33,8 @@ export interface PlanState {
   discreetOn: boolean;
   /** Live: may choose gender and city (paid plan or administrator). */
   liveFiltersAllowed: boolean;
+  /** Administrator looking at the app as their real (free) plan, to test it. */
+  adminPreviewFree?: boolean;
 }
 
 /**
@@ -42,7 +45,7 @@ export interface PlanState {
  */
 export const PAYMENTS: 'simulated' | 'closed' = DEMO_MODE ? 'simulated' : 'closed';
 
-export type PaywallReason = 'like' | 'liveFilters' | 'picks' | 'seeLikes' | 'rewind' | 'discreet' | 'otherCity' | 'crossed' | 'direct' | 'browse';
+export type PaywallReason = 'like' | 'liveFilters' | 'gender' | 'picks' | 'seeLikes' | 'rewind' | 'discreet' | 'otherCity' | 'crossed' | 'direct' | 'browse';
 export const openPaywall = (reason: PaywallReason = 'browse') => router.push({ pathname: '/premium', params: { reason } });
 
 const KEY = ['plan'] as const;
@@ -52,7 +55,7 @@ const today = () => new Date().toLocaleDateString('en-CA');
 const nextMidnight = () => { const d = new Date(); d.setHours(24, 0, 0, 0); return d.toISOString(); };
 
 // ── Local demo (no database) ────────────────────────────────────────────────
-type Local = { plan: PlanId; until: string | null; discreet: boolean; usage: { day: string; like: number; liveCall: number } };
+type Local = { plan: PlanId; until: string | null; discreet: boolean; previewFree?: boolean; usage: { day: string; like: number; liveCall: number } };
 const fresh = (): Local => ({ plan: 'free', until: null, discreet: false, usage: { day: today(), like: 0, liveCall: 0 } });
 async function readLocal(): Promise<Local> {
   try {
@@ -67,11 +70,12 @@ const writeLocal = (v: Local) => kv.set(LOCAL, JSON.stringify(v));
 
 let localAdmin = false;
 function localState(v: Local): PlanState {
-  const plan = localAdmin ? 'cercle' : v.plan;
+  const admin = localAdmin && !v.previewFree;
+  const plan = admin ? 'cercle' : v.plan;
   return {
-    plan, subscribed: v.plan, until: v.until, source: v.plan === 'free' ? null : 'demo', isAdmin: localAdmin,
+    plan, subscribed: v.plan, until: v.until, source: v.plan === 'free' ? null : 'demo', isAdmin: admin,
     limits: LIMITS[plan], used: { like: v.usage.like, liveCall: v.usage.liveCall }, resetsAt: nextMidnight(), discreetOn: v.discreet,
-    liveFiltersAllowed: canFilterLive(plan, localAdmin),
+    liveFiltersAllowed: canFilterLive(plan, admin), adminPreviewFree: localAdmin && !!v.previewFree,
   };
 }
 
@@ -102,7 +106,11 @@ export function usePlan() {
   localAdmin = useRole() === 'admin';
   return useQuery({
     queryKey: [...KEY, localAdmin],
-    queryFn: async () => (CLOUD ? readCloud() : PAYMENTS === 'closed' ? apiState() : localState(await readLocal())),
+    queryFn: async () => {
+      const s = CLOUD ? await readCloud() : PAYMENTS === 'closed' ? apiState() : localState(await readLocal());
+      setChoosesFilters(s.liveFiltersAllowed);
+      return s;
+    },
     staleTime: 15_000,
   });
 }
@@ -168,6 +176,29 @@ export function useSetDiscreet() {
       await writeLocal({ ...v, discreet: on });
     },
     onSuccess: () => qc.invalidateQueries({ queryKey: KEY }),
+  });
+}
+
+/**
+ * Administrator only: see the app as a free member (Pour toi, Live, offers),
+ * then come back. The database reads members.privacy.previewFree (plan_admin()).
+ */
+export function useSetAdminPreviewFree() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (on: boolean) => {
+      if (CLOUD) {
+        const { data: u } = await sb.auth.getSession();
+        const id = u.session?.user.id;
+        if (!id) throw new Error('signed_out');
+        const cur = must(await sb.from('members').select('privacy').eq('id', id).single()) as { privacy: Record<string, unknown> };
+        must(await sb.from('members').update({ privacy: { ...(cur.privacy ?? {}), previewFree: on } }).eq('id', id));
+        return;
+      }
+      const v = await readLocal();
+      await writeLocal({ ...v, previewFree: on });
+    },
+    onSuccess: () => qc.invalidateQueries(),
   });
 }
 

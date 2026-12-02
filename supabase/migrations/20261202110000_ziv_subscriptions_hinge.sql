@@ -62,7 +62,7 @@ begin
     if exists (select 1 from public.members where id = to_member and is_demo) then
       raise exception 'demo_profile' using errcode = 'P0001';
     end if;
-    included := public.is_admin() or coalesce((select p.direct_messages from public.plans p where p.id = public.my_plan_id()), false);
+    included := public.plan_admin() or coalesce((select p.direct_messages from public.plans p where p.id = public.my_plan_id()), false);
     if included then
       paid := 'plan';
     else

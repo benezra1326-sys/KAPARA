@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { APP, ROSE_PACKS } from '@kapara/config';
 import { fonts, hitSlop, palette, radius, space } from '@kapara/design';
 import { LIMITS, TERMS, termMonthly, termPrice, termSaving, type PlanId, type Term } from '../src/premium/plans';
-import { PAYMENTS, useCancelPlan, usePlan, useSetDiscreet, useSubscribe, type PaywallReason } from '../src/premium/store';
+import { PAYMENTS, useCancelPlan, usePlan, useSetAdminPreviewFree, useSetDiscreet, useSubscribe, type PaywallReason } from '../src/premium/store';
 import { Icon, Text, useLayout } from '../src/ui';
 import { switchThumb } from '../src/ui/switchThumb';
 
@@ -24,6 +24,11 @@ const N = {
   subtle: palette.mauve, sand: palette.grenatRose, sandPressed: '#F5C4D0', onSand: palette.aubergine,
 };
 type Paid = Exclude<PlanId, 'free'>;
+/** The plan line that answers what the member was trying to do: shown first, marked, on each offer. */
+const FOCUS: Partial<Record<PaywallReason, string>> = {
+  liveFilters: 'premium.f.liveFilters', gender: 'premium.f.liveFilters', otherCity: 'premium.f.otherCity',
+  seeLikes: 'premium.f.seeLikes', rewind: 'premium.f.rewind', discreet: 'premium.f.discreet', direct: 'premium.f.direct',
+};
 
 export default function Premium() {
   const { t, i18n } = useTranslation();
@@ -34,6 +39,7 @@ export default function Premium() {
   const subscribe = useSubscribe();
   const cancel = useCancelPlan();
   const discreet = useSetDiscreet();
+  const preview = useSetAdminPreviewFree();
   const suggested: Paid = reason === 'discreet' || plan.data?.subscribed === 'plus' ? 'cercle' : 'plus';
   const [choice, setChoice] = useState<Paid>(suggested);
   const [term, setTerm] = useState<Term>('3m');
@@ -50,6 +56,8 @@ export default function Premium() {
   const headline = p && p.plan === 'free' && reason !== 'browse'
     ? t(`premium.reason.${reason}`, { count: reason === 'like' ? LIMITS.free.likesPerDay ?? 0 : LIMITS.free.picksPerDay })
     : t('premium.title');
+  // Opened from a locked feature: a shorter title, so the offers that unlock it show at once.
+  const focused = !!FOCUS[reason] && p?.plan === 'free';
   const sub = p && p.plan === 'free' && (reason === 'like' || reason === 'picks')
     ? t('premium.resetsAt') : t('premium.subtitle');
 
@@ -72,13 +80,14 @@ export default function Premium() {
             <>
               <Animated.View entering={FadeInDown.duration(500)} style={{ paddingHorizontal: space.xl, paddingTop: space.xxl, gap: space.md }}>
                 <Text variant="overline" style={{ color: N.sand }}>{t('premium.overline', { name: APP.name })}</Text>
-                <Text variant="hero" accessibilityRole="header" style={{ color: N.text, fontSize: isPhone ? 40 : 48, lineHeight: isPhone ? 44 : 54 }}>{headline}</Text>
+                <Text variant="hero" accessibilityRole="header" style={{ color: N.text, fontSize: focused ? (isPhone ? 32 : 40) : isPhone ? 40 : 48, lineHeight: focused ? (isPhone ? 37 : 46) : isPhone ? 44 : 54 }}>{headline}</Text>
                 <Text style={{ color: N.muted, fontSize: 17, lineHeight: 26 }}>{sub}</Text>
               </Animated.View>
 
-              {p.isAdmin ? (
-                <Note icon="shield" text={t('premium.admin')} />
-              ) : current !== 'free' ? (
+              {p.isAdmin || p.adminPreviewFree ? (
+                <AdminPreview on={!!p.adminPreviewFree} busy={preview.isPending} onChange={(v) => preview.mutate(v)} />
+              ) : null}
+              {p.isAdmin ? null : current !== 'free' ? (
                 <Membership plan={current} until={p.until ? day(p.until) : null} discreetOn={p.discreetOn}
                   onDiscreet={(v) => discreet.mutate(v)} onCancel={() => cancel.mutate()} cancelling={cancel.isPending} />
               ) : null}
@@ -101,7 +110,7 @@ export default function Premium() {
                   ) : null}
 
                   <Animated.View key={choice} entering={FadeInDown.duration(400)} style={{ paddingHorizontal: space.lg, marginTop: space.lg }}>
-                    <TierCard id={choice} recommended={choice === suggested && tiers.length > 1} />
+                    <TierCard id={choice} recommended={choice === suggested && tiers.length > 1} focus={FOCUS[reason]} />
                   </Animated.View>
 
                   <Animated.View entering={FadeIn.delay(250)} style={{ paddingHorizontal: space.lg, marginTop: space.xl, gap: space.sm }}>
@@ -166,7 +175,7 @@ function Mark() {
 }
 
 /** One level, Hinge-style: its name, its promise, what it gives. Cercle lists what it adds to Plus. */
-function TierCard({ id, recommended }: { id: Paid; recommended: boolean }) {
+function TierCard({ id, recommended, focus }: { id: Paid; recommended: boolean; focus?: string }) {
   const { t } = useTranslation();
   const l = LIMITS[id];
   const plusLines = [
@@ -181,7 +190,10 @@ function TierCard({ id, recommended }: { id: Paid; recommended: boolean }) {
     l.crossedVisible == null ? t('premium.f.crossedAll') : t('premium.f.crossed', { count: l.crossedVisible }),
     ...(l.discreet ? [t('premium.f.discreet')] : []),
   ];
-  const lines = id === 'plus' ? plusLines : cercleLines;
+  const base = id === 'plus' ? plusLines : cercleLines;
+  // Cercle includes all of Plus: the line asked for is shown first even when it comes from Plus.
+  const top = focus ? t(focus) : null;
+  const lines = top && (base.includes(top) || (id === 'cercle' && plusLines.includes(top))) ? [top, ...base.filter((x) => x !== top)] : base;
   return (
     <View accessible accessibilityLabel={`${t(`premium.plan.${id}`)}. ${t(`premium.tagline.${id}`)}. ${id === 'cercle' ? `${t('premium.allOfPlus')} ` : ''}${lines.join('. ')}`}
       style={{ borderRadius: radius.xl, padding: space.xl, gap: space.lg, borderWidth: 1.5, borderColor: N.sand, backgroundColor: N.cardOn }}>
@@ -194,7 +206,15 @@ function TierCard({ id, recommended }: { id: Paid; recommended: boolean }) {
       </View>
       <View style={{ gap: space.sm }}>
         {id === 'cercle' ? <Text variant="label" style={{ color: N.sand, fontFamily: fonts.bodySemibold }}>{t('premium.allOfPlus')}</Text> : null}
-        {lines.map((x) => (
+        {lines.map((x) => x === top ? (
+          <View key={x} style={{ gap: 4, padding: space.md, marginHorizontal: -space.xs, borderRadius: radius.md, backgroundColor: 'rgba(242,182,198,0.12)', borderWidth: 1, borderColor: N.sand }}>
+            <Text variant="overline" style={{ color: N.sand }}>{t('premium.forThis')}</Text>
+            <View style={{ flexDirection: 'row', gap: space.sm, alignItems: 'center' }}>
+              <Icon name="check" size={16} color={N.sand} />
+              <Text style={{ color: N.text, flex: 1, fontSize: 15, lineHeight: 21, fontFamily: fonts.bodySemibold }}>{x}</Text>
+            </View>
+          </View>
+        ) : (
           <View key={x} style={{ flexDirection: 'row', gap: space.sm, alignItems: 'center' }}>
             <Icon name="check" size={16} color={N.sand} />
             <Text variant="caption" style={{ color: N.text, flex: 1, fontSize: 14.5, lineHeight: 20 }}>{x}</Text>
@@ -345,11 +365,20 @@ function Welcome({ plan, until, onClose }: { plan: PlanId; until: string | null;
   );
 }
 
-function Note({ icon, text }: { icon: 'shield'; text: string }) {
+/** Administrator: everything is open; one switch shows the app as a free member sees it. */
+function AdminPreview({ on, busy, onChange }: { on: boolean; busy: boolean; onChange: (v: boolean) => void }) {
+  const { t } = useTranslation();
   return (
-    <View style={{ marginHorizontal: space.lg, marginTop: space.xxl, borderRadius: radius.lg, borderWidth: 1, borderColor: N.line, padding: space.lg, flexDirection: 'row', gap: space.md, alignItems: 'center' }}>
-      <Icon name={icon} size={20} color={N.sand} />
-      <Text style={{ color: N.text, flex: 1 }}>{text}</Text>
+    <View style={{ marginHorizontal: space.lg, marginTop: space.xxl, borderRadius: radius.lg, borderWidth: 1, borderColor: N.line, padding: space.lg, gap: space.md }}>
+      <View style={{ flexDirection: 'row', gap: space.md, alignItems: 'center' }}>
+        <Icon name="shield" size={20} color={N.sand} />
+        <Text style={{ color: N.text, flex: 1 }}>{t(on ? 'premium.adminPreviewOn' : 'premium.admin')}</Text>
+      </View>
+      <View style={{ flexDirection: 'row', gap: space.md, alignItems: 'center', minHeight: hitSlop }}>
+        <Text style={{ color: N.text, flex: 1, fontFamily: fonts.bodySemibold }}>{t('premium.adminPreview')}</Text>
+        <Switch value={on} disabled={busy} onValueChange={onChange} accessibilityLabel={t('premium.adminPreview')}
+          trackColor={{ true: N.sand, false: N.line }} {...switchThumb('#fff')} />
+      </View>
     </View>
   );
 }
