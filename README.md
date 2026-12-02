@@ -112,7 +112,7 @@ packages/
   design/   jetons de design (couleurs, typo, espacements, mouvement)
 infra/      docker-compose (PostGIS, Redis optionnel, LiveKit dev optionnel)
 docs/       benchmark, décisions
-status/     ziv.json, lu par le back-office
+status/     kapara.json, lu par le back-office
 ```
 
 ### Choix techniques et compromis

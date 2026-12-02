@@ -8,7 +8,7 @@
 - Profils de démo : `isDemo: true` + `DemoBadge`.
 - Accessibilité : cibles ≥ 48, `accessibilityLabel`, tailles de texte dynamiques (composant `Text`).
 - Après modification : `npm run typecheck` et `npm test -w @ziv/api`.
-- Mettre à jour `status/ziv.json` (champ `maj_le`) quand un chantier change d’état.
+- Mettre à jour `status/kapara.json` (champ `maj_le`) quand un chantier change d’état.
 
 ## Chantiers et frontières (un fil = un dossier)
 
