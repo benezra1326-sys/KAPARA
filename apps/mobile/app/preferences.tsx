@@ -18,7 +18,6 @@ import { useBrowseRegion } from '../src/me/browse';
 import { cityOf } from '../src/me/identity';
 import { meStore, storesData, useMe, type SensitiveField } from '../src/me/store';
 import { useSaveMe } from '../src/me/api';
-import { openPaywall, usePlan } from '../src/premium/store';
 
 /**
  * "Qui je recherche": who the member wants to meet. Two blocks only:
@@ -45,9 +44,8 @@ export default function PreferencesScreen() {
   const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const browse = useBrowseRegion();
   const me = useMe();
-  // Choosing the gender is paid (Avishay, 2/12): free sees everyone. The database applies the same rule.
-  const plan = usePlan();
-  const choose = plan.data?.liveFiltersAllowed ?? false;
+  // "Je recherche" is free for everyone (Avishay, 3/12): only mutually compatible profiles are shown,
+  // the same rule as the database (viewer_seeks_match). Another city stays Plus and Cercle.
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pending = useRef<Prefs | null>(null);
 
@@ -140,19 +138,11 @@ export default function PreferencesScreen() {
         <CitySheet visible={cityOpen} onClose={() => setCityOpen(false)} />
       </Block>
 
-      <Block title={t('profile.seeking')} value={choose ? undefined : t('preferences.everyone')}>
-        {choose ? (
-          <>
-            <Chips label={t('profile.seeking')} values={draft.genders} onToggle={toggleGender}
-              options={GENDERS.map((g) => ({ id: g, label: t(`profile.gender.${g}`) }))} />
-            {!valid ? <Text variant="caption" style={{ color: c.danger }} accessibilityLiveRegion="polite">{t('preferences.gendersRequired')}</Text> : null}
-          </>
-        ) : (
-          <>
-            <Text variant="caption" tone="textMuted">{t('preferences.genderLocked')}</Text>
-            <Button kind="secondary" icon="lock" label={t('preferences.unlockFilters')} onPress={() => openPaywall('gender')} style={{ alignSelf: 'flex-start' }} />
-          </>
-        )}
+      <Block title={t('profile.seeking')}>
+        <Chips label={t('profile.seeking')} values={draft.genders} onToggle={toggleGender}
+          options={GENDERS.map((g) => ({ id: g, label: t(`profile.gender.${g}`) }))} />
+        {!valid ? <Text variant="caption" style={{ color: c.danger }} accessibilityLiveRegion="polite">{t('preferences.gendersRequired')}</Text> : null}
+        <Text variant="caption" tone="textMuted">{t('preferences.genderNote')}</Text>
       </Block>
 
       <Block title={t('preferences.age')} value={t('preferences.ageRange', { min: draft.ageMin, max: draft.ageMax })}>

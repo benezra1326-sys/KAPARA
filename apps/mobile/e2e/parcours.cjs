@@ -92,6 +92,10 @@ async function run(base, scheme) {
   await ins.nth(0).fill('Testeur'); await ins.nth(1).fill('12'); await ins.nth(2).fill('05'); await ins.nth(3).fill('1994');
   // « Je suis » (premier) puis « Je recherche » (dernier).
   await p.getByText('Un homme', { exact: true }).locator('visible=true').first().click(); await T('Une femme').click();
+  // Conditions et règles : sans la case cochée, on ne passe pas.
+  await click('Continuer');
+  if (!(await p.getByText('Cochez cette case pour continuer.').count())) note('inscription-essentiel', 'les conditions ne sont pas exigées');
+  await p.getByRole('checkbox', { name: /conditions d’utilisation/ }).click(); await p.waitForTimeout(300);
   await check('inscription-essentiel'); await click('Continuer');
   await check('inscription-photos'); await click('Continuer');
   await click('Répondre maintenant'); await click('Traditionaliste'); await click('Continuer');
