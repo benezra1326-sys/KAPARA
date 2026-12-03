@@ -1047,6 +1047,7 @@ export default {
       education: "Études",
       smoking: "Tabac",
       drinking: "Alcool",
+      conversionOpenness: "Personne convertie",
     },
     q: {
       practice: 'Comment décririez-vous votre rapport à la tradition ?',
@@ -1072,6 +1073,7 @@ export default {
       education: "Vos études",
       smoking: "Le tabac",
       drinking: "L’alcool",
+      conversionOpenness: "Seriez-vous ouvert·e à rencontrer une personne convertie ou en cours de conversion au judaïsme ?",
     },
     help: {
       practice: 'Chaque parcours est différent. Choisissez ce qui vous ressemble le plus, ou précisez avec vos mots.',
@@ -1097,6 +1099,7 @@ export default {
       education: "Votre niveau le plus élevé, si vous souhaitez le dire.",
       smoking: "Une information simple qui évite des surprises.",
       drinking: "Le kiddouch ne compte pas.",
+      conversionOpenness: "Facultatif et privé par défaut.",
     },
     options: {
       practice: {
@@ -1232,6 +1235,11 @@ export default {
         rarely: "Rarement",
         socially: "En soirée",
         regularly: "Régulièrement",
+      },
+      conversionOpenness: {
+        yes: "Oui",
+        maybe: "Pourquoi pas",
+        no: "Non",
       },
     },
     tags: {

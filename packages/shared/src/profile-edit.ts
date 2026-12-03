@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import {
-  ChildrenWish, CommunityAttendance, Drinking, Education, HebrewLevel, HolidaysPractice, Houppa, ImportanceOfJewishPartner,
+  ChildrenWish, CommunityAttendance, ConversionOpenness, Drinking, Education, HebrewLevel, HolidaysPractice, Houppa, ImportanceOfJewishPartner,
   JewishLife, KashrutPractice, KidsSchool, LivingPlan, MoveHorizon, PracticeRelation, RelationshipIntent, ShabbatPractice,
   Situation, Smoking, TraditionPlace,
 } from './jewish-life';
@@ -40,6 +40,7 @@ export const MATCHABLE_FIELDS = {
   livingPlan: LivingPlan.options,
   moveHorizon: MoveHorizon.options,
   hebrew: HebrewLevel.options,
+  conversionOpenness: ConversionOpenness.options,
   situation: Situation.options,
   education: Education.options,
   smoking: Smoking.options,

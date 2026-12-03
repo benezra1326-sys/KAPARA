@@ -1045,6 +1045,7 @@ const en: DeepPartial<typeof fr> = {
       education: "Education",
       smoking: "Smoking",
       drinking: "Drinking",
+      conversionOpenness: "Convert partner",
     },
     q: {
       practice: 'How would you describe your relationship to tradition?',
@@ -1070,6 +1071,7 @@ const en: DeepPartial<typeof fr> = {
       education: "Your education",
       smoking: "Smoking",
       drinking: "Drinking",
+      conversionOpenness: "Would you be open to meeting someone who has converted, or is converting, to Judaism?",
     },
     help: {
       practice: 'Every path is different. Pick what fits you best, or add your own words.',
@@ -1095,6 +1097,7 @@ const en: DeepPartial<typeof fr> = {
       education: "Your highest level, if you’d like to say.",
       smoking: "A simple fact that avoids surprises.",
       drinking: "Kiddush doesn’t count.",
+      conversionOpenness: "Optional and private by default.",
     },
     options: {
       practice: {
@@ -1230,6 +1233,11 @@ const en: DeepPartial<typeof fr> = {
         rarely: "Rarely",
         socially: "Socially",
         regularly: "Regularly",
+      },
+      conversionOpenness: {
+        yes: "Yes",
+        maybe: "Why not",
+        no: "No",
       },
     },
     tags: {
