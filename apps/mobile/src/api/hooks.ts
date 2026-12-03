@@ -4,7 +4,7 @@ import type { Like, ProfilePublic, Recommendation } from '@kapara/shared';
 import { DEMO_PICKS, DEMO_PROFILES, demoPicksIn } from '../demo/profiles';
 import { meStore } from '../me/store';
 import { api, DEMO_MODE } from './client';
-import { CLOUD } from '../cloud/client';
+import { CLOUD, must, sb } from '../cloud/client';
 import { cloud } from '../cloud/data';
 import { consumeLocal } from '../premium/store';
 
@@ -37,6 +37,24 @@ export function useSendLike() {
     onSuccess: (r) => { if (r.matched) void qc.invalidateQueries({ queryKey: ['conversations'] }); },
     // What is left today (reactions) changes with every reaction, refused ones included.
     onSettled: () => void qc.invalidateQueries({ queryKey: ['plan'] }),
+  });
+}
+
+/**
+ * A word added after a like already sent (the like went with one gesture).
+ * It does not count a second reaction and keeps the liked photo or answer.
+ * Cloud: like_add_word() (the client has no UPDATE right on likes).
+ * API: the same like again, with the word (an existing like is not counted twice).
+ */
+export function useAddLikeWord() {
+  return useMutation({
+    mutationFn: async (b: { like: Like; word: string }): Promise<void> => {
+      const word = b.word.trim();
+      if (!word) return;
+      if (CLOUD) { must(await sb.rpc('like_add_word', { to_member: b.like.toProfileId, word })); return; }
+      if (DEMO_MODE) { await new Promise((r) => setTimeout(r, 350)); return; }
+      await api('/for-you/like', { method: 'POST', body: JSON.stringify({ ...b.like, comment: word }) });
+    },
   });
 }
 
