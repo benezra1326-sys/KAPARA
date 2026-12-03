@@ -1,11 +1,13 @@
 import { Redirect, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { ScrollView, View, type ViewStyle } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { APP } from '@kapara/config';
-import { radius, space } from '@kapara/design';
+import { palette, radius, space } from '@kapara/design';
 import { useAuthStatus } from '../../src/account';
 import { SignInChoices, type SignInIntent } from '../../src/account/SignInChoices';
 import { DEMO_MODE } from '../../src/api/client';
@@ -126,17 +128,61 @@ export default function Welcome() {
     );
   }
 
+  // Phone and tablet: « Éclat ». The screen warms from candlelight to garnet;
+  // the name glows at the top, the choices sit at thumb reach.
   return (
-    <ScrollView style={{ flex: 1, backgroundColor: c.bg }} contentContainerStyle={{ flexGrow: 1 }}>
-      <View style={{ flexGrow: 1, width: '100%', maxWidth: isPhone ? 440 : 520, alignSelf: 'center',
-        paddingTop: insets.top + space.xl, paddingBottom: insets.bottom + space.lg, paddingHorizontal: space.xl }}>
-        <View style={{ flexGrow: 1, justifyContent: 'center', gap: space.xl, paddingVertical: space.md }}>
-          {brand}
-          {preview}
+    <View style={{ flex: 1, backgroundColor: palette.wine0 }}>
+      <LinearGradient colors={['#FFDDB0', palette.amber, '#B33A4F', '#3A0F1C']} locations={[0, 0.3, 0.64, 1]}
+        style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} pointerEvents="none" />
+      <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1 }}>
+        <View style={{ flexGrow: 1, width: '100%', maxWidth: isPhone ? 440 : 520, alignSelf: 'center',
+          paddingTop: insets.top + space.xxl, paddingBottom: insets.bottom + space.lg, paddingHorizontal: space.xl }}>
+          <View style={{ alignItems: 'center' }}>
+            <Halo />
+            <Reveal rise={8} style={{ marginTop: -170 }}><Wordmark size={46} header ground="light" /></Reveal>
+            <Reveal delay={160} style={{ marginTop: space.sm }}>
+              <Text variant="label" style={{ color: '#5A1A2A', textAlign: 'center', fontSize: 16 }}>{t('entry.meaning')}</Text>
+            </Reveal>
+          </View>
+          <View style={{ flexGrow: 1, justifyContent: 'flex-end', gap: space.lg, paddingTop: space.xxl }}>
+            <Reveal delay={300}>
+              <Text variant="title" style={{ color: palette.cream, textAlign: 'center', fontSize: 32, lineHeight: 37 }}>{tagline}</Text>
+            </Reveal>
+            <Reveal delay={400}>
+              <Text style={{ color: 'rgba(255,246,236,0.86)', textAlign: 'center' }}>{t('entry.launch')}</Text>
+            </Reveal>
+            <Reveal delay={520} style={{ gap: space.sm, alignSelf: 'stretch', marginTop: space.md }}>
+              <Button kind="onColor" label={t('entry.create')} onPress={() => setIntent('create')} />
+              <Button kind="onColorGhost" label={t('entry.haveAccount')} onPress={() => setIntent('signin')} />
+              <Text variant="caption" style={{ color: 'rgba(255,246,236,0.78)', textAlign: 'center', marginTop: space.xs }}>
+                {t('entry.privacy')}{DEMO_MODE && !CLOUD ? `\n${t('signin.demoNotice')}` : ''}
+              </Text>
+              <EnvBadge />
+            </Reveal>
+          </View>
+          <Reveal delay={640} style={{ marginTop: space.xxl, padding: space.lg, borderRadius: radius.xl, backgroundColor: c.bg, gap: space.sm }}>
+            <MeetWays />
+            <Text variant="caption" tone="textSubtle" style={{ textAlign: 'center' }}>{t('entry.previewHint')}</Text>
+          </Reveal>
         </View>
-        <View style={{ marginTop: space.lg }}>{choices}</View>
-      </View>
-      {sheet}
-    </ScrollView>
+        {sheet}
+      </ScrollView>
+    </View>
+  );
+}
+
+/** The glow behind the name: a soft disc of candlelight (drawn, so it is the same on every platform). */
+function Halo() {
+  return (
+    <Svg width={300} height={260} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <Defs>
+        <RadialGradient id="welcomeHalo" cx="50%" cy="50%" r="50%">
+          <Stop offset="0" stopColor="#FFF6E6" stopOpacity={1} />
+          <Stop offset="0.4" stopColor="#FFECCE" stopOpacity={0.7} />
+          <Stop offset="1" stopColor="#FFECCE" stopOpacity={0} />
+        </RadialGradient>
+      </Defs>
+      <Circle cx={150} cy={130} r={130} fill="url(#welcomeHalo)" />
+    </Svg>
   );
 }

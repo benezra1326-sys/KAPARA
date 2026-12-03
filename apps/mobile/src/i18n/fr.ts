@@ -786,6 +786,12 @@ export default {
     outgoingHint: 'En attente de sa réponse…',
     cancel: 'Annuler l’appel',
     incomingOverline: 'Appel entrant',
+    confirmOverline: 'A accepté votre like',
+    confirmTitle: '{{name}} a dit oui. Vous prenez l’appel ?',
+    confirmHint: 'L’appel ne commence que si vous le prenez. Sans réponse, il s’arrête dans 30 secondes.',
+    confirmAccept: 'Prendre l’appel',
+    confirmDecline: 'Refuser',
+    waitingConfirm: '{{name}} va confirmer l’appel…',
     incomingVideoTitle: '{{name}} vous appelle en vidéo',
     incomingVideoHint: 'Répondez en vidéo, ou en audio seul : votre caméra reste alors éteinte.',
     answerVideo: 'Vidéo',
@@ -1890,6 +1896,8 @@ export default {
     premiumNote: 'Une rose offerte chaque mois, pour tous. D’autres à l’unité.',
   },
   entry: {
+    /** Under the logo on the welcome screen: what the name means. */
+    meaning: '« l’éclat » en hébreu · זיו',
     create: 'Créer mon profil',
     haveAccount: 'J’ai déjà un compte',
     createTitle: 'Créer mon profil',

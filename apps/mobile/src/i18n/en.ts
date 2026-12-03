@@ -784,6 +784,12 @@ const en: DeepPartial<typeof fr> = {
     outgoingHint: 'Waiting for an answer…',
     cancel: 'Cancel call',
     incomingOverline: 'Incoming call',
+    confirmOverline: 'Accepted your like',
+    confirmTitle: '{{name}} said yes. Take the call?',
+    confirmHint: 'The call only starts if you take it. Without an answer, it stops in 30 seconds.',
+    confirmAccept: 'Take the call',
+    confirmDecline: 'Decline',
+    waitingConfirm: '{{name}} is confirming the call…',
     incomingVideoTitle: '{{name}} is video calling you',
     incomingVideoHint: 'Answer in video, or audio only: your camera then stays off.',
     answerVideo: 'Video',
@@ -1888,6 +1894,8 @@ const en: DeepPartial<typeof fr> = {
     premiumNote: 'One free rose every month, for everyone. More one by one.',
   },
   entry: {
+    /** Under the logo on the welcome screen: what the name means. */
+    meaning: '“radiance” in Hebrew · זיו',
     create: 'Create my profile',
     haveAccount: 'I already have an account',
     createTitle: 'Create my profile',

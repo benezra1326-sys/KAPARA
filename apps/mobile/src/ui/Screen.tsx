@@ -48,7 +48,7 @@ export function Screen({ title, subtitle, children, scroll = true, back, right, 
         // Without a back control, `right` sits beside the title (e.g. the city on Pour toi).
         <View style={{ paddingHorizontal: space.xl, paddingBottom: space.lg, flexDirection: 'row', alignItems: 'flex-end', gap: space.md }}>
           <View style={{ flex: 1, gap: space.xs }}>
-            {subtitle ? <Text variant="overline" tone="textSubtle">{subtitle}</Text> : null}
+            {subtitle ? <Text variant="label" tone="textSubtle">{subtitle.charAt(0).toUpperCase() + subtitle.slice(1)}</Text> : null}
             <Text variant="title" accessibilityRole="header" style={isPhone ? undefined : { fontSize: 32, lineHeight: 38 }}>{title}</Text>
           </View>
           {!back && right ? <View style={{ paddingBottom: 2 }}>{right}</View> : null}
@@ -57,7 +57,7 @@ export function Screen({ title, subtitle, children, scroll = true, back, right, 
     </View>
   );
   const foot = footer ? (
-    <View style={{ paddingTop: space.md, paddingBottom: insets.bottom + space.md, backgroundColor: c.bg, borderTopWidth: 1, borderTopColor: c.border }}>
+    <View style={{ paddingTop: space.md, paddingBottom: insets.bottom + space.md, backgroundColor: c.bg }}>
       <View style={[column, { paddingHorizontal: space.xl, gap: space.sm }]}>{footer}</View>
     </View>
   ) : null;

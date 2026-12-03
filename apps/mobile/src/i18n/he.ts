@@ -201,6 +201,12 @@ const he: Catalog<typeof fr> = {
     outgoingHint: 'ממתינים לתשובה…',
     cancel: 'ביטול השיחה',
     incomingOverline: 'שיחה נכנסת',
+    confirmOverline: 'אישר/ה את הלייק שלך',
+    confirmTitle: '{{name}} אמר/ה כן. לקבל את השיחה?',
+    confirmHint: 'השיחה מתחילה רק אם תקבל/י אותה. בלי תשובה היא נעצרת תוך 30 שניות.',
+    confirmAccept: 'קבלת השיחה',
+    confirmDecline: 'דחייה',
+    waitingConfirm: '{{name}} מאשר/ת את השיחה…',
     incomingVideoTitle: '{{name}} מתקשר/ת בווידאו',
     incomingVideoHint: 'אפשר לענות בווידאו, או בקול בלבד: המצלמה תישאר כבויה.',
     answerVideo: 'וידאו',
@@ -1927,6 +1933,8 @@ const he: Catalog<typeof fr> = {
     premiumNote: 'ורד חינם בכל חודש, לכולם. עוד ורדים לפי יחידה.',
   },
   entry: {
+    /** Under the logo on the welcome screen: what the name means. */
+    meaning: 'זיו · אור וזוהר',
     create: 'ליצירת הפרופיל שלי',
     haveAccount: 'כבר יש לי חשבון',
     createTitle: 'יצירת הפרופיל שלי',

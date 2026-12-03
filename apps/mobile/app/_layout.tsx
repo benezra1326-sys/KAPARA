@@ -1,16 +1,16 @@
 import '../src/storage-rename';
 import '../src/i18n';
 import { useFonts } from 'expo-font';
-// Typography: Fraunces (the logo's face) for titles, Inter for text; Hebrew: Frank Ruhl Libre and Heebo.
+// Typography (« Éclat »): Gabarito for titles, Instrument Sans for text; Hebrew: Heebo.
 // Subpath imports so only these weights are bundled.
-import { Fraunces_300Light } from '@expo-google-fonts/fraunces/300Light';
-import { Fraunces_300Light_Italic } from '@expo-google-fonts/fraunces/300Light_Italic';
-import { Fraunces_400Regular } from '@expo-google-fonts/fraunces/400Regular';
-import { Inter_400Regular } from '@expo-google-fonts/inter/400Regular';
-import { Inter_500Medium } from '@expo-google-fonts/inter/500Medium';
-import { Inter_600SemiBold } from '@expo-google-fonts/inter/600SemiBold';
-import { FrankRuhlLibre_400Regular } from '@expo-google-fonts/frank-ruhl-libre/400Regular';
-import { FrankRuhlLibre_500Medium } from '@expo-google-fonts/frank-ruhl-libre/500Medium';
+import { Gabarito_500Medium } from '@expo-google-fonts/gabarito/500Medium';
+import { Gabarito_700Bold } from '@expo-google-fonts/gabarito/700Bold';
+import { Gabarito_800ExtraBold } from '@expo-google-fonts/gabarito/800ExtraBold';
+import { InstrumentSans_400Regular } from '@expo-google-fonts/instrument-sans/400Regular';
+import { InstrumentSans_500Medium } from '@expo-google-fonts/instrument-sans/500Medium';
+import { InstrumentSans_600SemiBold } from '@expo-google-fonts/instrument-sans/600SemiBold';
+import { Heebo_700Bold } from '@expo-google-fonts/heebo/700Bold';
+import { Heebo_800ExtraBold } from '@expo-google-fonts/heebo/800ExtraBold';
 import { Heebo_400Regular } from '@expo-google-fonts/heebo/400Regular';
 import { Heebo_500Medium } from '@expo-google-fonts/heebo/500Medium';
 import { Heebo_600SemiBold } from '@expo-google-fonts/heebo/600SemiBold';
@@ -36,8 +36,8 @@ const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, sta
 
 export default function RootLayout() {
   // Hebrew faces are only loaded when the app is in Hebrew.
-  const [loaded, error] = useFonts({ Fraunces_300Light, Fraunces_300Light_Italic, Fraunces_400Regular, Inter_400Regular, Inter_500Medium, Inter_600SemiBold,
-    ...(isHebrew ? { FrankRuhlLibre_400Regular, FrankRuhlLibre_500Medium, Heebo_400Regular, Heebo_500Medium, Heebo_600SemiBold } : {}) });
+  const [loaded, error] = useFonts({ Gabarito_500Medium, Gabarito_700Bold, Gabarito_800ExtraBold, InstrumentSans_400Regular, InstrumentSans_500Medium, InstrumentSans_600SemiBold,
+    ...(isHebrew ? { Heebo_400Regular, Heebo_500Medium, Heebo_600SemiBold, Heebo_700Bold, Heebo_800ExtraBold } : {}) });
   useEffect(() => { if (loaded || error) void SplashScreen.hideAsync(); }, [loaded, error]);
   if (!loaded && !error) return null;
   return (

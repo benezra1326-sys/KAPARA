@@ -195,6 +195,9 @@ export class CloudTransport implements LiveTransport {
     return this.isDemoCall(callId) ? this.demo.videoRespond(callId, accept) : this.rpc('call_video', { call_id: callId, action: accept ? 'accept' : 'decline' });
   }
   videoStop(callId: string) { return this.isDemoCall(callId) ? this.demo.videoStop(callId) : this.rpc('call_video', { call_id: callId, action: 'stop' }); }
+  confirm(callId: string, accept: boolean) {
+    return this.isDemoCall(callId) ? this.demo.confirm(callId, accept) : this.rpc('call_confirm', { call_id: callId, accept });
+  }
   hangup(callId: string) { return this.isDemoCall(callId) ? this.demo.hangup(callId) : this.rpc('call_end', { call_id: callId }); }
 
   async report(callId: string, reason: CallReportReason): Promise<Ack> {
@@ -251,8 +254,8 @@ export class CloudTransport implements LiveTransport {
       }, RULES.liveInviteTtlSeconds * 1000);
       return;
     }
-    // Live "au hasard": one of my requests was accepted, the call starts (I make the offer).
-    if (row.caller_id === this.me && row.context === 'live' && ACTIVE.has(row.state) && !this.call) {
+    // Live: one of my requests was accepted. I confirm it before anything starts (I then make the offer).
+    if (row.caller_id === this.me && row.context === 'live' && (row.state === 'accepted' || ACTIVE.has(row.state)) && !this.call) {
       this.call = { id: row.id, state: 'invited', vrb: null, initiator: true };
       // My other requests (simulated ones too) stay active: they wait until I hang up.
       this.events.emit({ type: 'join', callId: row.id, join: { mode: 'webrtc', room: row.id, initiator: true } });
@@ -264,6 +267,14 @@ export class CloudTransport implements LiveTransport {
     const v = await this.view(row.id);
     const snapshot: CallSnapshot | null = v ? { ...v, state: row.state as CallSnapshot['state'] } : null;
     if (ACTIVE.has(row.state)) this.startMedia();
+    // I accepted a Live request: the caller has 30 s to take the call, otherwise it stops.
+    if (row.state === 'accepted' && row.callee_id === this.me) {
+      clearTimeout(this.ttl);
+      const id = row.id;
+      this.ttl = setTimeout(() => {
+        if (this.call?.id === id && this.call.state === 'accepted') void this.rpc('call_end', { call_id: id });
+      }, 35_000);
+    }
     if (snapshot) this.events.emit({ type: 'state', call: snapshot });
     if (TERMINAL.has(row.state)) this.endLocal();
   }
