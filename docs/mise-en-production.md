@@ -37,3 +37,13 @@ crée donc les comptes déjà confirmés.
 Confidentialité, conditions, règles et sécurité sont déjà lisibles sans compte : `/legal/privacy`, `/legal/terms`,
 `/legal/rules`, `/legal/safety`. Pour l'App Store, il faudra les servir sur le domaine de ZIV et retirer le `noindex`
 de ces pages. Les textes restent à faire valider (voir bilan du 2 décembre).
+
+## 6. Confiance (benchmark du 3 décembre)
+Migration `20261203230000_ziv_confiance.sql` et fonction `selfie` (`supabase functions deploy selfie --no-verify-jwt` :
+la fonction vérifie elle-même le jeton). Tout se pilote dans l'admin de l'app, onglet **Confiance** :
+- **Relire les nouveaux profils** : désactivé pendant la bêta, à activer le jour du lancement.
+- **Live réservé aux profils vérifiés** : à activer quand les premiers selfies sont validés.
+- **Live à heures fixes** : jeudi et dimanche 21:00-22:30 par défaut (heure locale de chaque membre, pas de Live
+  pendant Shabbat). À activer au lancement tant qu'il y a peu de membres, puis repasser en continu.
+- Selfies : comparés à la main dans le même onglet, supprimés dès la décision. Détection automatique de nudité
+  dans les appels : pas encore (il faut un prestataire, par exemple Hive ou Sightengine, et son contrat).

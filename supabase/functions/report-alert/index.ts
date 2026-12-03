@@ -8,7 +8,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.49.4';
 
 const REASONS: Record<string, string> = {
-  harassment: 'harcèlement', fake_profile: 'faux profil', scam: 'arnaque', inappropriate_content: 'contenu déplacé',
+  harassment: 'harcèlement', fake_profile: 'faux profil', ai_generated: 'profil généré par IA', scam: 'arnaque', inappropriate_content: 'contenu déplacé',
   hateful: 'propos haineux', underage: 'personne mineure', safety_concern: 'sécurité', inappropriate: 'comportement déplacé', other: 'autre',
 };
 const CONTEXTS: Record<string, string> = {
