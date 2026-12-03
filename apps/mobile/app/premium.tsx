@@ -8,7 +8,7 @@ import { APP, ROSE_PACKS } from '@kapara/config';
 import { fonts, hitSlop, palette, radius, space } from '@kapara/design';
 import { LIMITS, TERMS, termMonthly, termPrice, termSaving, type PlanId, type Term } from '../src/premium/plans';
 import { PAYMENTS, useCancelPlan, usePlan, useSetAdminPreviewFree, useSetDiscreet, useSubscribe, type PaywallReason } from '../src/premium/store';
-import { Icon, Text, useLayout } from '../src/ui';
+import { Icon, Text, useLayout, Wordmark } from '../src/ui';
 import { switchThumb } from '../src/ui/switchThumb';
 
 /**
@@ -168,10 +168,7 @@ export default function Premium() {
 
 /** The wordmark in cream, whatever the app theme. */
 function Mark() {
-  return <Text accessibilityRole="text" accessibilityLabel={APP.name}
-    style={{ fontFamily: fonts.display, fontSize: 20, letterSpacing: 5, color: N.text }}>
-    {APP.name.toUpperCase()}
-  </Text>;
+  return <Wordmark size={16} ground="dark" />;
 }
 
 /** One level, Hinge-style: its name, its promise, what it gives. Cercle lists what it adds to Plus. */

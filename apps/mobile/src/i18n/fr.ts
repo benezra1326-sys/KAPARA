@@ -351,6 +351,8 @@ export default {
     },
   },
   messages: {
+    newConnections: 'Nouveaux liens',
+    newWith: 'Nouveau lien avec {{name}} : écrire le premier message',
     callAudio: 'Appeler {{name}}',
     callVideo: 'Appel vidéo avec {{name}}',
     title: 'Messages',
@@ -1727,6 +1729,8 @@ export default {
     premiumNote: 'Une rose offerte chaque mois, pour tous. D’autres à l’unité.',
   },
   entry: {
+    /** Under the logo on the welcome screen: what the name means. */
+    meaning: '« l’éclat » en hébreu · זיו',
     create: 'Créer mon profil',
     haveAccount: 'J’ai déjà un compte',
     createTitle: 'Créer mon profil',

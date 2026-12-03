@@ -36,7 +36,7 @@ i18n.services.formatter?.add('que', (value: string) => (ELIDE.test(value) ? `quâ
 
 I18nManager.allowRTL(true);
 export const isRTL = RTL_LOCALES.includes(lng);
-/** Hebrew swaps Fraunces/Inter for Frank Ruhl Libre/Heebo (see Text). */
+/** Hebrew swaps Gabarito/Instrument Sans for Heebo (see Text). */
 export const isHebrew = lng === 'he';
 // Web: the page itself reads right to left in Hebrew (text, rows, scroll bars).
 if (Platform.OS === 'web' && typeof document !== 'undefined') {

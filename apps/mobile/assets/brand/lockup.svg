@@ -1,10 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420" role="img" aria-label="ZIV — Les belles rencontres commencent par la confiance.">
-  <rect width="1200" height="420" fill="#FBF7F0"/>
-  <g transform="translate(96 82) scale(.25)">
-    <rect width="1024" height="1024" rx="230" fill="#7A1E36"/>
-    <text x="497" y="705" text-anchor="middle" font-family="Fraunces, Georgia, 'Times New Roman', serif" font-size="635" font-weight="300" fill="#FBF7F0">Z</text>
-    <circle cx="746" cy="702" r="19" fill="#EDA9BA"/>
-  </g>
-  <text x="430" y="248" font-family="Fraunces, Georgia, 'Times New Roman', serif" font-size="122" letter-spacing="21" font-weight="300" fill="#22161C">ZIV</text>
-  <text x="435" y="306" font-family="Arial, sans-serif" font-size="19" font-weight="500" fill="#6E5D65">Les belles rencontres commencent par la confiance.</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 238.4 160.9" width="238.4" height="160.9"><g transform="translate(0 62.9)"><path d="M83.2 69.4V98H0V73L56.4 13.4L69 28.6H1.2V0H82.4V25L25.8 84.8L17.8 69.4ZM128.8 98H96.2V0H128.8ZM238.4 0 204 98H172.6L136 0H169L193 74H183.2L206.4 0Z" fill="#8C1D3C"/><defs><radialGradient id="l"><stop offset="0" stop-color="#F2A65A"/><stop offset=".5" stop-color="#F2A65A" stop-opacity=".55"/><stop offset="1" stop-color="#F2A65A" stop-opacity="0"/></radialGradient></defs><circle cx="116.5" cy="-30.0" r="32.940000000000005" fill="url(#l)"/><circle cx="116.5" cy="-30.0" r="18.3" fill="#F2A65A"/></g></svg>

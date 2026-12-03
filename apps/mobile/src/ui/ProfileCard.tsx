@@ -5,7 +5,7 @@ import { Pressable, View, type LayoutChangeEvent } from 'react-native';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
 import type { ProfilePublic, Recommendation } from '@kapara/shared';
-import { radius, shadow, space } from '@kapara/design';
+import { fonts, palette, radius, shadow, space } from '@kapara/design';
 import { photoSource } from '../demo/images';
 import { ALL_FIELDS } from '../me/fields';
 import { cityOf } from '../me/identity';
@@ -51,8 +51,8 @@ export function ProfileCard({ profile: p, reasons, onReact, onOpenPhoto, onLike 
   const twoCol = available >= 700;
   const [first, ...photos] = p.photos;
   const photoMax = Math.max(280, Math.round(height * (height < 700 ? 0.52 : 0.64)));
-  // A suggestion: the main photo leaves room for the first reasons above the pinned actions.
-  const heroMax = reasons ? Math.max(260, Math.round(height * (height < 700 ? 0.40 : 0.46))) : photoMax;
+  // « Éclat »: the person comes first. The main photo takes most of the screen; the reasons follow just below.
+  const heroMax = reasons ? Math.max(300, Math.round(height * (height < 700 ? 0.56 : 0.6))) : photoMax;
 
   const likeOf = (target: ReactTarget) => onLike ? () => onLike(target) : onReact ? () => { onReact(target); return false; } : undefined;
   const prompt = (q: ProfilePublic['prompts'][number]) => <PromptBlock key={`q-${q.id}`} q={q} onLike={likeOf({ kind: 'prompt', id: q.id })} quick={!!onLike} />;
@@ -126,31 +126,37 @@ function Hero({ profile: p, photo, maxHeight, onLike, quick, onOpen }: { profile
   const [burst, like] = useBurst(onLike);
   const onReact = onLike;
   return (
-    <View style={{ borderRadius: radius.lg, overflow: 'hidden', backgroundColor: c.surfaceAlt, width: '100%', aspectRatio: 4 / 5, maxHeight, alignSelf: 'center' }}>
+    <View style={{ width: '100%', aspectRatio: 4 / 5, maxHeight, alignSelf: 'center' }}>
+    {/* « Éclat »: the photo's own colours spill around the card as a soft glow. */}
+    <Image source={photoSource(photo.url)} blurRadius={60} contentFit="cover" pointerEvents="none" accessible={false}
+      style={{ position: 'absolute', top: '6%', left: '-6%', right: '-6%', bottom: '-8%', opacity: 0.5, borderRadius: radius.xl }} />
+    <View style={[{ flex: 1, borderRadius: radius.xl, overflow: 'hidden', backgroundColor: c.surfaceAlt }, shadow.float]}>
       <OpenPhoto onOpen={onOpen} onDouble={quick ? like : undefined}>
         <Image source={photoSource(photo.url)} style={{ width: '100%', height: '100%' }} contentFit="cover" contentPosition="top" transition={imageFade(300)}
           accessibilityLabel={photo.caption ?? t('pick.photoOf', { name: p.firstName, n: 1 })} />
       </OpenPhoto>
-      <LinearGradient colors={['transparent', 'rgba(10,10,12,0.30)', 'rgba(10,10,12,0.74)']} locations={[0, 0.45, 1]} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '46%' }} pointerEvents="none" />
+      <LinearGradient colors={['transparent', 'rgba(42,14,20,0.30)', 'rgba(42,14,20,0.82)']} locations={[0, 0.45, 1]} style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height: '46%' }} pointerEvents="none" />
       {p.isDemo ? <View style={{ position: 'absolute', top: space.lg, start: space.lg }}><DemoBadge /></View> : null}
-      {/* After Raya: the first name alone, large and light; the facts on one quiet tracked line. */}
-      <View style={{ position: 'absolute', start: space.xl, end: onReact ? 84 : space.xl, bottom: space.xl, gap: 6 }}>
-        <Text variant="hero" style={{ color: '#FFFFFF', fontSize: 42, lineHeight: 46 }} accessibilityRole="header" numberOfLines={1}
-          accessibilityLabel={`${p.firstName}, ${p.age}`}>{p.firstName}</Text>
+      {/* The first name large and bold, the age beside it, the city underneath. */}
+      <View style={{ position: 'absolute', start: space.xl, end: onReact ? 96 : space.xl, bottom: space.xl, gap: 2 }}>
+        <Text variant="hero" style={{ color: '#FFFFFF', fontSize: 46, lineHeight: 50, letterSpacing: -1.8 }} accessibilityRole="header" numberOfLines={1}
+          accessibilityLabel={`${p.firstName}, ${p.age}`}>
+          {p.firstName}<Text variant="hero" style={{ color: 'rgba(255,255,255,0.82)', fontFamily: fonts.displayMedium, fontSize: 30, letterSpacing: -0.8 }}>{`  ${p.age}`}</Text>
+        </Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, flexWrap: 'wrap' }}>
-          <Text variant="overline" style={{ color: 'rgba(255,255,255,0.92)' }}>{[String(p.age), p.regionCode ? cityOf(p.regionCode) : p.city].filter(Boolean).join('  ·  ')}</Text>
+          <Text variant="bodyStrong" style={{ color: 'rgba(255,255,255,0.92)' }}>{p.regionCode ? cityOf(p.regionCode) : p.city}</Text>
           {/* "Verified" only after a real check: never on a demo profile. */}
           {p.verified && !p.isDemo ? (
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>
-              <Text variant="overline" style={{ color: 'rgba(255,255,255,0.5)' }}>·</Text>
-              <Icon name="check" size={13} color="rgba(255,255,255,0.92)" />
-              <Text variant="overline" style={{ color: 'rgba(255,255,255,0.92)' }}>{t('pick.verified')}</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingHorizontal: space.sm, paddingVertical: 2, borderRadius: radius.pill, backgroundColor: 'rgba(255,255,255,0.18)' }}>
+              <Icon name="check" size={13} color="#FFFFFF" />
+              <Text variant="label" style={{ color: '#FFFFFF' }}>{t('pick.verified')}</Text>
             </View>
           ) : null}
         </View>
       </View>
       <LikeBurst play={burst} />
       {onReact ? <ReactButton label={quick ? t('liked.likeThisPhoto') : t('pick.reactToPhoto')} onPress={like} filled={burst > 0} /> : null}
+    </View>
     </View>
   );
 }
@@ -161,13 +167,13 @@ function PhotoBlock({ profile: p, photo, maxHeight, style, onLike, quick, onOpen
   const [burst, like] = useBurst(onLike);
   const onReact = onLike;
   return (
-    <View style={[{ borderRadius: radius.lg, overflow: 'hidden', backgroundColor: c.surfaceAlt, width: '100%', aspectRatio: 4 / 5, maxHeight, alignSelf: 'center' }, style]}>
+    <View style={[{ borderRadius: radius.xl, overflow: 'hidden', backgroundColor: c.surfaceAlt, width: '100%', aspectRatio: 4 / 5, maxHeight, alignSelf: 'center' }, shadow.card, style]}>
       <OpenPhoto onOpen={onOpen} onDouble={quick ? like : undefined}>
         <Image source={photoSource(photo.url)} style={{ width: '100%', height: '100%' }} contentFit="cover" contentPosition="top" transition={imageFade(300)}
           accessibilityLabel={photo.caption ?? t('pick.photoOf', { name: p.firstName, n: p.photos.indexOf(photo) + 1 })} />
       </OpenPhoto>
       {photo.caption ? (
-        <View style={{ position: 'absolute', start: space.md, end: onReact ? 76 : space.md, bottom: space.md, backgroundColor: 'rgba(10,10,12,0.6)', borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.sm }}>
+        <View style={{ position: 'absolute', start: space.md, end: onReact ? 76 : space.md, bottom: space.md, backgroundColor: 'rgba(42,14,20,0.55)', borderRadius: radius.md, paddingHorizontal: space.md, paddingVertical: space.sm }}>
           <Text variant="caption" style={{ color: '#fff' }} numberOfLines={3}>{photo.caption}</Text>
         </View>
       ) : null}
@@ -190,10 +196,10 @@ function PromptBlock({ q, onLike, quick }: { q: ProfilePublic['prompts'][number]
   const [burst, like] = useBurst(onLike);
   const onReact = onLike;
   return (
-    <View style={{ backgroundColor: c.bg, borderWidth: 1, borderColor: c.border, borderRadius: radius.lg, padding: space.xl, paddingBottom: onReact ? space.xxl + space.sm : space.xl, gap: space.md }}
+    <View style={[{ backgroundColor: c.surface, borderRadius: radius.xl, padding: space.xl, paddingBottom: onReact ? space.xxl + space.sm : space.xl, gap: space.md }, shadow.card]}
       accessibilityLabel={`${title}. ${q.answer}`}>
       <Text variant="overline" tone="highlight">{title}</Text>
-      <Text variant="quote" style={{ fontSize: 25, lineHeight: 32, paddingEnd: onReact ? space.xl : 0 }}>{q.answer}</Text>
+      <Text variant="quote" style={{ fontSize: 24, lineHeight: 31, paddingEnd: onReact ? space.xl : 0 }}>{q.answer}</Text>
       {onReact ? <ReactButton inline label={quick ? t('liked.likeThisAnswer', { what: title }) : t('pick.reactTo', { what: title })} onPress={like} filled={burst > 0} /> : null}
       <LikeBurst play={burst} size={64} />
     </View>
@@ -221,15 +227,15 @@ function Why({ reasons, profile: p }: { reasons: Recommendation['reasons']; prof
   const hidden = reasons.length - shown.length;
   const common = p.languages.filter((l) => myLanguages.includes(l)).map((l) => t(`lang.${l}`, { defaultValue: l }));
   return (
-    <View style={{ backgroundColor: c.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: c.border, padding: space.lg, gap: space.md }}>
+    <View style={[{ backgroundColor: c.surface, borderRadius: radius.xl, padding: space.xl, gap: space.md }, shadow.card]}>
       <View accessible accessibilityRole="header" style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-        <Icon name="sparkle" size={16} color={c.highlight} filled />
+        <Icon name="sparkle" size={18} color={c.highlight} filled />
         <Text variant="overline" tone="highlight">{t('forYou.whyName', { name: p.firstName })}</Text>
       </View>
       <View style={{ gap: space.sm }} accessible accessibilityLabel={shown.map(say).join('. ') || t('forYou.noReason')}>
         {shown.length ? shown.map((r) => (
           <View key={r.key + JSON.stringify(r.params ?? {})} style={{ flexDirection: 'row', gap: space.md, alignItems: 'flex-start' }}>
-            <View style={{ width: 6, height: 6, borderRadius: 3, backgroundColor: c.accent, marginTop: 9 }} />
+            <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: palette.amber, marginTop: 8 }} />
             <Text variant="bodyStrong" style={{ flex: 1 }}>{say(r)}</Text>
           </View>
         )) : <Text tone="textMuted">{t('forYou.noReason')}</Text>}
@@ -324,13 +330,23 @@ function HowToReact({ name, quick }: { name: string; quick?: boolean }) {
 
 function ReactButton({ label, onPress, inline, filled }: { label: string; onPress: () => void; inline?: boolean; filled?: boolean }) {
   const { c } = useTheme();
+  // Inline (on an answer): a quiet white disc. On a photo: the garnet disc with its amber halo.
+  if (inline) {
+    return (
+      <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={8}
+        style={({ pressed }) => [{ position: 'absolute', end: space.md, bottom: space.md, width: 48, height: 48, borderRadius: 24, backgroundColor: filled ? c.primary : c.accentSoft,
+          alignItems: 'center', justifyContent: 'center', transform: [{ scale: pressed ? 0.88 : 1 }] }]}>
+        <Icon name="heart" size={22} color={filled ? c.onPrimary : c.accent} filled />
+      </Pressable>
+    );
+  }
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={8}
-      style={({ pressed }) => [{
-        width: 52, height: 52, borderRadius: 26, borderWidth: inline ? 1 : 0, borderColor: c.border, backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center',
-        transform: [{ scale: pressed ? 0.9 : 1 }],
-      }, inline ? { position: 'absolute', end: space.md, bottom: space.md, width: 44, height: 44, borderRadius: 22, backgroundColor: c.bg } : { position: 'absolute', end: space.lg, bottom: space.lg }, shadow.float]}>
-      <Icon name="heart" size={inline ? 20 : 24} color={c.accent} filled={filled} />
+      style={({ pressed }) => [{ position: 'absolute', end: space.lg, bottom: space.lg, width: 64, height: 64, borderRadius: 32, alignItems: 'center', justifyContent: 'center',
+        borderWidth: 4, borderColor: 'rgba(242,166,90,0.55)', transform: [{ scale: pressed ? 0.88 : 1 }] }, shadow.glow]}>
+      <LinearGradient colors={[palette.grenatGlow, palette.grenat]} start={{ x: 0.2, y: 0 }} end={{ x: 0.8, y: 1 }}
+        style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, borderRadius: 32 }} />
+      <View style={{ zIndex: 1 }}><Icon name="heart" size={28} color="#FFFFFF" filled /></View>
     </Pressable>
   );
 }

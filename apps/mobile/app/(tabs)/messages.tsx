@@ -1,7 +1,8 @@
 import { router } from 'expo-router';
-import { Pressable, RefreshControl, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
 import { useTranslation } from 'react-i18next';
-import { radius, space } from '@kapara/design';
+import { palette, radius, shadow, space } from '@kapara/design';
 import type { ConversationSummary } from '@kapara/shared';
 import { useLikesInbox } from '../../src/premium/store';
 import { useConversations, useIntroInbox } from '../../src/social/api';
@@ -26,9 +27,9 @@ export default function Messages() {
       <DemoNotice real />
       {noticed > 0 ? (
         <Pressable onPress={() => router.push('/likes')} accessibilityRole="button"
-          style={({ pressed }) => ({ marginHorizontal: space.lg, marginBottom: space.lg, padding: space.lg, borderRadius: radius.lg, borderWidth: roses > 0 ? 1.5 : 1, borderColor: roses > 0 ? c.accent : c.border, opacity: pressed ? 0.85 : 1, flexDirection: 'row', alignItems: 'center', gap: space.md })}>
-          <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name={roses > 0 ? 'rose' : 'heart'} size={20} color={c.accent} filled />
+          style={({ pressed }) => [{ marginHorizontal: space.lg, marginBottom: space.lg, padding: space.lg, borderRadius: radius.lg, backgroundColor: c.surface, borderWidth: roses > 0 ? 1.5 : 0, borderColor: c.accent, opacity: pressed ? 0.85 : 1, flexDirection: 'row', alignItems: 'center', gap: space.md }, shadow.card]}>
+          <View style={[{ width: 44, height: 44, borderRadius: 22, backgroundColor: palette.amber, alignItems: 'center', justifyContent: 'center' }, shadow.glow]}>
+            <Icon name={roses > 0 ? 'rose' : 'heart'} size={21} color={palette.cream} filled />
           </View>
           <View style={{ flex: 1 }}>
             <Text variant="bodyStrong">{t('premium.likesCount', { count: noticed })}</Text>
@@ -43,7 +44,7 @@ export default function Messages() {
         <Pressable onPress={() => router.push('/introductions')} accessibilityRole="button"
           style={({ pressed }) => ({ marginHorizontal: space.lg, marginBottom: space.lg, padding: space.lg, borderRadius: radius.lg, backgroundColor: c.accentSoft, opacity: pressed ? 0.85 : 1, flexDirection: 'row', alignItems: 'center', gap: space.md })}>
           <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name="sparkle" size={20} color={c.accent} filled />
+            <Icon name="sparkle" size={20} color={c.highlight} filled />
           </View>
           <View style={{ flex: 1 }}>
             <Text variant="bodyStrong">{t('intro.received')}</Text>
@@ -58,12 +59,45 @@ export default function Messages() {
       ) : (q.data ?? []).length === 0 ? (
         <EmptyState title={t('messages.empty')} />
       ) : (
-        <View style={{ marginHorizontal: space.lg, backgroundColor: c.surface, borderRadius: radius.lg, overflow: 'hidden' }}>
-          {(q.data ?? []).map((conv, i) => <ConversationRow key={conv.id} conv={conv} first={i === 0} />)}
-        </View>
+        <>
+          {/* New connections nobody has written to yet: a row of lit portraits, first thing you see. */}
+          <NewConnections convs={(q.data ?? []).filter((x) => !x.lastMessage)} />
+          {(q.data ?? []).some((x) => x.lastMessage) ? (
+            <View style={[{ marginHorizontal: space.lg, backgroundColor: c.surface, borderRadius: radius.xl }, shadow.card]}>
+              <View style={{ borderRadius: radius.xl, overflow: 'hidden' }}>
+                {(q.data ?? []).filter((x) => x.lastMessage).map((conv, i) => <ConversationRow key={conv.id} conv={conv} first={i === 0} />)}
+              </View>
+            </View>
+          ) : null}
+        </>
       )}
       <Text variant="caption" tone="textSubtle" style={{ textAlign: 'center', marginTop: space.xl, paddingHorizontal: space.xxl }}>{t('messages.noReceipts')}</Text>
     </Screen>
+  );
+}
+
+function NewConnections({ convs }: { convs: ConversationSummary[] }) {
+  const { t } = useTranslation();
+  const { c } = useTheme();
+  if (!convs.length) return null;
+  return (
+    <View style={{ marginBottom: space.xl, gap: space.sm }}>
+      <Text variant="overline" tone="textMuted" accessibilityRole="header" style={{ marginHorizontal: space.xl }}>{t('messages.newConnections')}</Text>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: space.lg, gap: space.lg }}>
+        {convs.map((conv) => (
+          <Pressable key={conv.id} onPress={() => router.push({ pathname: '/conversation/[id]', params: { id: conv.id } })} accessibilityRole="button"
+            accessibilityLabel={t('messages.newWith', { name: conv.other.firstName })} style={({ pressed }) => ({ alignItems: 'center', gap: 6, width: 76, opacity: pressed ? 0.8 : 1 })}>
+            <LinearGradient colors={[palette.amber, palette.grenatGlow, palette.grenat]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
+              style={{ width: 74, height: 74, borderRadius: 37, alignItems: 'center', justifyContent: 'center' }}>
+              <View style={{ padding: 3, borderRadius: 34, backgroundColor: c.bg }}>
+                <Avatar uri={conv.other.photoUrl} name={conv.other.firstName} size={62} />
+              </View>
+            </LinearGradient>
+            <Text variant="label" numberOfLines={1}>{conv.other.firstName}</Text>
+          </Pressable>
+        ))}
+      </ScrollView>
+    </View>
   );
 }
 

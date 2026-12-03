@@ -459,6 +459,8 @@ const he: Catalog<typeof fr> = {
     zoneAddedOn: 'נוסף ב־{{date}}',
   },
   messages: {
+    newConnections: 'קשרים חדשים',
+    newWith: 'קשר חדש עם {{name}}: לכתוב את ההודעה הראשונה',
     callAudio: 'להתקשר אל {{name}}',
     callVideo: 'שיחת וידאו עם {{name}}',
     title: 'הודעות',
@@ -1763,6 +1765,8 @@ const he: Catalog<typeof fr> = {
     premiumNote: 'ורד חינם בכל חודש, לכולם. עוד ורדים לפי יחידה.',
   },
   entry: {
+    /** Under the logo on the welcome screen: what the name means. */
+    meaning: 'זיו · אור וזוהר',
     create: 'ליצירת הפרופיל שלי',
     haveAccount: 'כבר יש לי חשבון',
     createTitle: 'יצירת הפרופיל שלי',

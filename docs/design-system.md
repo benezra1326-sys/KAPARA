@@ -1,43 +1,48 @@
-# Système visuel ZIV « Grenat » (23 novembre 2026)
+# Système visuel ZIV « Éclat » (3 décembre 2026)
 
-Remplace la direction « Club / façon Raya » (noir et blanc, laiton). Source unique : `packages/design/src/index.ts`. Aucun écran ne doit écrire une couleur en dur, sauf les logos des fournisseurs de connexion (Apple, Google, Facebook) et les écrans d'appel, toujours sombres.
+Choisi par Avishay le 3 décembre 2026 parmi trois pistes (maquettes : https://claude.ai/artifact/FDRUHLkFCfoVSPdcTHF6NE). Remplace « Grenat » (23 novembre). Source unique : `packages/design/src/index.ts`. Aucun écran ne doit écrire une couleur ou une police en dur, sauf les logos des fournisseurs de connexion (Apple, Google, Facebook), l'accueil (dégradé de lumière) et les écrans d'appel, toujours sombres.
 
 ## Intention
-Intime, éditoriale, chaleureuse, contemporaine. Une seule couleur signature, le **grenat**, partagée par les deux thèmes : l'action principale, l'onglet ouvert, les raisons d'une suggestion, les éléments choisis. Les photos portent le reste de la couleur. Aucun emprunt d'écran, de logo, de composant ou de navigation à une autre application.
+« Ziv » veut dire éclat, rayonnement en hébreu. La marque est une lumière chaude, celle des bougies de Shabbat : un fond crème, des cartes blanches qui flottent, le grenat pour l'action principale et le like, l'ambre pour la lumière (halos, raisons, « à vous de jouer »). Les photos sont grandes et leur couleur déborde autour de la carte.
+
+Jamais : l'étoile à quatre branches (symbole des assistants IA), les petites capitales espacées, les boîtes roses, les phrases qui expliquent l'écran.
 
 ## Couleurs
 
-| Rôle | Ivoire (clair, défaut) | Aubergine (sombre) |
+| Rôle | Éclat (clair, défaut) | Éclat de nuit (sombre) |
 | --- | --- | --- |
-| Fond | `#FBF7F0` ivoire | `#1A1118` aubergine |
-| Surface / surface haute | `#F4EDE3` / `#EBE2D5` | `#251923` / `#30222D` |
-| Filet | `#E2D7C7` | `#432F3D` |
-| Texte / secondaire / discret | `#22161C` / `#56464E` / `#6E5D65` | `#F6EEE6` / `#D3C4CA` / `#AD99A4` |
-| Action principale (fond) | grenat `#7A1E36` | grenat éclairci `#93284A` |
-| Texte grenat (liens, raisons) | `#7A1E36` | rosé grenat `#EDA9BA` |
-| Teinte de sélection | `#F3E1E3` | `#3A1A28` |
-| Disponible / erreur | `#1E6B45` / `#B42318` | `#86D3A4` / `#FF8A7A` |
+| Fond | `#FFF6EC` crème | `#1A0D11` lie-de-vin |
+| Surface / surface haute | `#FFFFFF` / `#FBEBDA` | `#25141A` / `#311B22` |
+| Filet | `#F0DECA` | `#46272F` |
+| Texte / secondaire / discret | `#2A1418` / `#5E4342` / `#73585A` | `#FFF1E4` / `#E3CBBF` / `#B89A90` |
+| Action principale (fond) | grenat `#8C1D3C` | grenat éclairci `#A8304D` |
+| Accent (texte d'action) | grenat `#8C1D3C` | ambre `#F2A65A` |
+| Lumière (raisons, mises en avant) | ambre foncé `#A3461C` | ambre `#F2A65A` |
+| Teinte de sélection | `#FDE6CC` | `#3A2116` |
+| Disponible / erreur | `#1F6B45` / `#B42318` | `#86D3A4` / `#FF8A7A` |
 
-Contrastes mesurés (WCAG 2.1) : texte discret ≥ 4,79:1 sur la surface la plus foncée de chaque thème, texte principal ≥ 13:1, ivoire sur grenat 9,5:1, ivoire sur grenat éclairci 7,6:1.
+Contrastes mesurés (WCAG 2.1) : texte discret ≥ 5,5:1 sur toutes les surfaces claires et ≥ 6,1:1 sur les sombres ; crème sur grenat 8,3:1 ; crème sur grenat éclairci 6,2:1 ; ambre foncé sur crème 5,7:1.
 
 ## Typographie
-- Titres, prénoms, réponses aux questions : **Fraunces** (Light pour les grands titres, Regular pour les intertitres), la police du logo.
-- Textes, boutons, champs : **Inter** 16 pt (400, 500, 600).
-- Hébreu : **Frank Ruhl Libre** (titres) et **Heebo** (textes), chargées seulement quand l'app est en hébreu ; le composant `Text` fait la substitution, la page passe en `dir="rtl"` sur le web.
-- Petites capitales de rubrique : Inter SemiBold 11 pt, espacement 1,2 (supprimé en hébreu).
+- Titres, prénoms, réponses des membres : **Gabarito** (800 pour les titres, 700 pour les intertitres, 500 pour les citations).
+- Textes, boutons, champs : **Instrument Sans** 16 pt (400, 500, 600).
+- Rubriques : Gabarito 700, 15 pt, en minuscules (pas de capitales espacées).
+- Hébreu : **Heebo** pour les deux rôles, chargée seulement en hébreu ; le composant `Text` fait la substitution.
 
 ## Composants
-- `Button` : pilule 52 pt. `primary` et `accent` en grenat, `secondary` filet, `ghost` discret. Focus clavier visible (contour grenat).
-- `Field` : bordure grenat au focus, erreur en rouge, compteur.
-- `Chips` : choisi = teinte grenat + coche, pas seulement une couleur.
-- Cartes : rayon 20, filet 1 px, ombre très légère teintée aubergine.
-- Navigation : icône + libellé sur téléphone, onglet ouvert en grenat ; barre latérale sur ordinateur.
-- Mouvement : une seule grammaire (160 / 240 / 400 ms, sans rebond), respect de « réduire les animations ».
+- `Button` : pilule 52 pt, libellé 16 pt. `primary`/`accent` grenat avec ombre chaude, `secondary` pilule blanche, `ghost` discret, `onColor`/`onColorGhost` sur le dégradé de l'accueil.
+- Cartes : blanches, rayon 24 (32 pour les photos), sans bordure, ombre teintée grenat (`shadow.card`).
+- Photo principale de Pour toi : 56 à 60 % de la hauteur, sa propre couleur floutée derrière elle, prénom en Gabarito 46 pt et âge à côté.
+- Bouton j'aime sur photo : disque grenat en dégradé, halo ambre (`shadow.glow`). Au like : cœur + anneau de lumière ambre qui s'ouvre, vibration légère.
+- Navigation téléphone : pilule sombre flottante, icônes seules (libellés pour les lecteurs d'écran), onglet ouvert sur un disque crème.
+- Messages : « Nouveaux liens » en haut, portraits cerclés d'un anneau ambre → grenat.
+- États vides : un disque ambre lumineux avec la flamme.
+- Icônes maison (`Icon`) : arche pour Pour toi, deux chemins qui se croisent pour Croisés, flamme (`sparkle`) pour les raisons et les présentations.
+
+## Marque
+Logo : « ziv » en minuscules Gabarito ExtraBold, le point du i remplacé par une petite lumière ambre. Icône d'app : le mot en crème sur une tuile qui passe de l'ambre au grenat. Tout est généré par `apps/mobile/assets/brand/generate.py` (SVG, PNG, `src/ui/logoPaths.ts` pour l'app). En hébreu, le logo reste en alphabet latin ; l'accueil donne le sens du nom (זיו).
 
 ## Honnêteté
 - Badge « Profil de démonstration » sur chaque profil fictif.
-- Aucun badge « vérifié » sur un profil de démonstration, et aucun membre ne peut être vérifié tant qu'un vrai parcours de vérification n'existe pas.
+- Aucun badge « vérifié » sur un profil de démonstration.
 - Une fonction simulée le dit à l'endroit où on l'utilise.
-
-## Marque
-Logo ZIV : Z en Fraunces Light, ivoire sur la tuile grenat, avec le point rosé signature. Le nom s'affiche en capitales Fraunces espacées dans l'application. En hébreu, ZIV reste en alphabet latin. Les icônes iOS, Android et web reprennent la tuile grenat.

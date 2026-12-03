@@ -349,6 +349,8 @@ const en: DeepPartial<typeof fr> = {
     },
   },
   messages: {
+    newConnections: 'New connections',
+    newWith: 'New connection with {{name}}: write the first message',
     callAudio: 'Call {{name}}',
     callVideo: 'Video call with {{name}}',
     title: 'Messages',
@@ -1725,6 +1727,8 @@ const en: DeepPartial<typeof fr> = {
     premiumNote: 'One free rose every month, for everyone. More one by one.',
   },
   entry: {
+    /** Under the logo on the welcome screen: what the name means. */
+    meaning: '“radiance” in Hebrew · זיו',
     create: 'Create my profile',
     haveAccount: 'I already have an account',
     createTitle: 'Create my profile',
