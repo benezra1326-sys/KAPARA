@@ -25,6 +25,8 @@ export interface MyProfile {
   jewishLife: Partial<JewishLife>;
   /** field -> ISO date of explicit consent. Removing an entry = consent withdrawn. */
   consents: Partial<Record<JLKey, string>>;
+  /** ISO date the member accepted the terms and community rules (asked once, at sign-up). */
+  termsAcceptedAt?: string;
 }
 
 export const emptyField = (): SensitiveField => ({ value: null, preferNotToSay: false, visibility: 'private', useForMatching: false });
