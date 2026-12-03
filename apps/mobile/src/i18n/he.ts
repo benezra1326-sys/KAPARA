@@ -897,6 +897,7 @@ const he: Catalog<typeof fr> = {
     progress: '{{current}} מתוך {{total}}',
   },
   liked: {
+    pass: 'לא בשבילי',
     howTo: 'לגעת בלב שעל תמונה או תשובה: {{name}} יראו מה מצא חן בעיניך.',
     openPhotoHint: 'פתיחת התמונה במסך מלא',
     yourPhoto: 'התמונה שלך',
@@ -1535,6 +1536,10 @@ const he: Catalog<typeof fr> = {
     reportsN_other: '{{count}} דיווחים',
   },
   premium: {
+    likesWaiting_one: 'עוד אדם אחד מחכה לכם',
+    likesWaiting_other: 'עוד {{count}} אנשים מחכים לכם',
+    likesOneByOne: 'הגיבו או דלגו כדי לגלות את האדם הבא. עם Plus או Cercle רואים את כולם בבת אחת.',
+    seeAll: 'לראות את כולם עם Plus',
     overline: '{{name}} · מנויים',
     title: 'להכיר בחופש גדול יותר.',
     subtitle: 'שתי תוכניות ברורות. כל מה שחשוב נשאר בחינם, לכולם.',

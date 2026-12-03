@@ -887,6 +887,7 @@ export default {
     progress: '{{current}} sur {{total}}',
   },
   liked: {
+    pass: 'Pas pour moi',
     howTo: 'Touchez le cœur d’une photo ou d’une réponse : {{name}} verra ce qui vous a plu.',
     openPhotoHint: 'Ouvre la photo en plein écran',
     yourPhoto: 'Votre photo',
@@ -1518,6 +1519,10 @@ export default {
     reportsN_other: '{{count}} signalements',
   },
   premium: {
+    likesWaiting_one: 'Encore {{count}} personne vous attend',
+    likesWaiting_other: 'Encore {{count}} personnes vous attendent',
+    likesOneByOne: 'Répondez ou passez pour découvrir la personne suivante. Avec Plus ou Cercle, voyez-les toutes d’un coup.',
+    seeAll: 'Tout voir avec Plus',
     overline: '{{name}} · Membres',
     title: 'Rencontrez avec plus de liberté.',
     subtitle: 'Deux formules claires. Tout l’essentiel reste gratuit, pour tout le monde.',

@@ -15,7 +15,8 @@ type Item = LikesInbox['items'][number];
 /**
  * Who noticed you. Everyone sees how many. Roses come first, set apart, and
  * are shown to everyone (as on Hinge); the other likes, which the database
- * orders with paid members first, are shown to Plus and Cercle. Answering is
+ * orders with paid members first, come one at a time on the free plan
+ * (answer or pass to see the next) and all at once with Plus and Cercle. Answering is
  * the usual reaction on their profile: a mutual like opens the conversation.
  */
 export default function Likes() {
@@ -61,10 +62,10 @@ export default function Likes() {
                 ))}
               </View>
               <Text variant="heading" style={{ textAlign: 'center' }}>
-                {roses.length ? t('roses.othersCount', { count: hidden }) : t('premium.likesCount', { count: hidden })}
+                {d.oneByOne && others.length ? t('premium.likesWaiting', { count: hidden }) : roses.length ? t('roses.othersCount', { count: hidden }) : t('premium.likesCount', { count: hidden })}
               </Text>
-              <Text tone="textMuted" style={{ textAlign: 'center' }}>{t('premium.likesLocked')}</Text>
-              <Button label={t('premium.seeWho')} onPress={() => openPaywall('seeLikes')} style={{ alignSelf: 'stretch' }} />
+              <Text tone="textMuted" style={{ textAlign: 'center' }}>{t(d.oneByOne && others.length ? 'premium.likesOneByOne' : 'premium.likesLocked')}</Text>
+              <Button label={t(d.oneByOne && others.length ? 'premium.seeAll' : 'premium.seeWho')} onPress={() => openPaywall('seeLikes')} style={{ alignSelf: 'stretch' }} />
             </View>
           ) : null}
         </View>
