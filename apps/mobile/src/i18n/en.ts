@@ -221,6 +221,13 @@ const en: DeepPartial<typeof fr> = {
     filtersLocked: 'With a subscription',
     filtersLockedBody: 'Choosing gender and city is part of the subscription. Without it, requests go out at random, worldwide, among people who match your “Looking for”.',
   },
+  liveRequests: {
+    title: 'Your requests',
+    ringing: 'Ringing',
+    declined: 'Declined',
+    noAnswer: 'No answer',
+    dismissHint: 'Removes this request from the list.',
+  },
   liveSwipe: {
     title: 'Who is online',
     body: 'Swipe the profiles. Like starts a video call; {{count}} calls can ring at once, the first to answer wins.',
@@ -318,6 +325,7 @@ const en: DeepPartial<typeof fr> = {
     offline: 'Can’t reach Live right now.',
     verified: 'Verified profile',
     errors: {
+      peer_busy: 'This person just took another call. Their request will ring again as soon as they hang up.',
       live_soon: 'Random Live opens very soon. Please come back in a moment.',
       not_available: 'This person is no longer available.',
       too_many_calls: 'Five calls are already ringing. Wait for an answer or cancel one.',

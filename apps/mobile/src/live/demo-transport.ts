@@ -63,6 +63,8 @@ export class DemoTransport implements LiveTransport {
   private timers: ReturnType<typeof setTimeout>[] = [];
   /** Live "au hasard": my pending requests to fictional members. */
   private pending: CallSnapshot[] = [];
+  /** My requests that ended without an answer (refused, or no answer), shown when I come back. */
+  private recent: CallSnapshot[] = [];
   private declinedBy = new Set<string>();
   private searchTimers: ReturnType<typeof setTimeout>[] = [];
 
@@ -153,33 +155,47 @@ export class DemoTransport implements LiveTransport {
       if (this.pending.length >= LIVE_RINGING_PAID) return { ok: false, error: 'too_many_calls' }; // the store applies the plan's limit
       const snap: CallSnapshot = { callId: `demo-${Date.now()}-${peer.userId}`, state: 'invited', peer, direction: 'outgoing', mode: 'video' };
       this.pending.push(snap);
-      if (Math.random() < 0.5) this.laterSearch(4000 + Math.random() * 5000, () => this.acceptPending(snap.callId));
-      else this.laterSearch(3000 + Math.random() * 4000, () => this.dropPending(snap.callId, true));
+      this.recent = this.recent.filter((r) => r.peer.userId !== peerId);
+      this.scheduleOutcome(snap);
     }
     return this.livePending();
   }
 
-  async livePending(): Promise<Ack<{ pending: CallSnapshot[] }>> { return { ok: true, pending: this.pending.map((p) => ({ ...p })) }; }
+  /** What a fictional member does with my request: answers, refuses, or lets it ring out. */
+  private scheduleOutcome(snap: CallSnapshot) {
+    const roll = Math.random();
+    if (roll < 0.4) this.laterSearch(4000 + Math.random() * 5000, () => this.acceptPending(snap.callId));
+    else if (roll < 0.75) this.laterSearch(3000 + Math.random() * 4000, () => this.dropPending(snap.callId, true));
+    else this.laterSearch(30_000, () => this.dropPending(snap.callId, false, 'expired'));
+  }
+
+  async livePending(): Promise<Ack<{ pending: CallSnapshot[]; recent?: CallSnapshot[] }>> {
+    return { ok: true, pending: this.pending.map((p) => ({ ...p, onHold: !!this.call })), recent: this.recent.map((r) => ({ ...r })) };
+  }
   async liveCancel(callId: string): Promise<Ack> { this.dropPending(callId, false); return { ok: true }; }
 
   private acceptPending(callId: string) {
     const chosen = this.pending.find((p) => p.callId === callId);
     if (!chosen || this.call) return;
+    // The other requests stay active, on hold while I am in the call (Avishay, 03/12).
     this.stopSearchTimers();
-    this.pending = [];
+    this.pending = this.pending.filter((p) => p.callId !== callId);
     this.call = { ...chosen };
     this.set('accepted');
     this.connect2(chosen.callId, true);
   }
 
   async searchStop() { this.stopSearchTimers(); this.pending = []; }
+  dismissRecent(callId: string) { this.recent = this.recent.filter((r) => r.callId !== callId); }
   async searchFiltersAllowed() { return false; }
 
-  private dropPending(callId: string, declined: boolean) {
+  private dropPending(callId: string, declined: boolean, outcome?: 'expired') {
     const p = this.pending.find((x) => x.callId === callId);
     if (!p) return;
     if (declined) this.declinedBy.add(p.peer.userId);
     this.pending = this.pending.filter((x) => x.callId !== callId);
+    // Cancelled by me: nothing to report. Refused or unanswered: shown when I come back.
+    if (declined || outcome) this.recent = [{ ...p, state: (declined ? 'declined' : 'expired') as CallSnapshot['state'] }, ...this.recent].slice(0, 10);
   }
 
   private someoneAccepts() {
@@ -279,6 +295,9 @@ export class DemoTransport implements LiveTransport {
     this.set(state);
     this.call = null;
     this.clear();
+    // My requests on hold ring again.
+    this.stopSearchTimers();
+    this.pending.forEach((p) => this.scheduleOutcome(p));
   }
 
   private later(ms: number, fn: () => void) { this.timers.push(setTimeout(fn, ms)); }

@@ -8,8 +8,10 @@ export interface EndedCall { peer: LiveMember; state: 'ended' | 'declined' | 'ex
 /** Live "au hasard": requests sent at random, the first yes starts the call. */
 export interface LiveSearch {
   status: 'idle' | 'searching';
-  /** My calls ringing (free 5, paid 10 at a time). */
+  /** My calls ringing (free 5, paid 10 at a time). They stay active, on hold, while I am in a call. */
   pending: CallSnapshot[];
+  /** My requests that ended without an answer lately (refused, or no answer): shown when I come back. */
+  recent: CallSnapshot[];
   /** Fictional profiles (announced), when nobody real is in Live. */
   demo: boolean;
   /** Since when nobody could be reached (null = someone is being called). */
@@ -53,7 +55,7 @@ const initial = (local: boolean): LiveState => ({
   settings: null, settingsError: false, availableUntil: null,
   members: [], membersStatus: 'idle',
   call: null, join: null, connectedAt: null, lastEnded: null, error: null,
-  search: { status: 'idle', pending: [], demo: false, emptySince: null, filters: {} }, filtersAllowed: null, searchMatch: null,
+  search: { status: 'idle', pending: [], recent: [], demo: false, emptySince: null, filters: {} }, filtersAllowed: null, searchMatch: null,
   suggestions: [], suggestionsStatus: 'idle',
 });
 
@@ -83,11 +85,8 @@ export class LiveStore {
           break;
         case 'invited':
           this.context = 'live';
-          if (this.state.search.status === 'searching') {
-            this.pauseSearch();
-            // My own requests stop, so nobody accepts them while I answer this one.
-            void this.t.searchStop?.().catch(() => undefined);
-          }
+          // My own requests stay active: the server puts them on hold while I am in a call.
+          this.stopSearchLoop();
           this.patch({ call: e.call, join: null, lastEnded: null });
           this.onIncoming?.(e.call);
           break;
@@ -166,8 +165,30 @@ export class LiveStore {
   private async pollRinging() {
     if (!this.t.livePending || this.state.call) return;
     const r = await this.t.livePending().catch(() => null);
-    if (!r?.ok || this.state.call || this.state.search.status !== 'searching') return;
+    if (!r?.ok || this.state.call) return;
+    if (r.recent) this.setRecent(r.recent);
+    if (this.state.search.status !== 'searching') return;
     this.setRinging(r.pending);
+  }
+
+  /** After a call: read my requests again (still ringing, refused, no answer) and keep following them. */
+  async resumeRinging() {
+    if (!this.t.livePending || this.state.call) return;
+    const r = await this.t.livePending().catch(() => null);
+    if (!r?.ok || this.state.call) return;
+    if (r.recent) this.setRecent(r.recent);
+    this.setRinging(r.pending);
+    if (r.pending.length && !this.searchTimer) this.searchTimer = setInterval(() => void this.pollRinging(), 2000);
+  }
+
+  private dismissed = new Set<string>();
+  private setRecent(recent: CallSnapshot[]) {
+    this.patch({ search: { ...this.state.search, recent: recent.filter((r) => !this.dismissed.has(r.callId)) } });
+  }
+  /** Hide one ended request from the list. */
+  dismissRecent(callId: string) {
+    this.dismissed.add(callId);
+    this.patch({ search: { ...this.state.search, recent: this.state.search.recent.filter((r) => r.callId !== callId) } });
   }
 
   /** Update the ringing calls; a call that stopped without an answer frees its place. */
@@ -319,10 +340,11 @@ export class LiveStore {
       if (this.state.search.status === 'searching') {
         this.context = 'live';
         if (call.direction === 'outgoing') this.patch({ searchMatch: call.callId });
-        // The first answer takes the call: every other ringing call stops (fictional ones included).
-        void this.t.searchStop?.().catch(() => undefined);
+        // The first answer takes the call; my other requests stay active, on hold until I hang up (Avishay, 03/12).
+        const others = this.state.search.pending.filter((p) => p.callId !== call.callId);
+        this.patch({ search: { ...this.state.search, pending: others, status: others.length ? 'searching' : 'idle' } });
       }
-      this.pauseSearch();
+      this.stopSearchLoop();
     }
     if (TERMINAL.has(call.state)) {
       const durationSec = this.state.connectedAt ? Math.round((Date.now() - this.state.connectedAt) / 1000) : 0;
@@ -333,8 +355,8 @@ export class LiveStore {
       });
       void this.loadMembers();
       this.resumeSearch = false;
-      // Back on Live: fresh profiles to choose from.
-      if (call.context === 'live' || this.context === 'live') void this.loadSuggestions();
+      // Back on Live: fresh profiles to choose from, and my requests ring again (or show how they ended).
+      if (call.context === 'live' || this.context === 'live') { void this.loadSuggestions(); void this.resumeRinging(); }
       return;
     }
     const connectedAt = this.state.connectedAt ?? (call.state === 'connected' || call.state === 'video_on' ? Date.now() : null);
