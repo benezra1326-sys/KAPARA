@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       profile:
-        description: "Profil EAS (development, preview, production)"
+        description: "Profil EAS (development, preview, testflight, production)"
         default: preview
         required: true
       platform:
@@ -27,5 +27,19 @@ jobs:
       - run: npm run build -w @kapara/config -w @kapara/shared -w @kapara/design
       - uses: expo/expo-github-action@v8
         with: { eas-version: latest, token: "${{ secrets.EXPO_TOKEN }}" }
-      - run: eas build --non-interactive --no-wait --profile ${{ inputs.profile }} --platform ${{ inputs.platform }}
+      # iPhone : clé API App Store Connect (secrets ASC_*), pour qu'EAS crée seul certificats et profils, puis envoie sur TestFlight.
+      - name: Clé App Store Connect
+        if: ${{ inputs.platform != 'android' }}
+        env: { ASC_API_KEY_P8: "${{ secrets.ASC_API_KEY_P8 }}" }
+        run: |
+          if [ -z "$ASC_API_KEY_P8" ]; then echo "::error::Ajoutez les secrets ASC_API_KEY_P8, ASC_KEY_ID, ASC_ISSUER_ID, APPLE_TEAM_ID (voir docs/app-store/README.md)"; exit 1; fi
+          printf '%s' "$ASC_API_KEY_P8" > "$RUNNER_TEMP/asc.p8"
+          echo "EXPO_ASC_API_KEY_PATH=$RUNNER_TEMP/asc.p8" >> "$GITHUB_ENV"
+      # testflight : construit puis envoie tout seul sur TestFlight (secrets Apple dans le compte Expo, voir docs/app-store).
+      - run: eas build --non-interactive --no-wait --profile ${{ inputs.profile }} --platform ${{ inputs.platform }} ${{ inputs.profile == 'testflight' && '--auto-submit-with-profile=testflight' || '' }}
         working-directory: apps/mobile
+        env:
+          EAS_PROJECT_ID: "${{ vars.EAS_PROJECT_ID }}"
+          EXPO_ASC_KEY_ID: "${{ secrets.ASC_KEY_ID }}"
+          EXPO_ASC_ISSUER_ID: "${{ secrets.ASC_ISSUER_ID }}"
+          EXPO_APPLE_TEAM_ID: "${{ secrets.APPLE_TEAM_ID }}"

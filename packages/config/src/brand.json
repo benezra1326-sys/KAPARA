@@ -1,8 +1,8 @@
 {
   "name": "ZIV",
-  "slug": "kapara",
-  "scheme": "kapara",
-  "bundleId": "app.kapara.mobile",
+  "slug": "ziv",
+  "scheme": "ziv",
+  "bundleId": "app.ziv.mobile",
   "tagline": {
     "fr": "Les belles rencontres commencent par la confiance.",
     "en": "Meaningful connections start with trust.",

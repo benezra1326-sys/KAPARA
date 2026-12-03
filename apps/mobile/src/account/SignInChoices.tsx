@@ -80,13 +80,22 @@ export function SignInChoices({ intent = 'create' }: { intent?: SignInIntent }) 
     if (Platform.OS === 'web') window.alert(msg); else Alert.alert(msg);
   };
 
-  /** Real sign-in: Google and Facebook through Supabase once switched on; Apple waits for the Apple Developer account. */
+  /** Real sign-in through Supabase once the provider is switched on. Apple: native sheet on iPhone only. */
   const real = async (p: Social) => {
-    if (p === 'apple') { say(t('cloud.appleSoon')); return; }
+    if (p === 'apple' && Platform.OS !== 'ios') { say(t('cloud.appleSoon')); return; }
     setBusy(p);
     try {
       const on = await enabledProviders();
       if (!on[p]) { say(t('cloud.providerOff', { provider: NAME[p] })); return; }
+      if (p === 'apple') {
+        qc.clear();
+        try {
+          const r = await cloudAccount.signInWithApple();
+          if (r === 'unavailable') say(t('cloud.appleSoon'));
+          else if (r) afterSignIn(r.hasProfile);
+        } catch { say(t('cloud.err.generic')); }
+        return;
+      }
       qc.clear();
       const r = await cloudAccount.signInWith(p);
       if (!r) say(t('cloud.err.generic'));

@@ -31,6 +31,37 @@ const config: ExpoConfig = {
   ios: {
     bundleIdentifier: brand.bundleId,
     supportsTablet: false,
+    // Sign in with Apple (App Store rule 4.8: required as soon as Google is offered).
+    usesAppleSignIn: true,
+    // Only standard HTTPS/TLS: no export compliance paperwork at each TestFlight upload.
+    config: { usesNonExemptEncryption: false },
+    // Apple privacy manifest: required-reason APIs used by React Native / Expo, and the data ZIV collects
+    // (the same list as the App Store privacy labels, docs/app-store/confidentialite.md). Nothing is used for tracking.
+    privacyManifests: {
+      NSPrivacyTracking: false,
+      NSPrivacyAccessedAPITypes: [
+        { NSPrivacyAccessedAPIType: 'NSPrivacyAccessedAPICategoryUserDefaults', NSPrivacyAccessedAPITypeReasons: ['CA92.1'] },
+        { NSPrivacyAccessedAPIType: 'NSPrivacyAccessedAPICategoryFileTimestamp', NSPrivacyAccessedAPITypeReasons: ['C617.1'] },
+        { NSPrivacyAccessedAPIType: 'NSPrivacyAccessedAPICategorySystemBootTime', NSPrivacyAccessedAPITypeReasons: ['35F9.1'] },
+        { NSPrivacyAccessedAPIType: 'NSPrivacyAccessedAPICategoryDiskSpace', NSPrivacyAccessedAPITypeReasons: ['E174.1'] },
+      ],
+      NSPrivacyCollectedDataTypes: [
+        ['NSPrivacyCollectedDataTypeName', true],
+        ['NSPrivacyCollectedDataTypeEmailAddress', true],
+        ['NSPrivacyCollectedDataTypePhoneNumber', true],
+        ['NSPrivacyCollectedDataTypePhotosorVideos', true],
+        ['NSPrivacyCollectedDataTypeCoarseLocation', true],
+        ['NSPrivacyCollectedDataTypeOtherUserContent', true],
+        ['NSPrivacyCollectedDataTypeSensitiveInfo', true],
+        ['NSPrivacyCollectedDataTypeUserID', true],
+        ['NSPrivacyCollectedDataTypePurchaseHistory', true],
+      ].map(([type, linked]) => ({
+        NSPrivacyCollectedDataType: type as string,
+        NSPrivacyCollectedDataTypeLinked: linked as boolean,
+        NSPrivacyCollectedDataTypeTracking: false,
+        NSPrivacyCollectedDataTypePurposes: ['NSPrivacyCollectedDataTypePurposeAppFunctionality'],
+      })),
+    },
     infoPlist: {
       NSLocationWhenInUseUsageDescription: `${brand.name} utilise une position approximative uniquement si vous activez « Croisés ».`,
       NSCameraUsageDescription: CAMERA,
@@ -44,7 +75,12 @@ const config: ExpoConfig = {
     blockedPermissions: ['android.permission.ACCESS_FINE_LOCATION', 'android.permission.ACCESS_BACKGROUND_LOCATION'],
   },
   plugins: [
-    'expo-router', 'expo-font', 'expo-localization', 'expo-secure-store',
+    'expo-router', 'expo-font', 'expo-localization', 'expo-secure-store', 'expo-apple-authentication',
+    // Launch screen: the app icon on the app's own ground (cream by day, wine-black by night).
+    ['expo-splash-screen', {
+      image: './assets/brand/icon-1024.png', imageWidth: 120, resizeMode: 'contain',
+      backgroundColor: '#FFF6EC', dark: { image: './assets/brand/icon-1024.png', backgroundColor: '#1A0D11' },
+    }],
     ['expo-location', {
       locationWhenInUsePermission: `${brand.name} utilise une position approximative uniquement si vous activez « Croisés ».`,
       isIosBackgroundLocationEnabled: false,
@@ -61,7 +97,8 @@ const config: ExpoConfig = {
     }],
   ],
   experiments: { typedRoutes: true },
-  extra: { apiUrl: env.apiUrl, backend: env.backend, appEnv: env.appEnv },
+  // EAS project (expo.dev): its id, given once as the EAS_PROJECT_ID variable (GitHub › Settings › Variables).
+  extra: { apiUrl: env.apiUrl, backend: env.backend, appEnv: env.appEnv, ...(process.env.EAS_PROJECT_ID ? { eas: { projectId: process.env.EAS_PROJECT_ID } } : {}) },
 };
 
 export default config;
