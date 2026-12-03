@@ -898,12 +898,8 @@ export default {
     progress: '{{current}} sur {{total}}',
   },
   liked: {
-<<<<<<< HEAD
-    howToQuick: 'Un toucher sur le cœur d’une photo ou d’une réponse, et c’est envoyé. Un mot reste possible ensuite, si vous le souhaitez.',
-=======
     pass: 'Pas pour moi',
-    howToQuick: 'Touchez deux fois une photo pour l’aimer. Sur une réponse, le cœur vous laisse ajouter un mot. {{name}} verra ce qui vous a plu.',
->>>>>>> origin/main
+    howToQuick: 'Un toucher sur le cœur d’une photo ou d’une réponse, et c’est envoyé. Un mot reste possible ensuite, si vous le souhaitez.',
     likeThisPhoto: 'Aimer cette photo',
     likeThisAnswer: 'Aimer « {{what}} »',
     doubleTapHint: 'Touchez pour l’ouvrir en grand, deux fois pour l’aimer',

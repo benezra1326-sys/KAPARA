@@ -896,12 +896,8 @@ const en: DeepPartial<typeof fr> = {
     progress: '{{current}} of {{total}}',
   },
   liked: {
-<<<<<<< HEAD
-    howToQuick: 'One tap on the heart of a photo or an answer, and it’s sent. You can add a word afterwards if you like.',
-=======
     pass: 'Not for me',
-    howToQuick: 'Double-tap a photo to like it. On an answer, the heart lets you add a word. {{name}} will see what caught your eye.',
->>>>>>> origin/main
+    howToQuick: 'One tap on the heart of a photo or an answer, and it’s sent. You can add a word afterwards if you like.',
     likeThisPhoto: 'Like this photo',
     likeThisAnswer: 'Like “{{what}}”',
     doubleTapHint: 'Tap to open it full screen, double-tap to like it',
