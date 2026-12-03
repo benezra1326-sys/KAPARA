@@ -31,10 +31,10 @@ export type ReactSheetTarget = ReactTarget | 'choose';
  * "React" button, it first asks which photo or answer, then the same.
  * The liked element travels with the like: the other person sees it.
  */
-export function ReactSheet({ profile, target, onClose, onDone, onLikePhoto }: {
+export function ReactSheet({ profile, target, onClose, onDone, onLike }: {
   profile?: ProfilePublic; target: ReactSheetTarget | null; onClose: () => void; onDone: (matched: boolean) => void;
-  /** Photos are liked in one gesture: picking one in the list sends the like at once (no second step). */
-  onLikePhoto?: (photoId: string) => void;
+  /** One gesture: picking a photo or an answer in the list sends the like at once (no second step). */
+  onLike?: (target: ReactTarget) => void;
 }) {
   const { t } = useTranslation();
   const { c } = useTheme();
@@ -78,25 +78,21 @@ export function ReactSheet({ profile, target, onClose, onDone, onLikePhoto }: {
   const roseError = sendRose.isError && !isNoRoseError(sendRose.error)
     ? (isRoseAlreadySent(sendRose.error) ? t('roses.alreadySent', { name }) : t('pick.sendError')) : null;
 
-  const quota = left != null ? (
-    <Text variant="caption" tone="textSubtle" accessibilityLiveRegion="polite">
-      {left > 0 ? t('premium.likesLeft', { count: left }) : t('premium.likesNone')}
-    </Text>
-  ) : null;
+  // How many reactions are left today is not shown: when none are left, the offers open instead.
 
   // Step 1 (from the general button): which photo, which answer?
   if (target && !picked) return (
     <Sheet visible onClose={onClose}>
       <View style={{ gap: space.xs }}>
         <Text variant="heading" accessibilityRole="header">{t('liked.chooseTitle', { name })}</Text>
-        <Text variant="caption" tone="textMuted">{t(onLikePhoto ? 'liked.chooseBodyQuick' : 'liked.chooseBody', { name })}</Text>
+        <Text variant="caption" tone="textMuted">{t(onLike ? 'liked.chooseBodyQuick' : 'liked.chooseBody', { name })}</Text>
       </View>
       <ScrollView style={{ flexGrow: 0 }} contentContainerStyle={{ gap: space.lg }} showsVerticalScrollIndicator={false}>
         {profile?.photos.length ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm }}>
             {profile.photos.map((ph, n) => (
-              <Pressable key={ph.id} onPress={() => (onLikePhoto ? onLikePhoto(ph.id) : setPicked({ kind: 'photo', id: ph.id }))} accessibilityRole="button"
-                accessibilityLabel={`${onLikePhoto ? t('liked.likeThisPhoto') : t('pick.reactToPhoto')}, ${t('pick.photoOf', { name, n: n + 1 })}`}
+              <Pressable key={ph.id} onPress={() => (onLike ? onLike({ kind: 'photo', id: ph.id }) : setPicked({ kind: 'photo', id: ph.id }))} accessibilityRole="button"
+                accessibilityLabel={`${onLike ? t('liked.likeThisPhoto') : t('pick.reactToPhoto')}, ${t('pick.photoOf', { name, n: n + 1 })}`}
                 style={({ pressed }) => ({ borderRadius: radius.md, overflow: 'hidden', opacity: pressed ? 0.8 : 1 })}>
                 <Image source={photoSource(ph.url)} style={{ width: 104, height: 130 }} contentFit="cover" contentPosition="top" accessibilityIgnoresInvertColors />
                 <View style={{ position: 'absolute', end: 6, bottom: 6, width: 30, height: 30, borderRadius: 15, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center' }}>
@@ -109,7 +105,8 @@ export function ReactSheet({ profile, target, onClose, onDone, onLikePhoto }: {
         {profile?.prompts.map((q) => {
           const title = t(`prompts.${q.id}`, { defaultValue: q.id });
           return (
-            <Pressable key={q.id} onPress={() => setPicked({ kind: 'prompt', id: q.id })} accessibilityRole="button" accessibilityLabel={t('pick.reactTo', { what: title })}
+            <Pressable key={q.id} onPress={() => (onLike ? onLike({ kind: 'prompt', id: q.id }) : setPicked({ kind: 'prompt', id: q.id }))} accessibilityRole="button"
+              accessibilityLabel={onLike ? t('liked.likeThisAnswer', { what: title }) : t('pick.reactTo', { what: title })}
               style={({ pressed }) => ({ flexDirection: 'row', alignItems: 'center', gap: space.md, padding: space.lg, borderRadius: radius.md, borderWidth: 1, borderColor: c.border,
                 backgroundColor: pressed ? c.surfaceAlt : c.surface })}>
               <View style={{ flex: 1, gap: 2 }}>
@@ -121,7 +118,6 @@ export function ReactSheet({ profile, target, onClose, onDone, onLikePhoto }: {
           );
         })}
       </ScrollView>
-      {quota}
     </Sheet>
   );
 
@@ -159,7 +155,6 @@ export function ReactSheet({ profile, target, onClose, onDone, onLikePhoto }: {
         {send.isError && !isQuotaError(send.error) ? <Text variant="caption" style={{ color: c.danger }}>{t('pick.sendError')}</Text> : null}
         {DEMO_MODE && !CLOUD ? <Text variant="caption" tone="textSubtle">{t('pick.demoSend')}</Text> : null}
       </ScrollView>
-      {quota}
       <Button kind="accent" icon={left === 0 ? undefined : 'heart'} label={left === 0 ? t('premium.seePlans') : comment.trim() ? t('liked.sendWithWord') : t('liked.sendLike')} onPress={submit} loading={send.isPending} disabled={sendRose.isPending} />
       <View style={{ gap: space.xs }}>
         <Button kind="secondary" icon="rose" onPress={submitRose} loading={sendRose.isPending} disabled={send.isPending}

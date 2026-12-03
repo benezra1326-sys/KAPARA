@@ -120,6 +120,10 @@ async function run(base, scheme) {
   await click('Ajouter un mot ?');
   await p.locator('textarea:visible').last().fill('Superbe lumière sur cette photo.'); await check('pour-toi-un-mot');
   await click('Envoyer mon mot'); await T('Votre mot est parti avec votre j’aime.').waitFor({ timeout: 6000 }); await check('pour-toi-mot-envoye');
+  // Aimer une réponse : un seul toucher sur son cœur, aucune fenêtre à valider.
+  last = 'cœur d’une réponse';
+  await p.getByRole('button', { name: /^Aimer « / }).first().click();
+  await p.getByText(/^Vous aimez la réponse /).first().waitFor({ timeout: 6000 }); await check('pour-toi-reponse-aimee');
   await p.goto(`${base}/`); await p.waitForTimeout(1200);
   await click('Pas pour moi'); await check('pour-toi-pas-pour-moi');
   // Onglets.

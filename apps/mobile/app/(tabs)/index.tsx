@@ -112,7 +112,8 @@ export default function ForYou() {
   ) : null;
 
   return (
-    <Screen title={t('forYou.title')} subtitle={date} width="wide" footer={actions} right={<CityButton />}>
+    // A new profile starts at the top of the page (the key resets the scroll).
+    <Screen key={`pick-${i}`} title={t('forYou.title')} subtitle={date} width="wide" footer={actions} right={<CityButton />}>
       {browse.elsewhere ? <Elsewhere city={cityOf(browse.code)} home={cityOf(browse.home)} /> : null}
       <View style={{ gap: space.sm, marginBottom: space.lg }}>
         <Progress total={picks.length} current={i} />
@@ -135,7 +136,7 @@ export default function ForYou() {
 
       {rec ? (
         <Animated.View key={rec.profile.id} entering={FadeInDown.duration(400)}>
-          <ProfileCard profile={rec.profile} reasons={rec.reasons} onReact={setTarget} onOpenPhoto={setViewing} onLikePhoto={(id) => quick.like(rec.profile, id)} />
+          <ProfileCard profile={rec.profile} reasons={rec.reasons} onReact={setTarget} onOpenPhoto={setViewing} onLike={(target) => quick.like(rec.profile, target)} />
           <View style={{ marginTop: space.lg }}><ShareProfileButton profileId={rec.profile.id} firstName={rec.profile.firstName} /></View>
         </Animated.View>
       ) : (
@@ -149,9 +150,9 @@ export default function ForYou() {
       )}
 
       <PhotoViewer profile={rec?.profile} index={viewing} onClose={() => setViewing(null)}
-        onReact={(id) => (rec ? quick.like(rec.profile, id) : false)} />
+        onReact={(id) => (rec ? quick.like(rec.profile, { kind: 'photo', id }) : false)} />
       <ReactSheet profile={rec?.profile} target={target} onClose={() => setTarget(null)}
-        onLikePhoto={(id) => { setTarget(null); if (rec) quick.like(rec.profile, id); }}
+        onLike={(target) => { setTarget(null); if (rec) quick.like(rec.profile, target); }}
         onDone={(matched) => { setReacted((n) => n + 1); if (rec) advance(sentNotice(t, rec.profile, matched)); }} />
     </Screen>
   );

@@ -30,16 +30,16 @@ export type ReactTarget = { kind: 'photo' | 'prompt'; id: string };
  * height so name, reasons and actions stay close), two columns from 720 px
  * of available width (photos on the left at a fixed width, words on the right).
  */
-export function ProfileCard({ profile: p, reasons, onReact, onOpenPhoto, onLikePhoto }: {
+export function ProfileCard({ profile: p, reasons, onReact, onOpenPhoto, onLike }: {
   profile: ProfilePublic; reasons?: Recommendation['reasons']; onReact?: (target: ReactTarget) => void;
   /** Tapping a photo opens it full screen (index in profile.photos). */
   onOpenPhoto?: (index: number) => void;
   /**
-   * A photo is liked in one gesture: double-tap or its heart, no sheet.
+   * One gesture likes: the heart of a photo or an answer (or a double-tap on a photo), no sheet.
    * Answers false when nothing was sent (e.g. no reaction left), so no heart blooms.
-   * Without it, a photo's heart falls back to `onReact` (the sheet).
+   * Without it, hearts fall back to `onReact` (the sheet).
    */
-  onLikePhoto?: (photoId: string) => boolean;
+  onLike?: (target: ReactTarget) => boolean;
 }) {
   const { t } = useTranslation();
   const { contentWidth, height } = useLayout();
@@ -54,17 +54,17 @@ export function ProfileCard({ profile: p, reasons, onReact, onOpenPhoto, onLikeP
   // A suggestion: the main photo leaves room for the first reasons above the pinned actions.
   const heroMax = reasons ? Math.max(260, Math.round(height * (height < 700 ? 0.40 : 0.46))) : photoMax;
 
-  const likeOf = (id: string) => onLikePhoto ? () => onLikePhoto(id) : onReact ? () => { onReact({ kind: 'photo', id }); return false; } : undefined;
-  const prompt = (q: ProfilePublic['prompts'][number]) => <PromptBlock key={`q-${q.id}`} q={q} onReact={onReact} />;
+  const likeOf = (target: ReactTarget) => onLike ? () => onLike(target) : onReact ? () => { onReact(target); return false; } : undefined;
+  const prompt = (q: ProfilePublic['prompts'][number]) => <PromptBlock key={`q-${q.id}`} q={q} onLike={likeOf({ kind: 'prompt', id: q.id })} quick={!!onLike} />;
   const photo = (ph: ProfilePublic['photos'][number], style?: object) => (
     <PhotoBlock key={`p-${ph.id}`} profile={p} photo={ph} maxHeight={twoCol ? undefined : photoMax} style={style}
       onOpen={onOpenPhoto ? () => onOpenPhoto(p.photos.indexOf(ph)) : undefined}
-      onLike={likeOf(ph.id)} quick={!!onLikePhoto} />
+      onLike={likeOf({ kind: 'photo', id: ph.id })} quick={!!onLike} />
   );
   const hero = first ? <Hero profile={p} photo={first} maxHeight={twoCol ? undefined : heroMax} onOpen={onOpenPhoto ? () => onOpenPhoto(0) : undefined}
-    onLike={likeOf(first.id)} quick={!!onLikePhoto} /> : null;
+    onLike={likeOf({ kind: 'photo', id: first.id })} quick={!!onLike} /> : null;
   // Hinge-like first contact, said once: a heart on each photo and each answer.
-  const howTo = onReact || onLikePhoto ? <HowToReact name={p.firstName} quick={!!onLikePhoto} key="how" /> : null;
+  const howTo = onReact || onLike ? <HowToReact name={p.firstName} quick={!!onLike} key="how" /> : null;
   const intro = p.headline || p.languages.length ? (
     <View style={{ gap: space.sm }}>
       {p.headline ? <Text variant="heading">{p.headline}</Text> : null}
@@ -183,16 +183,19 @@ function useBurst(onLike?: () => boolean): [number, () => void] {
   return [burst, () => { if (onLike?.()) setBurst((n) => n + 1); }];
 }
 
-function PromptBlock({ q, onReact }: { q: ProfilePublic['prompts'][number]; onReact?: (target: ReactTarget) => void }) {
+function PromptBlock({ q, onLike, quick }: { q: ProfilePublic['prompts'][number]; onLike?: () => boolean; quick?: boolean }) {
   const { c } = useTheme();
   const { t } = useTranslation();
   const title = t(`prompts.${q.id}`, { defaultValue: q.id });
+  const [burst, like] = useBurst(onLike);
+  const onReact = onLike;
   return (
     <View style={{ backgroundColor: c.bg, borderWidth: 1, borderColor: c.border, borderRadius: radius.lg, padding: space.xl, paddingBottom: onReact ? space.xxl + space.sm : space.xl, gap: space.md }}
       accessibilityLabel={`${title}. ${q.answer}`}>
       <Text variant="overline" tone="highlight">{title}</Text>
       <Text variant="quote" style={{ fontSize: 25, lineHeight: 32, paddingEnd: onReact ? space.xl : 0 }}>{q.answer}</Text>
-      {onReact ? <ReactButton inline label={t('pick.reactTo', { what: title })} onPress={() => onReact({ kind: 'prompt', id: q.id })} /> : null}
+      {onReact ? <ReactButton inline label={quick ? t('liked.likeThisAnswer', { what: title }) : t('pick.reactTo', { what: title })} onPress={like} filled={burst > 0} /> : null}
+      <LikeBurst play={burst} size={64} />
     </View>
   );
 }
