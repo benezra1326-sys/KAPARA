@@ -320,6 +320,8 @@ export class LiveStore {
   respondVideo(accept: boolean) { return this.withCall((id) => this.t.videoRespond(id, accept)); }
   stopVideo() { return this.withCall((id) => this.t.videoStop(id)); }
   hangup() { return this.withCall((id) => this.t.hangup(id)); }
+  /** Live: the other person accepted my like; I take the call or decline it. */
+  confirm(accept: boolean) { return this.withCall((id) => this.t.confirm ? this.t.confirm(id, accept) : Promise.resolve({ ok: false, error: 'not_allowed' })); }
   report(reason: CallReportReason) { return this.withCall((id) => this.t.report(id, reason)); }
   simulateIncoming() { this.t.simulateIncoming?.(); }
   clearSearchMatch() { this.patch({ searchMatch: null }); }
@@ -336,6 +338,16 @@ export class LiveStore {
 
   private applyCall(call: CallSnapshot) {
     if (this.state.call && this.state.call.callId !== call.callId) return;
+    // Live: someone accepted my like. Nothing starts by itself: it rings for me and I take the call (Avishay, 03/12).
+    if (!this.state.call && call.state === 'accepted' && call.direction === 'outgoing') {
+      this.context = 'live';
+      this.stopSearchLoop();
+      const others = this.state.search.pending.filter((p) => p.callId !== call.callId);
+      this.patch({ call, join: this.pendingJoinFor === call.callId ? this.state.join : null, lastEnded: null,
+        search: { ...this.state.search, pending: others, status: others.length ? 'searching' : 'idle' } });
+      this.onIncoming?.(call);
+      return;
+    }
     if (!this.state.call && !TERMINAL.has(call.state)) {
       if (this.state.search.status === 'searching') {
         this.context = 'live';
