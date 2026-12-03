@@ -55,11 +55,11 @@ export default function Profile() {
           <Text variant="caption" tone="textMuted">{t('share.arrivedHint', { name: p.firstName })}</Text>
         </View>
       ) : null}
-      <ProfileCard profile={p} onReact={setTarget} onOpenPhoto={setViewing} onLikePhoto={p.id === 'me' ? undefined : (id) => quick.like(p, id)} />
+      <ProfileCard profile={p} onReact={setTarget} onOpenPhoto={setViewing} onLike={p.id === 'me' ? undefined : (target) => quick.like(p, target)} />
       <PhotoViewer profile={p} index={viewing} onClose={() => setViewing(null)}
-        onReact={p.id === 'me' ? undefined : (photoId) => quick.like(p, photoId)} />
+        onReact={p.id === 'me' ? undefined : (photoId) => quick.like(p, { kind: 'photo', id: photoId })} />
       <ReactSheet profile={p} target={target} onClose={() => setTarget(null)}
-        onLikePhoto={(id) => { setTarget(null); quick.like(p, id); }}
+        onLike={(target) => { setTarget(null); quick.like(p, target); }}
         onDone={(matched) => { setTarget(null); setNotice(sentNotice(t, p, matched)); }} />
       {p.id !== 'me' ? <DirectMessage profileId={p.id} name={p.firstName} isDemo={p.isDemo} /> : null}
       {p.id !== 'me' ? (

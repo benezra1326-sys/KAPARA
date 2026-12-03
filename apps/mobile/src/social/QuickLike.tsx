@@ -22,7 +22,7 @@ import { Sheet } from '../ui/Sheet';
 import { Text } from '../ui/Text';
 
 /** What was just liked, kept after the screen moved on to the next profile. */
-export interface JustLiked { like: Like; name: string; photoUrl?: string }
+export interface JustLiked { like: Like; name: string; photoUrl?: string; answer?: string }
 
 /** The line said once a like is sent (or matched), the same on every screen. */
 export function sentNotice(t: TFunction, p: ProfilePublic, matched: boolean) {
@@ -31,8 +31,8 @@ export function sentNotice(t: TFunction, p: ProfilePublic, matched: boolean) {
 }
 
 /**
- * A photo is liked in one gesture (double-tap or its heart): no sheet, no
- * required word. The like leaves at once; the heart has time to bloom before
+ * A photo or an answer is liked in one gesture (its heart, or a double-tap on
+ * a photo): no sheet, no required word, no second confirmation. The like leaves at once; the heart has time to bloom before
  * the screen moves on (`onSent`). Then `AfterLikeBar` offers, for a few
  * seconds, to add a word or turn it into a rose: both optional.
  *
@@ -50,12 +50,13 @@ export function useQuickLike(onSent: (matched: boolean, p: ProfilePublic) => voi
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(timer.current), []);
 
-  const like = (p: ProfilePublic, photoId: string): boolean => {
+  const like = (p: ProfilePublic, target: Like['target']): boolean => {
     // Already liked in this visit: the heart again, nothing sent twice.
     if (liked.current.has(p.id)) return true;
     if (left === 0 || send.isPending) { if (left === 0) openPaywall('like'); return left !== 0; }
-    const l: Like = { toProfileId: p.id, target: { kind: 'photo', id: photoId } };
-    const photoUrl = p.photos.find((ph) => ph.id === photoId)?.url;
+    const l: Like = { toProfileId: p.id, target };
+    const photoUrl = target.kind === 'photo' ? p.photos.find((ph) => ph.id === target.id)?.url : undefined;
+    const answer = target.kind === 'prompt' ? p.prompts.find((q) => q.id === target.id)?.answer : undefined;
     const started = Date.now();
     setError(null);
     setAfter(null);
@@ -65,7 +66,7 @@ export function useQuickLike(onSent: (matched: boolean, p: ProfilePublic) => voi
         // Let the heart finish (~0.7 s) before the page changes.
         timer.current = setTimeout(() => {
           onSent(r.matched, p);
-          if (!r.matched) setAfter({ like: l, name: p.firstName, photoUrl });
+          if (!r.matched) setAfter({ like: l, name: p.firstName, photoUrl, answer });
         }, Math.max(0, 700 - (Date.now() - started)));
       },
       onError: (e) => { if (isQuotaError(e)) openPaywall('like'); else setError(t('liked.quickError')); },
@@ -118,7 +119,7 @@ export function AfterLikeBar({ after, error, onDismiss }: { after: JustLiked | n
         <View style={{ width: 26, height: 26, borderRadius: 13, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
           <Icon name="heart" size={14} color={c.accent} filled />
         </View>
-        <Text variant="label" style={{ flex: 1 }} numberOfLines={2}>{done ?? t('liked.quickSent', { name: after.name })}</Text>
+        <Text variant="label" style={{ flex: 1 }} numberOfLines={2}>{done ?? t(after.like.target.kind === 'prompt' ? 'liked.quickSentAnswer' : 'liked.quickSent', { name: after.name })}</Text>
         {done ? null : (
           <Pressable onPress={onDismiss} accessibilityRole="button" accessibilityLabel={t('ui.close')} hitSlop={10}
             style={{ width: 36, height: 36, alignItems: 'center', justifyContent: 'center' }}>
@@ -165,6 +166,7 @@ function WordSheet({ after, onClose, onSent }: { after: JustLiked | null; onClos
         ) : null}
         <View style={{ flex: 1, gap: 2 }}>
           <Text variant="heading" accessibilityRole="header">{t('liked.addWordTitle', { name: after.name })}</Text>
+          {after.answer ? <Text variant="quote" numberOfLines={2} style={{ fontSize: 17, lineHeight: 22 }}>« {after.answer} »</Text> : null}
           <Text variant="caption" tone="textMuted">{t('liked.alreadySentNote', { name: after.name })}</Text>
         </View>
       </View>
