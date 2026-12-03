@@ -2,8 +2,8 @@ import { router, type Href } from 'expo-router';
 import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { space } from '@kapara/design';
-import { ALL_FIELDS, MAX_PROMPTS } from '../../src/me/fields';
-import { GOOD_PHOTOS, jewishAnswered } from '../../src/me/completion';
+import { ABOUT_FIELDS, answerLabel, JEWISH_FIELDS, MAX_PROMPTS } from '../../src/me/fields';
+import { aboutAnswered, GOOD_PHOTOS, jewishAnswered } from '../../src/me/completion';
 import { nameAndAge } from '../../src/me/identity';
 import { useMe } from '../../src/me/store';
 import { useTheme } from '../../src/theme';
@@ -27,7 +27,8 @@ export default function EditProfile() {
   const photos = me.photos.length;
   const basicsDone = !!me.firstName && !!me.headline.trim() && me.languages.length > 0;
   const answered = jewishAnswered(me);
-  const shared = ALL_FIELDS.filter((f) => { const v = me.jewishLife[f.key]; return !!v && v.visibility !== 'private' && v.value !== null && !v.preferNotToSay; }).length;
+  const about = aboutAnswered(me);
+  const shared = JEWISH_FIELDS.filter((f) => { const v = me.jewishLife[f.key]; return !!v && v.visibility !== 'private' && v.value !== null && !v.preferNotToSay; }).length;
   const lock = <Icon name="lock" size={18} color={c.textSubtle} />;
 
   return (
@@ -49,6 +50,8 @@ export default function EditProfile() {
         <Row title={t('basics.languages')} value={me.languages.map((l) => t(`lang.${l}`)).join(', ') || t('edit.empty')} onPress={go('/profile/basics')} />
         <Row title={t('ux.birthDate')} value={me.birthDate ? `${formatBirth(me.birthDate)} · ${t('ux.onlyAgeShown')}` : t('edit.empty')} onPress={go('/profile/basics')} trailing={lock} />
         <Row title={t('basics.gender')} value={me.gender ? t(`basics.genders.${me.gender}`) : t('edit.empty')} onPress={go('/profile/basics')} trailing={lock} />
+        <Row title={t('edit.aboutRow')} onPress={go('/profile/about')}
+          value={about ? ABOUT_FIELDS.filter((f) => me.jewishLife[f.key]?.value != null).map((f) => answerLabel(t, f, me.jewishLife[f.key])).join(' · ') : t('edit.aboutNone')} />
       </Section>
 
       <Section title={t('edit.step', { n: 3, name: t('edit.prompts') })} aside={t('edit.count', { n: me.prompts.length, max: MAX_PROMPTS })}
@@ -64,7 +67,7 @@ export default function EditProfile() {
 
       <Section title={t('edit.step', { n: 4, name: t('jewishLife.sectionTitle') })} aside={t('edit.optional')} intro={t('edit.jewishIntro')}>
         <Row first title={t('edit.jewishRow')} onPress={go('/profile/jewish')}
-          value={answered ? t('edit.jewishCount', { n: answered, total: ALL_FIELDS.length, shared }) : t('edit.jewishNone')} />
+          value={answered ? t('edit.jewishCount', { n: answered, total: JEWISH_FIELDS.length, shared }) : t('edit.jewishNone')} />
       </Section>
 
       <Section title={t('edit.next')}>

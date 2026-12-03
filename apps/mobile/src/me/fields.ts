@@ -1,12 +1,23 @@
 import type { TFunction } from 'i18next';
 import {
-  ChildrenWish, CommunityAttendance, HolidaysPractice, ImportanceOfJewishPartner, KashrutPractice,
-  PracticeRelation, RelationshipIntent, ShabbatPractice, TraditionPlace, type JewishLife,
+  ChildrenWish, CommunityAttendance, Drinking, Education, HebrewLevel, HolidaysPractice, Houppa, ImportanceOfJewishPartner,
+  KashrutPractice, KidsSchool, LivingPlan, MoveHorizon, PERSONAL_FIELDS, PracticeRelation, RelationshipIntent,
+  ShabbatPractice, Situation, Smoking, TraditionPlace, type JewishLife,
 } from '@kapara/shared';
 
 export type JLKey = keyof JewishLife;
-export type FieldKind = 'single' | 'text' | 'tags';
-export interface FieldMeta { key: JLKey; kind: FieldKind; options?: readonly string[] }
+export type FieldKind = 'single' | 'text' | 'tags' | 'height';
+type Answers = Partial<JewishLife>;
+export interface FieldMeta {
+  key: JLKey; kind: FieldKind; options?: readonly string[];
+  /** Adaptive questions: hidden while this returns false (an answer already given is kept). */
+  showIf?: (a: Answers) => boolean;
+}
+
+const val = (a: Answers, k: JLKey) => (a[k]?.preferNotToSay ? null : a[k]?.value);
+/** Personal answers (height, job…): no religious data, so no special-category consent screen. */
+export const isPersonal = (k: string) => (PERSONAL_FIELDS as readonly string[]).includes(k);
+export const HEIGHT = { min: 140, max: 210, default: 170 } as const;
 
 /**
  * UI metadata for the Jewish-life questions. Option ids come from the shared
@@ -25,7 +36,8 @@ export const FIELD_GROUPS: { id: string; fields: FieldMeta[] }[] = [
   ] },
   { id: 'kashrut', fields: [
     { key: 'kashrutHome', kind: 'single', options: KashrutPractice.options },
-    { key: 'kashrutOutside', kind: 'single', options: KashrutPractice.options },
+    // A member with no kashrut at home isn't asked about outside (benchmark: adaptive questions).
+    { key: 'kashrutOutside', kind: 'single', options: KashrutPractice.options, showIf: (a) => val(a, 'kashrutHome') !== 'not_kosher' },
   ] },
   { id: 'community', fields: [
     { key: 'community', kind: 'single', options: CommunityAttendance.options },
@@ -35,10 +47,35 @@ export const FIELD_GROUPS: { id: string; fields: FieldMeta[] }[] = [
   { id: 'future', fields: [
     { key: 'relationshipIntent', kind: 'single', options: RelationshipIntent.options },
     { key: 'children', kind: 'single', options: ChildrenWish.options },
+    { key: 'houppa', kind: 'single', options: Houppa.options },
+    { key: 'kidsSchool', kind: 'single', options: KidsSchool.options },
+  ] },
+  { id: 'place', fields: [
+    { key: 'livingPlan', kind: 'single', options: LivingPlan.options },
+    { key: 'moveHorizon', kind: 'single', options: MoveHorizon.options, showIf: (a) => ['aliyah', 'open_to_move'].includes(String(val(a, 'livingPlan'))) },
+    { key: 'hebrew', kind: 'single', options: HebrewLevel.options },
   ] },
 ];
 
-export const ALL_FIELDS: FieldMeta[] = FIELD_GROUPS.flatMap((g) => g.fields);
+/** "Ma vie" (/profile/about): personal answers, shown on the profile like Hinge's info line. */
+export const ABOUT_GROUPS: { id: string; fields: FieldMeta[] }[] = [
+  { id: 'about', fields: [
+    { key: 'situation', kind: 'single', options: Situation.options },
+    { key: 'height', kind: 'height' },
+    { key: 'job', kind: 'text' },
+    { key: 'education', kind: 'single', options: Education.options },
+  ] },
+  { id: 'habits', fields: [
+    { key: 'smoking', kind: 'single', options: Smoking.options },
+    { key: 'drinking', kind: 'single', options: Drinking.options },
+  ] },
+];
+
+/** Every Jewish-life question (Vie juive page and its counters). */
+export const JEWISH_FIELDS: FieldMeta[] = FIELD_GROUPS.flatMap((g) => g.fields);
+export const ABOUT_FIELDS: FieldMeta[] = ABOUT_GROUPS.flatMap((g) => g.fields);
+export const ALL_FIELDS: FieldMeta[] = [...ABOUT_FIELDS, ...JEWISH_FIELDS];
+export const shown = (f: FieldMeta, a: Answers) => !f.showIf || f.showIf(a);
 export const fieldMeta = (key: string) => ALL_FIELDS.find((f) => f.key === key);
 
 /** Asked during onboarding; everything else lives in the profile editor. */
@@ -57,8 +94,12 @@ export function answerLabel(t: TFunction, meta: FieldMeta, f?: { value: unknown;
   const v = f.value;
   if (v === null || v === undefined || (Array.isArray(v) && !v.length)) return t('edit.notAnswered');
   if (Array.isArray(v)) return v.map((x) => t(`jl.tags.${x}`, { defaultValue: x })).join(', ');
+  if (meta.kind === 'height' && typeof v === 'number') return heightLabel(t, v);
   return meta.kind === 'single' ? t(`jl.options.${meta.key}.${String(v)}`) : String(v);
 }
+
+/** 178 → « 1,78 m » (fr/he) or « 178 cm » per locale. */
+export const heightLabel = (t: TFunction, cm: number) => t('jl.heightValue', { cm, m: (cm / 100).toFixed(2).replace('.', t('jl.decimal')) });
 
 
 /** Prompts shown on a profile (the API accepts up to 4; the benchmark keeps 3). */

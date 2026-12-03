@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { hitSlop, space } from '@kapara/design';
-import { CULTURAL_TAG_SUGGESTIONS, type FieldMeta } from '../me/fields';
+import { CULTURAL_TAG_SUGGESTIONS, HEIGHT, heightLabel, type FieldMeta } from '../me/fields';
 import type { SensitiveField } from '../me/store';
 import { useTheme } from '../theme';
 import { ChoiceList, Chips } from './Choice';
@@ -34,9 +34,29 @@ export function SensitiveQuestion({ meta, value, onChange, compact }: { meta: Fi
       ) : null}
 
       {meta.kind === 'text' ? (
-        <Field label={t(`jl.short.${meta.key}`)} value={typeof value.value === 'string' ? value.value : ''} maxLength={80}
-          onChangeText={(v) => set({ value: (v || null) as never, preferNotToSay: false })} placeholder={t('jl.communityPlaceholder')} />
+        <Field label={t(`jl.short.${meta.key}`)} value={typeof value.value === 'string' ? value.value : ''} maxLength={meta.key === 'job' ? 60 : 80}
+          onChangeText={(v) => set({ value: (v || null) as never, preferNotToSay: false })} placeholder={t(`jl.placeholder.${meta.key}`, { defaultValue: t('jl.communityPlaceholder') })} />
       ) : null}
+
+      {meta.kind === 'height' ? (() => {
+        const cm = typeof value.value === 'number' ? value.value : null;
+        const step = (d: number) => set({ value: Math.min(HEIGHT.max, Math.max(HEIGHT.min, (cm ?? HEIGHT.default) + d)) as never, preferNotToSay: false });
+        const btn = (label: string, d: number, a11y: string) => (
+          <Pressable accessibilityRole="button" accessibilityLabel={a11y} onPress={() => step(d)}
+            style={{ width: hitSlop, height: hitSlop, borderRadius: hitSlop / 2, borderWidth: 1, borderColor: c.border, alignItems: 'center', justifyContent: 'center' }}>
+            <Text variant="heading">{label}</Text>
+          </Pressable>
+        );
+        return (
+          <View accessible={false} style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: space.xl }}>
+            {btn('−', -1, t('jl.heightLess'))}
+            <Text variant="title" accessibilityLiveRegion="polite" style={{ minWidth: 110, textAlign: 'center' }}>
+              {cm ? heightLabel(t, cm) : t('jl.heightPick')}
+            </Text>
+            {btn('+', 1, t('jl.heightMore'))}
+          </View>
+        );
+      })() : null}
 
       {meta.kind === 'tags' ? (
         <View style={{ gap: space.md }}>

@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { space } from '@kapara/design';
 import { useSaveMe } from '../../../src/me/api';
-import { fieldMeta } from '../../../src/me/fields';
+import { fieldMeta, isPersonal } from '../../../src/me/fields';
 import { emptyField, meStore, storesData, useMe, type SensitiveField } from '../../../src/me/store';
 import { useTheme } from '../../../src/theme';
 import { Button, ConsentSheet, EmptyState, Screen, Section, SensitiveQuestion, SwitchRow, Text, VisibilityPicker } from '../../../src/ui';
@@ -18,7 +18,8 @@ export default function EditField() {
   const me = useMe();
   const save = useSaveMe();
   const stored = meta ? me.jewishLife[meta.key] : undefined;
-  const [draft, setDraft] = useState<SensitiveField>(stored ?? emptyField());
+  // Personal answers (height, job…) are meant to be seen: visible to members and used for suggestions by default.
+  const [draft, setDraft] = useState<SensitiveField>(stored ?? (isPersonal(key ?? '') ? { ...emptyField(), visibility: 'members', useForMatching: true } : emptyField()));
   const [asking, setAsking] = useState(false);
 
   if (!meta) return <Screen back="back"><EmptyState title={t('profile.notFound')} /></Screen>;
@@ -31,7 +32,9 @@ export default function EditField() {
   };
   const onSave = () => {
     const field = answered ? draft : { ...draft, visibility: 'private' as const, useForMatching: false };
-    if (answered && !hadConsent) setAsking(true);
+    // No religious data in personal answers: storing them needs no special-category consent screen.
+    if (answered && !hadConsent && isPersonal(meta.key)) commit(field, true);
+    else if (answered && !hadConsent) setAsking(true);
     else commit(field, false);
   };
 
