@@ -139,9 +139,9 @@ function Hero({ profile: p, photo, maxHeight, onLike, quick, onOpen }: { profile
       {p.isDemo ? <View style={{ position: 'absolute', top: space.lg, start: space.lg }}><DemoBadge /></View> : null}
       {/* The first name large and bold, the age beside it, the city underneath. */}
       <View style={{ position: 'absolute', start: space.xl, end: onReact ? 96 : space.xl, bottom: space.xl, gap: 2 }}>
-        <Text variant="hero" style={{ color: '#FFFFFF', fontSize: 46, lineHeight: 50, letterSpacing: -1.8 }} accessibilityRole="header" numberOfLines={1}
+        <Text variant="hero" style={{ color: '#FFFFFF', fontSize: 40, lineHeight: 46, letterSpacing: -1 }} accessibilityRole="header" numberOfLines={1}
           accessibilityLabel={`${p.firstName}, ${p.age}`}>
-          {p.firstName}<Text variant="hero" style={{ color: 'rgba(255,255,255,0.82)', fontFamily: fonts.displayMedium, fontSize: 30, letterSpacing: -0.8 }}>{`  ${p.age}`}</Text>
+          {p.firstName}<Text variant="hero" style={{ color: 'rgba(255,255,255,0.82)', fontFamily: fonts.displayMedium, fontSize: 26, letterSpacing: -0.5 }}>{`  ${p.age}`}</Text>
         </Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, flexWrap: 'wrap' }}>
           <Text variant="bodyStrong" style={{ color: 'rgba(255,255,255,0.92)' }}>{p.regionCode ? cityOf(p.regionCode) : p.city}</Text>
@@ -199,7 +199,7 @@ function PromptBlock({ q, onLike, quick }: { q: ProfilePublic['prompts'][number]
     <View style={[{ backgroundColor: c.surface, borderRadius: radius.xl, padding: space.xl, paddingBottom: onReact ? space.xxl + space.sm : space.xl, gap: space.md }, shadow.card]}
       accessibilityLabel={`${title}. ${q.answer}`}>
       <Text variant="overline" tone="highlight">{title}</Text>
-      <Text variant="quote" style={{ fontSize: 24, lineHeight: 31, paddingEnd: onReact ? space.xl : 0 }}>{q.answer}</Text>
+      <Text variant="quote" style={{ fontSize: 22, lineHeight: 30, paddingEnd: onReact ? space.xl : 0 }}>{q.answer}</Text>
       {onReact ? <ReactButton inline label={quick ? t('liked.likeThisAnswer', { what: title }) : t('pick.reactTo', { what: title })} onPress={like} filled={burst > 0} /> : null}
       <LikeBurst play={burst} size={64} />
     </View>

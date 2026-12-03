@@ -50,7 +50,7 @@ export function Button({ label, kind = 'primary', loading, onPress, icon, style,
       {loading ? <ActivityIndicator color={fg} /> : (
         <>
           {icon ? <View><Icon name={icon} size={20} color={fg} /></View> : null}
-          <Text variant="label" style={{ color: fg, fontFamily: fonts.bodySemibold, fontSize: 16, letterSpacing: -0.1 }} numberOfLines={1}>{label}</Text>
+          <Text variant="label" style={{ color: fg, fontFamily: fonts.bodyMedium, fontSize: 16, letterSpacing: -0.1 }} numberOfLines={1}>{label}</Text>
         </>
       )}
     </Pressable>

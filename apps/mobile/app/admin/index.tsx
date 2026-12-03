@@ -122,7 +122,7 @@ function Overview({ onGo }: { onGo: (t: Tab) => void }) {
           <Pressable key={x.label} onPress={x.go ? () => onGo(x.go!) : undefined} disabled={!x.go} accessibilityRole={x.go ? 'button' : undefined}
             style={{ width: `${100 / cols - 2}%` as const, minWidth: 140, flexGrow: 1 }}>
             <Panel style={{ gap: space.xs }}>
-              <Text style={{ fontFamily: fonts.display, fontSize: 34, lineHeight: 40, color: x.tone ?? c.text }}>{x.value}</Text>
+              <Text style={{ fontFamily: fonts.display, fontSize: 30, lineHeight: 36, color: x.tone ?? c.text }}>{x.value}</Text>
               <Text variant="caption" tone="textMuted">{x.label}</Text>
             </Panel>
           </Pressable>

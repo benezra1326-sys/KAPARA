@@ -4,13 +4,10 @@ import { useFonts } from 'expo-font';
 // Typography (« Éclat »): Gabarito for titles, Instrument Sans for text; Hebrew: Heebo.
 // Subpath imports so only these weights are bundled.
 import { Gabarito_500Medium } from '@expo-google-fonts/gabarito/500Medium';
-import { Gabarito_700Bold } from '@expo-google-fonts/gabarito/700Bold';
-import { Gabarito_800ExtraBold } from '@expo-google-fonts/gabarito/800ExtraBold';
+import { Gabarito_600SemiBold } from '@expo-google-fonts/gabarito/600SemiBold';
 import { InstrumentSans_400Regular } from '@expo-google-fonts/instrument-sans/400Regular';
 import { InstrumentSans_500Medium } from '@expo-google-fonts/instrument-sans/500Medium';
 import { InstrumentSans_600SemiBold } from '@expo-google-fonts/instrument-sans/600SemiBold';
-import { Heebo_700Bold } from '@expo-google-fonts/heebo/700Bold';
-import { Heebo_800ExtraBold } from '@expo-google-fonts/heebo/800ExtraBold';
 import { Heebo_400Regular } from '@expo-google-fonts/heebo/400Regular';
 import { Heebo_500Medium } from '@expo-google-fonts/heebo/500Medium';
 import { Heebo_600SemiBold } from '@expo-google-fonts/heebo/600SemiBold';
@@ -22,7 +19,6 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { palette } from '@kapara/design';
 import { LiveProvider } from '../src/live/LiveProvider';
 import { ThemeProvider, useTheme } from '../src/theme';
 import { useLayout } from '../src/ui/layout';
@@ -36,8 +32,8 @@ const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, sta
 
 export default function RootLayout() {
   // Hebrew faces are only loaded when the app is in Hebrew.
-  const [loaded, error] = useFonts({ Gabarito_500Medium, Gabarito_700Bold, Gabarito_800ExtraBold, InstrumentSans_400Regular, InstrumentSans_500Medium, InstrumentSans_600SemiBold,
-    ...(isHebrew ? { Heebo_400Regular, Heebo_500Medium, Heebo_600SemiBold, Heebo_700Bold, Heebo_800ExtraBold } : {}) });
+  const [loaded, error] = useFonts({ Gabarito_500Medium, Gabarito_600SemiBold, InstrumentSans_400Regular, InstrumentSans_500Medium, InstrumentSans_600SemiBold,
+    ...(isHebrew ? { Heebo_400Regular, Heebo_500Medium, Heebo_600SemiBold } : {}) });
   useEffect(() => { if (loaded || error) void SplashScreen.hideAsync(); }, [loaded, error]);
   if (!loaded && !error) return null;
   return (
@@ -79,9 +75,9 @@ function Root() {
         <Stack.Screen name="admin/index" options={{ contentStyle: wide }} />
         <Stack.Screen name="settings/privacy" />
         <Stack.Screen name="settings/live" options={{ headerShown: true, title: '' }} />
-        <Stack.Screen name="premium" options={{ presentation: 'modal', contentStyle: { backgroundColor: palette.night } }} />
-        <Stack.Screen name="roses" options={{ presentation: 'modal', contentStyle: { backgroundColor: palette.night } }} />
-        <Stack.Screen name="credits" options={{ presentation: 'modal', contentStyle: { backgroundColor: palette.night } }} />
+        <Stack.Screen name="premium" options={{ presentation: 'modal', contentStyle: { backgroundColor: c.bg } }} />
+        <Stack.Screen name="roses" options={{ presentation: 'modal', contentStyle: { backgroundColor: c.bg } }} />
+        <Stack.Screen name="credits" options={{ presentation: 'modal', contentStyle: { backgroundColor: c.bg } }} />
         <Stack.Screen name="call/[id]" options={{ presentation: 'fullScreenModal', animation: 'fade', gestureEnabled: false, contentStyle: full }} />
       </Stack>
       <DialogHost />

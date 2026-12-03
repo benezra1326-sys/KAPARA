@@ -103,7 +103,7 @@ export default function Welcome() {
       {intent ? (
         <View style={{ gap: space.lg, width: '100%', maxWidth: 440, alignSelf: 'center' }}>
           <View style={{ gap: space.xs }}>
-            <Text variant="title" accessibilityRole="header" style={{ fontSize: 28, lineHeight: 34 }}>{t(intent === 'create' ? 'entry.createTitle' : 'entry.signinTitle')}</Text>
+            <Text variant="title" accessibilityRole="header" style={{ fontSize: 26, lineHeight: 32 }}>{t(intent === 'create' ? 'entry.createTitle' : 'entry.signinTitle')}</Text>
             <Text tone="textMuted">{t(intent === 'create' ? 'entry.createBody' : 'entry.signinBody')}</Text>
           </View>
           <SignInChoices intent={intent} />
@@ -146,7 +146,7 @@ export default function Welcome() {
           </View>
           <View style={{ flexGrow: 1, justifyContent: 'flex-end', gap: space.lg, paddingTop: space.xxl }}>
             <Reveal delay={300}>
-              <Text variant="title" style={{ color: palette.cream, textAlign: 'center', fontSize: 32, lineHeight: 37 }}>{tagline}</Text>
+              <Text variant="title" style={{ color: palette.cream, textAlign: 'center', fontSize: 28, lineHeight: 34 }}>{tagline}</Text>
             </Reveal>
             <Reveal delay={400}>
               <Text style={{ color: 'rgba(255,246,236,0.86)', textAlign: 'center' }}>{t('entry.launch')}</Text>

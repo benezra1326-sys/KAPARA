@@ -5,10 +5,11 @@ import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { APP, FOUNDER_SEATS, ROSE_PACKS } from '@kapara/config';
-import { fonts, hitSlop, palette, radius, space } from '@kapara/design';
+import { fonts, hitSlop, radius, shadow, space } from '@kapara/design';
 import { LIMITS, TERMS, termMonthly, termPrice, termSaving, type PlanId, type Term } from '../src/premium/plans';
 import { GIFT_DAYS, shareInvite, useRewards, type Rewards } from '../src/premium/rewards';
 import { PAYMENTS, useCancelPlan, usePlan, useSetAdminPreviewFree, useSetDiscreet, useSubscribe, type PaywallReason } from '../src/premium/store';
+import { useShopColors } from '../src/premium/shopColors';
 import { Icon, Text, useLayout, Wordmark } from '../src/ui';
 import { switchThumb } from '../src/ui/switchThumb';
 
@@ -16,14 +17,10 @@ import { switchThumb } from '../src/ui/switchThumb';
  * The membership page, built like Hinge's (Avishay, 02/12): two paid levels
  * side by side as tabs (Plus, Cercle), what each one gives, then the length
  * (one week, one, three or six months, cheaper per month the longer it is),
- * one action. Roses are sold on their own, below. Always on aubergine night,
- * whatever the app theme. Opens on what the member was trying to do (reason).
+ * one action. Roses are sold on their own, below. Cream by day, wine by night,
+ * like the rest of the app (« Éclat »). Opens on what the member was trying to do (reason).
  * Payment is simulated in the demo and says so.
  */
-const N = {
-  bg: palette.night, card: palette.plum, cardOn: palette.grenatNight, line: palette.plumLine, text: palette.cream, muted: palette.creamSoft,
-  subtle: palette.mauve, sand: palette.grenatRose, sandPressed: '#F5C4D0', onSand: palette.aubergine,
-};
 type Paid = Exclude<PlanId, 'free'>;
 /** The plan line that answers what the member was trying to do: shown first, marked, on each offer. */
 const FOCUS: Partial<Record<PaywallReason, string>> = {
@@ -33,6 +30,7 @@ const FOCUS: Partial<Record<PaywallReason, string>> = {
 
 export default function Premium() {
   const { t, i18n } = useTranslation();
+  const N = useShopColors();
   const insets = useSafeAreaInsets();
   const { isPhone } = useLayout();
   const { reason = 'browse' } = useLocalSearchParams<{ reason?: PaywallReason }>();
@@ -83,7 +81,7 @@ export default function Premium() {
             <>
               <Animated.View entering={FadeInDown.duration(500)} style={{ paddingHorizontal: space.xl, paddingTop: space.xxl, gap: space.md }}>
                 <Text variant="overline" style={{ color: N.sand }}>{t('premium.overline', { name: APP.name })}</Text>
-                <Text variant="hero" accessibilityRole="header" style={{ color: N.text, fontSize: focused ? (isPhone ? 32 : 40) : isPhone ? 40 : 48, lineHeight: focused ? (isPhone ? 37 : 46) : isPhone ? 44 : 54 }}>{headline}</Text>
+                <Text variant="hero" accessibilityRole="header" style={{ color: N.text, fontSize: focused ? (isPhone ? 28 : 34) : isPhone ? 34 : 40, lineHeight: focused ? (isPhone ? 34 : 40) : isPhone ? 40 : 46 }}>{headline}</Text>
                 <Text style={{ color: N.muted, fontSize: 17, lineHeight: 26 }}>{sub}</Text>
               </Animated.View>
 
@@ -169,7 +167,7 @@ export default function Premium() {
               <>
                 <SandButton label={t(`premium.ctaTerm.${term}`, { plan: t(`premium.plan.${choice}`), price: money(termPrice(choice, term)) })}
                   onPress={buy} loading={subscribe.isPending} />
-                {subscribe.isError ? <Text variant="caption" style={{ color: '#FF7A6B', textAlign: 'center' }}>{t('premium.error')}</Text> : null}
+                {subscribe.isError ? <Text variant="caption" style={{ color: N.danger, textAlign: 'center' }}>{t('premium.error')}</Text> : null}
                 <Text variant="caption" style={{ color: N.subtle, textAlign: 'center' }}>{t('premium.demoPayment')}</Text>
               </>
             )}
@@ -180,14 +178,15 @@ export default function Premium() {
   );
 }
 
-/** The wordmark in cream, whatever the app theme. */
+/** The wordmark, in the app's theme. */
 function Mark() {
-  return <Wordmark size={16} ground="dark" />;
+  return <Wordmark size={16} />;
 }
 
 /** One level, Hinge-style: its name, its promise, what it gives. Cercle lists what it adds to Plus. */
 function TierCard({ id, recommended, focus }: { id: Paid; recommended: boolean; focus?: string }) {
   const { t } = useTranslation();
+  const N = useShopColors();
   const l = LIMITS[id];
   const plusLines = [
     t('premium.f.likes', { count: LIMITS.plus.likesPerDay ?? 0 }),
@@ -207,10 +206,10 @@ function TierCard({ id, recommended, focus }: { id: Paid; recommended: boolean; 
   const lines = top && (base.includes(top) || (id === 'cercle' && plusLines.includes(top))) ? [top, ...base.filter((x) => x !== top)] : base;
   return (
     <View accessible accessibilityLabel={`${t(`premium.plan.${id}`)}. ${t(`premium.tagline.${id}`)}. ${id === 'cercle' ? `${t('premium.allOfPlus')} ` : ''}${lines.join('. ')}`}
-      style={{ borderRadius: radius.xl, padding: space.xl, gap: space.lg, borderWidth: 1.5, borderColor: N.sand, backgroundColor: N.cardOn }}>
+      style={{ borderRadius: radius.xl, padding: space.xl, gap: space.lg, borderWidth: 1.5, borderColor: N.sand, backgroundColor: N.cardOn, ...shadow.card }}>
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between', gap: space.md }}>
         <View style={{ gap: 2, flex: 1 }}>
-          <Text style={{ fontFamily: fonts.display, fontSize: 32, lineHeight: 36, color: N.text }}>{t(`premium.plan.${id}`)}</Text>
+          <Text style={{ fontFamily: fonts.display, fontSize: 28, lineHeight: 34, color: N.text }}>{t(`premium.plan.${id}`)}</Text>
           <Text variant="caption" style={{ color: N.muted }}>{t(`premium.tagline.${id}`)}</Text>
         </View>
         {recommended ? <Text variant="overline" style={{ color: N.sand }}>{t('premium.recommended')}</Text> : null}
@@ -218,7 +217,7 @@ function TierCard({ id, recommended, focus }: { id: Paid; recommended: boolean; 
       <View style={{ gap: space.sm }}>
         {id === 'cercle' ? <Text variant="label" style={{ color: N.sand, fontFamily: fonts.bodySemibold }}>{t('premium.allOfPlus')}</Text> : null}
         {lines.map((x) => x === top ? (
-          <View key={x} style={{ gap: 4, padding: space.md, marginHorizontal: -space.xs, borderRadius: radius.md, backgroundColor: 'rgba(242,182,198,0.12)', borderWidth: 1, borderColor: N.sand }}>
+          <View key={x} style={{ gap: 4, padding: space.md, marginHorizontal: -space.xs, borderRadius: radius.md, backgroundColor: N.wash, borderWidth: 1, borderColor: N.sand }}>
             <Text variant="overline" style={{ color: N.sand }}>{t('premium.forThis')}</Text>
             <View style={{ flexDirection: 'row', gap: space.sm, alignItems: 'center' }}>
               <Icon name="check" size={16} color={N.sand} />
@@ -241,6 +240,7 @@ function TermTile({ term, selected, onPress, price, monthly, off, money, popular
   term: Term; selected: boolean; onPress: () => void; price: string; monthly: number | null; off: number; money: (n: number) => string; popular: boolean; wide: boolean;
 }) {
   const { t } = useTranslation();
+  const N = useShopColors();
   const per = monthly == null ? t('premium.perWeekShort', { price }) : t('premium.perMonthShort', { price: money(monthly) });
   const totalLine = term === '1w' ? t('premium.weekNote') : term === '1m' ? t('premium.monthNote') : t('premium.totalLine', { price });
   return (
@@ -270,10 +270,11 @@ function TermTile({ term, selected, onPress, price, monthly, off, money, popular
 /** Roses, sold on their own on top of any plan (as on Hinge). */
 function Roses({ money }: { money: (n: number) => string }) {
   const { t } = useTranslation();
+  const N = useShopColors();
   return (
     <Pressable onPress={() => router.push('/roses')} accessibilityRole="button" accessibilityLabel={`${t('premium.rosesTitle')}. ${t('premium.rosesBody')}`}
-      style={({ pressed }) => ({ marginHorizontal: space.lg, marginTop: space.xl, borderRadius: radius.xl, borderWidth: 1, borderColor: N.line, padding: space.lg, gap: space.md,
-        backgroundColor: pressed ? N.card : 'transparent' })}>
+      style={({ pressed }) => ({ marginHorizontal: space.lg, marginTop: space.xl, borderRadius: radius.xl, padding: space.lg, gap: space.md,
+        backgroundColor: N.card, opacity: pressed ? 0.85 : 1, ...shadow.card })}>
       <View style={{ flexDirection: 'row', gap: space.md, alignItems: 'center' }}>
         <Icon name="rose" size={24} color={N.sand} filled />
         <View style={{ flex: 1, gap: 2 }}>
@@ -284,7 +285,7 @@ function Roses({ money }: { money: (n: number) => string }) {
       </View>
       <View style={{ flexDirection: 'row', gap: space.sm }}>
         {ROSE_PACKS.map((r) => (
-          <View key={r.quantity} style={{ flex: 1, borderRadius: radius.md, backgroundColor: N.card, paddingVertical: space.sm, alignItems: 'center', gap: 2 }}>
+          <View key={r.quantity} style={{ flex: 1, borderRadius: radius.md, backgroundColor: N.bg, paddingVertical: space.sm, alignItems: 'center', gap: 2 }}>
             <Text variant="label" style={{ color: N.text, fontFamily: fonts.bodySemibold }}>{t('roses.count', { count: r.quantity })}</Text>
             <Text variant="caption" style={{ color: N.muted, fontSize: 12.5 }}>{money(r.price)}</Text>
           </View>
@@ -297,6 +298,7 @@ function Roses({ money }: { money: (n: number) => string }) {
 /** Free / Plus / Cercle side by side: the whole offer in one table. */
 function Compare({ current }: { current: PlanId }) {
   const { t } = useTranslation();
+  const N = useShopColors();
   const cell = (v: number | null | boolean) => (v === true ? '✓' : v === false ? '—' : v == null ? '∞' : String(v));
   const rows: [string, (id: PlanId) => number | null | boolean][] = [
     [t('premium.row.likes'), (id) => LIMITS[id].likesPerDay],
@@ -313,7 +315,7 @@ function Compare({ current }: { current: PlanId }) {
   ];
   const ids: PlanId[] = ['free', 'plus', 'cercle'];
   return (
-    <Animated.View entering={FadeIn.delay(380)} style={{ marginHorizontal: space.lg, marginTop: space.xxl, borderRadius: radius.xl, borderWidth: 1, borderColor: N.line, overflow: 'hidden' }}>
+    <Animated.View entering={FadeIn.delay(380)} style={{ marginHorizontal: space.lg, marginTop: space.xxl, borderRadius: radius.xl, backgroundColor: N.card, overflow: 'hidden', ...shadow.card }}>
       <View style={{ flexDirection: 'row', paddingVertical: space.md, paddingHorizontal: space.lg, backgroundColor: N.card }}>
         <Text variant="overline" style={{ color: N.subtle, flex: 1.6 }}>{t('premium.compare')}</Text>
         {ids.map((id) => (
@@ -340,6 +342,7 @@ function Compare({ current }: { current: PlanId }) {
  */
 function Earn({ rewards }: { rewards: Rewards }) {
   const { t } = useTranslation();
+  const N = useShopColors();
   const [note, setNote] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const selfDone = rewards.verified || rewards.gifts.some((g) => g.reason === 'verified');
@@ -362,10 +365,10 @@ function Earn({ rewards }: { rewards: Rewards }) {
     </View>
   );
   return (
-    <Animated.View entering={FadeIn.delay(320)} style={{ marginHorizontal: space.lg, marginTop: space.xxl, borderRadius: radius.xl, borderWidth: 1, borderColor: N.line, backgroundColor: N.card, padding: space.xl, gap: space.lg }}>
+    <Animated.View entering={FadeIn.delay(320)} style={{ marginHorizontal: space.lg, marginTop: space.xxl, borderRadius: radius.xl, backgroundColor: N.card, padding: space.xl, gap: space.lg, ...shadow.card }}>
       <View style={{ gap: 4 }}>
         <Text variant="overline" style={{ color: N.sand }}>{t('premium.earn.overline')}</Text>
-        <Text style={{ fontFamily: fonts.display, fontSize: 26, lineHeight: 30, color: N.text }}>{t('premium.earn.title')}</Text>
+        <Text style={{ fontFamily: fonts.display, fontSize: 23, lineHeight: 29, color: N.text }}>{t('premium.earn.title')}</Text>
       </View>
       <Row done={selfDone} title={t('premium.earn.verifyTitle')} body={t(selfDone ? 'premium.earn.verifyDone' : 'premium.earn.verifyBody')} />
       <Row done={rewards.friendsVerified > 0} title={t('premium.earn.inviteTitle')}
@@ -386,11 +389,12 @@ function Membership({ plan, until, discreetOn, onDiscreet, onCancel, cancelling,
   founder: boolean; gifted: boolean;
 }) {
   const { t } = useTranslation();
+  const N = useShopColors();
   return (
-    <View style={{ marginHorizontal: space.lg, marginTop: space.xxl, borderRadius: radius.xl, backgroundColor: N.cardOn, borderWidth: 1, borderColor: N.sand, padding: space.xl, gap: space.lg }}>
+    <View style={{ marginHorizontal: space.lg, marginTop: space.xxl, borderRadius: radius.xl, backgroundColor: N.cardOn, borderWidth: 1, borderColor: N.sand, padding: space.xl, gap: space.lg, ...shadow.card }}>
       <View style={{ gap: 2 }}>
         <Text variant="overline" style={{ color: N.sand }}>{t('premium.yourPlan')}</Text>
-        <Text style={{ fontFamily: fonts.display, fontSize: 30, lineHeight: 34, color: N.text }}>{t(`premium.plan.${plan}`)}</Text>
+        <Text style={{ fontFamily: fonts.display, fontSize: 26, lineHeight: 32, color: N.text }}>{t(`premium.plan.${plan}`)}</Text>
         {until ? <Text variant="caption" style={{ color: N.muted }}>{t('premium.until', { date: until })}</Text> : null}
         {gifted ? <Text variant="caption" style={{ color: N.sand }}>{t('premium.earn.gifted')}</Text> : null}
         {founder ? <Text variant="caption" style={{ color: N.sand }}>{t('premium.founder.yours')}</Text> : null}
@@ -415,6 +419,7 @@ function Membership({ plan, until, discreetOn, onDiscreet, onCancel, cancelling,
 
 function Welcome({ plan, until, onClose }: { plan: PlanId; until: string | null; onClose: () => void }) {
   const { t } = useTranslation();
+  const N = useShopColors();
   return (
     <Animated.View entering={FadeInDown.duration(600)} style={{ paddingHorizontal: space.xl, paddingTop: space.xxxl * 1.5, gap: space.lg, alignItems: 'center' }}>
       <View style={{ width: 64, height: 64, borderRadius: 32, borderWidth: 1, borderColor: N.sand, alignItems: 'center', justifyContent: 'center' }}>
@@ -431,8 +436,9 @@ function Welcome({ plan, until, onClose }: { plan: PlanId; until: string | null;
 /** Administrator: everything is open; one switch shows the app as a free member sees it. */
 function AdminPreview({ on, busy, onChange }: { on: boolean; busy: boolean; onChange: (v: boolean) => void }) {
   const { t } = useTranslation();
+  const N = useShopColors();
   return (
-    <View style={{ marginHorizontal: space.lg, marginTop: space.xxl, borderRadius: radius.lg, borderWidth: 1, borderColor: N.line, padding: space.lg, gap: space.md }}>
+    <View style={{ marginHorizontal: space.lg, marginTop: space.xxl, borderRadius: radius.lg, backgroundColor: N.card, padding: space.lg, gap: space.md, ...shadow.card }}>
       <View style={{ flexDirection: 'row', gap: space.md, alignItems: 'center' }}>
         <Icon name="shield" size={20} color={N.sand} />
         <Text style={{ color: N.text, flex: 1 }}>{t(on ? 'premium.adminPreviewOn' : 'premium.admin')}</Text>
@@ -447,11 +453,12 @@ function AdminPreview({ on, busy, onChange }: { on: boolean; busy: boolean; onCh
 }
 
 function SandButton({ label, onPress, loading }: { label: string; onPress: () => void; loading?: boolean }) {
+  const N = useShopColors();
   return (
     <Pressable onPress={onPress} disabled={loading} accessibilityRole="button" accessibilityLabel={label} accessibilityState={{ busy: loading }}
       style={({ pressed }) => ({ minHeight: 56, borderRadius: radius.pill, alignItems: 'center', justifyContent: 'center', paddingHorizontal: space.xl,
-        backgroundColor: pressed ? N.sandPressed : N.sand, transform: [{ scale: pressed ? 0.985 : 1 }] })}>
-      {loading ? <ActivityIndicator color={N.onSand} /> : <Text style={{ color: N.onSand, fontFamily: fonts.bodySemibold, fontSize: 16, letterSpacing: 0.2 }} numberOfLines={1} adjustsFontSizeToFit>{label}</Text>}
+        backgroundColor: pressed ? N.btnPressed : N.btn, transform: [{ scale: pressed ? 0.985 : 1 }] })}>
+      {loading ? <ActivityIndicator color={N.onBtn} /> : <Text style={{ color: N.onBtn, fontFamily: fonts.bodySemibold, fontSize: 16 }} numberOfLines={1} adjustsFontSizeToFit>{label}</Text>}
     </Pressable>
   );
 }

@@ -96,9 +96,9 @@ export type ThemeColors = { [K in keyof typeof colors.light]: string };
 export const DEFAULT_SCHEME: ColorScheme = 'light';
 
 export const fonts = {
-  display: 'Gabarito_800ExtraBold',
-  displayItalic: 'Gabarito_700Bold',
-  displayRegular: 'Gabarito_700Bold',
+  display: 'Gabarito_600SemiBold',
+  displayItalic: 'Gabarito_600SemiBold',
+  displayRegular: 'Gabarito_600SemiBold',
   displayMedium: 'Gabarito_500Medium',
   body: 'InstrumentSans_400Regular',
   bodyMedium: 'InstrumentSans_500Medium',
@@ -107,8 +107,7 @@ export const fonts = {
 
 /** Hebrew: Gabarito and Instrument Sans have no Hebrew glyphs; Heebo carries both roles. */
 export const hebrewFonts: Record<string, string> = {
-  Gabarito_800ExtraBold: 'Heebo_800ExtraBold',
-  Gabarito_700Bold: 'Heebo_700Bold',
+  Gabarito_600SemiBold: 'Heebo_600SemiBold',
   Gabarito_500Medium: 'Heebo_500Medium',
   InstrumentSans_400Regular: 'Heebo_400Regular',
   InstrumentSans_500Medium: 'Heebo_500Medium',
@@ -121,17 +120,17 @@ export const hebrewFonts: Record<string, string> = {
  * everything you read or press. No tracked capitals anywhere.
  */
 export const type = {
-  hero: { fontFamily: fonts.display, fontSize: 40, lineHeight: 44, letterSpacing: -1.4 },
-  title: { fontFamily: fonts.display, fontSize: 32, lineHeight: 38, letterSpacing: -1 },
-  heading: { fontFamily: fonts.displayRegular, fontSize: 21, lineHeight: 27, letterSpacing: -0.4 },
+  hero: { fontFamily: fonts.display, fontSize: 34, lineHeight: 40, letterSpacing: -0.9 },
+  title: { fontFamily: fonts.display, fontSize: 28, lineHeight: 34, letterSpacing: -0.6 },
+  heading: { fontFamily: fonts.displayRegular, fontSize: 20, lineHeight: 26, letterSpacing: -0.3 },
   /** A member's own words (answers to questions): large, warm, medium weight. */
-  quote: { fontFamily: fonts.displayMedium, fontSize: 23, lineHeight: 30, letterSpacing: -0.4 },
+  quote: { fontFamily: fonts.displayMedium, fontSize: 21, lineHeight: 29, letterSpacing: -0.3 },
   body: { fontFamily: fonts.body, fontSize: 16, lineHeight: 24, letterSpacing: -0.1 },
   bodyStrong: { fontFamily: fonts.bodyMedium, fontSize: 16, lineHeight: 24, letterSpacing: -0.1 },
   label: { fontFamily: fonts.bodyMedium, fontSize: 14, lineHeight: 20, letterSpacing: -0.05 },
   caption: { fontFamily: fonts.body, fontSize: 13, lineHeight: 18 },
   /** Small section label: bold, sentence case (no tracked capitals). */
-  overline: { fontFamily: fonts.displayRegular, fontSize: 15, lineHeight: 20, letterSpacing: -0.2 },
+  overline: { fontFamily: fonts.displayMedium, fontSize: 15, lineHeight: 20, letterSpacing: -0.1 },
 } as const;
 
 export const space = { xxs: 2, xs: 4, sm: 8, md: 12, lg: 16, xl: 24, xxl: 32, xxxl: 48 } as const;
@@ -163,8 +162,8 @@ export const hitSlop = 48;
 
 export const shadow = {
   /** Warm, garnet-tinted: cards seem lit from above, not grey-shadowed. */
-  card: { shadowColor: '#8C1D3C', shadowOpacity: 0.09, shadowRadius: 22, shadowOffset: { width: 0, height: 8 }, elevation: 2 },
-  float: { shadowColor: '#8C1D3C', shadowOpacity: 0.18, shadowRadius: 30, shadowOffset: { width: 0, height: 14 }, elevation: 6 },
+  card: { shadowColor: '#8C1D3C', shadowOpacity: 0.06, shadowRadius: 18, shadowOffset: { width: 0, height: 6 }, elevation: 1 },
+  float: { shadowColor: '#8C1D3C', shadowOpacity: 0.14, shadowRadius: 28, shadowOffset: { width: 0, height: 12 }, elevation: 5 },
   /** The amber halo around the like button and the logo. */
-  glow: { shadowColor: '#F2A65A', shadowOpacity: 0.75, shadowRadius: 26, shadowOffset: { width: 0, height: 0 }, elevation: 8 },
+  glow: { shadowColor: '#F2A65A', shadowOpacity: 0.5, shadowRadius: 22, shadowOffset: { width: 0, height: 0 }, elevation: 8 },
 } as const;
