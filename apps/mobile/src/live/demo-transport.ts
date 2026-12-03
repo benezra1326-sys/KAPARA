@@ -180,9 +180,11 @@ export class DemoTransport implements LiveTransport {
     // The other requests stay active, on hold while I am in the call (Avishay, 03/12).
     this.stopSearchTimers();
     this.pending = this.pending.filter((p) => p.callId !== callId);
-    this.call = { ...chosen };
+    this.call = { ...chosen, context: 'live' };
+    // They said yes: I take the call myself (nothing starts by itself), within 30 s.
     this.set('accepted');
-    this.connect2(chosen.callId, true);
+    const id = chosen.callId;
+    this.later(30_000, () => { if (this.call?.callId === id && this.call.state === 'accepted') this.end('ended'); });
   }
 
   async searchStop() { this.stopSearchTimers(); this.pending = []; }
@@ -204,9 +206,11 @@ export class DemoTransport implements LiveTransport {
     if (!chosen) { this.laterSearch(2000, () => this.someoneAccepts()); return; }
     this.stopSearchTimers();
     this.pending = [];
-    this.call = { ...chosen };
+    this.call = { ...chosen, context: 'live' };
+    // They said yes: I take the call myself (nothing starts by itself), within 30 s.
     this.set('accepted');
-    this.connect2(chosen.callId, true);
+    const id = chosen.callId;
+    this.later(30_000, () => { if (this.call?.callId === id && this.call.state === 'accepted') this.end('ended'); });
   }
 
   private laterSearch(ms: number, fn: () => void) { this.searchTimers.push(setTimeout(fn, ms)); }
@@ -229,6 +233,13 @@ export class DemoTransport implements LiveTransport {
     if (!accept) { this.end('declined'); return { ok: true }; }
     this.set('accepted');
     this.connect2(callId, video && this.call.mode === 'video');
+    return { ok: true };
+  }
+
+  async confirm(callId: string, accept: boolean): Promise<Ack> {
+    if (this.call?.callId !== callId || this.call.state !== 'accepted' || this.call.direction !== 'outgoing') return { ok: false, error: 'not_found' };
+    if (!accept) { this.end('ended'); return { ok: true }; }
+    this.connect2(callId, true);
     return { ok: true };
   }
 

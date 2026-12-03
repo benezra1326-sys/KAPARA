@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 import { useRouter } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Linking, Modal, Pressable, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, FadeOut } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -48,11 +48,21 @@ export default function CallScreen() {
 
   // A new video round always starts with my camera on (I just accepted it).
   useEffect(() => { if (call?.state === 'video_on') setCameraOn(true); }, [call?.state]);
-  // If I declined (or let ring) an incoming call, simply leave: nothing to summarise.
+  // As soon as the call stops (I hang up, the other person hangs up, or nobody took it),
+  // I am straight back on my page: no end screen to close (Avishay, 03/12). A real conversation
+  // leaves a small line on Live; a call that never started leaves nothing.
+  const hadCall = useRef(false);
+  const left = useRef(false);
+  if (call) hadCall.current = true;
   useEffect(() => {
-    if (!call && s.lastEnded?.direction === 'incoming' && s.lastEnded.state !== 'ended') back();
-  }, [call, s.lastEnded, back]);
+    if (call || !hadCall.current || left.current) return;
+    left.current = true;
+    if (!s.lastEnded || s.lastEnded.durationSec === 0) store.clearEnded();
+    router.canGoBack() ? router.back() : router.replace('/live');
+  }, [call, s.lastEnded, router, store]);
 
+  // Leaving: the dark background only, for the instant it takes to go back.
+  if (!call && hadCall.current) return <View style={{ flex: 1, backgroundColor: palette.night }} />;
   if (!call) {
     const ended = s.lastEnded;
     return (
@@ -89,6 +99,9 @@ export default function CallScreen() {
   const videoAllowed = call.state === 'video_on';
   const secs = s.connectedAt ? Math.floor((now - s.connectedAt) / 1000) : 0;
   const incomingInvite = call.state === 'invited' && call.direction === 'incoming';
+  // Live: the other person accepted my like; the call waits for me to take it.
+  const toConfirm = call.state === 'accepted' && call.direction === 'outgoing';
+  const ringing = call.state === 'invited' || call.state === 'accepted';
   const peerAsksVideo = call.state === 'video_requested' && call.videoRequestedBy === 'peer';
   const status = statusLine(call, t, secs);
   const incomingVideo = incomingInvite && call.mode === 'video';
@@ -108,7 +121,7 @@ export default function CallScreen() {
       <View style={{ paddingTop: insets.top + space.md, paddingHorizontal: space.lg, gap: space.sm }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, flexWrap: 'wrap' }}>
         {/* Once connected, the microphone and camera chips below already say it. */}
-        {call.state === 'invited' ? (
+        {ringing ? (
           <Chip icon={call.mode === 'video' ? 'video' : 'audio'} label={call.mode === 'video' ? t('call.videoCall') : t('call.audioCall')} color={INK} />
         ) : videoAllowed ? (
           <Chip icon="video" label={t('call.videoOnBadge')} color={OLIVE} />
@@ -116,7 +129,7 @@ export default function CallScreen() {
         {demoCall ? <Chip label={t('call.demoBanner')} color={palette.grenatRose} /> : s.join?.mode === 'webrtc' ? <Chip icon="shield" label={t('call.direct')} color={INK_MUTED} /> : null}
       </View>
       {/* My own microphone and camera, always stated in words (not only by an icon). */}
-      {call.state !== 'invited' && !incomingInvite ? (
+      {!ringing ? (
         <View accessibilityLiveRegion="polite" style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
           <Chip icon={micOn ? 'mic' : 'micOff'} label={t(micOn ? 'call.micState' : 'call.micOffState')} color={micOn ? INK : palette.grenatRose} />
           <Chip icon={videoAllowed && cameraOn ? 'video' : 'videoOff'} label={t(!videoAllowed ? 'call.camNever' : cameraOn ? 'call.camState' : 'call.camOffState')} color={videoAllowed && cameraOn ? OLIVE : INK} />
@@ -134,6 +147,7 @@ export default function CallScreen() {
           </View>
           <View style={{ alignItems: 'center', gap: space.xs }}>
             {incomingInvite ? <Text variant="overline" style={{ color: palette.grenatRose }}>{t('call.incomingOverline')}</Text> : null}
+            {toConfirm ? <Text variant="overline" style={{ color: OLIVE }}>{t('call.confirmOverline')}</Text> : null}
             <Text variant="hero" style={{ color: INK, textAlign: 'center' }} accessibilityRole="header">{peer.firstName}</Text>
             {peer.isDemo ? <DemoBadge /> : null}
             <Text style={{ color: INK_MUTED, textAlign: 'center' }} accessibilityLiveRegion="polite">{status}</Text>
@@ -175,7 +189,15 @@ export default function CallScreen() {
 
       {/* Controls */}
       <View style={{ paddingHorizontal: space.xl, paddingBottom: insets.bottom + space.xl, gap: space.xl }}>
-        {incomingInvite ? (
+        {toConfirm ? (
+          <Animated.View entering={FadeInDown.duration(280)} style={{ gap: space.lg }}>
+            <Text variant="caption" style={{ color: INK_MUTED, textAlign: 'center' }}>{t('call.confirmHint')}</Text>
+            <View style={{ flexDirection: 'row', gap: space.md }}>
+              <PillButton label={t('call.confirmDecline')} onPress={() => void store.confirm(false)} bg={GLASS} />
+              <PillButton label={t('call.confirmAccept')} icon="video" onPress={() => void store.confirm(true)} bg={OLIVE} fg={palette.night} />
+            </View>
+          </Animated.View>
+        ) : incomingInvite ? (
           <Animated.View entering={FadeInDown.duration(280)} style={{ gap: space.lg }}>
             <Text variant="caption" style={{ color: INK_MUTED, textAlign: 'center' }}>{incomingVideo ? t('call.incomingVideoHint') : t('call.incomingHint')}</Text>
             {incomingVideo ? (
@@ -195,7 +217,7 @@ export default function CallScreen() {
               </View>
             )}
           </Animated.View>
-        ) : call.state === 'invited' ? (
+        ) : ringing ? (
           <View style={{ alignItems: 'center' }}>
             <RoundButton icon="hangup" label={t('call.cancel')} onPress={() => void store.hangup()} bg={RED} size={72} />
           </View>
@@ -252,7 +274,7 @@ function statusLine(call: CallSnapshot, t: TFunction, secs: number): string {
     case 'invited':
       if (call.direction === 'outgoing') return call.mode === 'video' ? t('call.outgoingVideo') : call.mode === 'audio' ? t('call.outgoingAudio') : t('call.outgoingHint');
       return call.mode === 'video' ? t('call.incomingVideoTitle', { name }) : t('call.incomingTitle', { name });
-    case 'accepted': return t('call.connecting');
+    case 'accepted': return call.direction === 'outgoing' ? t('call.confirmTitle', { name }) : t('call.waitingConfirm', { name });
     case 'video_requested': return call.videoRequestedBy === 'me' ? t('call.videoPending', { name }) : formatDuration(secs);
     default: return formatDuration(secs);
   }

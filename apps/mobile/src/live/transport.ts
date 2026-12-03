@@ -33,6 +33,8 @@ export interface LiveTransport {
   videoRespond(callId: string, accept: boolean): Promise<Ack>;
   videoStop(callId: string): Promise<Ack>;
   hangup(callId: string): Promise<Ack>;
+  /** Live: the other person accepted my request; I take the call (or decline it). Nothing starts by itself. */
+  confirm?(callId: string, accept: boolean): Promise<Ack>;
   report(callId: string, reason: CallReportReason): Promise<Ack>;
 
   /**
