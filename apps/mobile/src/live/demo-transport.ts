@@ -2,6 +2,8 @@ import { RULES } from '@kapara/config';
 import type { CallMode, CallSnapshot, CallState, LiveMember, LiveSearchFilters, LiveSettings, LiveStatus } from '@kapara/shared';
 import { DEMO_PICKS, DEMO_PROFILES } from '../demo/profiles';
 import { DEMO_PEOPLE, DEMO_VIEWER_KEY, demoUserId } from '../demo/people';
+import { seeksMatch } from '../me/seeks';
+import { meStore } from '../me/store';
 import { Emitter, type Ack, type LiveServerEvent, type LiveTransport } from './transport';
 
 /** Calls that can ring at once in Live: free 5, paid 10 (Avishay, 01/12). Same as public.live_max_ringing(). */
@@ -22,12 +24,13 @@ const PLANNED = new Set(DEMO_PICKS.map((r) => r.profile.id));
 DEMO_LIVE_ALL.sort((a, b) => Number(PLANNED.has(b.member.userId)) - Number(PLANNED.has(a.member.userId)));
 
 /**
- * Fictional members shown in Live. Live shows everyone online (Avishay, 01/12):
- * no "Je recherche" here; only paid filters (gender, city) narrow it.
+ * Fictional members shown in Live: everyone online who is compatible both ways
+ * ("Je recherche", Avishay 3/12); paid filters (gender, city) narrow it further.
  * Same rule as the database (public.live_can_call).
  */
 export function demoLiveMembers(filters: LiveSearchFilters = {}): LiveMember[] {
   return DEMO_LIVE_ALL
+    .filter((x) => seeksMatch(meStore.get(), x))
     .filter((x) => !filters.gender || x.gender === filters.gender)
     .filter((x) => !filters.regionCode || x.member.regionCode === filters.regionCode)
     .map((x) => x.member);

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { space } from '@kapara/design';
 import { uploadsPending } from '../../src/me/photos';
 import { useMe } from '../../src/me/store';
+import { GOOD_PHOTOS } from '../../src/me/completion';
 import { Button, PhotoGrid, Progress, SkipToEnd, Screen, Section, Text } from '../../src/ui';
 
 /** Photos: encouraged, not forced. Without one, the profile is simply not suggested yet. */
@@ -22,7 +23,11 @@ export default function OnbPhotos() {
       </View>
     }>
       <View style={{ marginBottom: space.xl }}><Progress total={4} current={1} /></View>
-      <View style={{ paddingHorizontal: space.xl, marginBottom: space.xl }}><Text tone="textMuted">{t('photos.onbIntro')}</Text></View>
+      <View style={{ paddingHorizontal: space.xl, marginBottom: space.xl, gap: space.sm }}>
+        <Text tone="textMuted">{t('photos.onbIntro')}</Text>
+        {/* The rule, said before it matters: no photo, not suggested. */}
+        <Text variant="label">{t('photos.onbRule', { n: ready, good: GOOD_PHOTOS })}</Text>
+      </View>
       <Section><PhotoGrid /></Section>
     </Screen>
   );

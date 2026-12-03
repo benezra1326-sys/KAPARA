@@ -321,3 +321,10 @@ export async function savePreferences(prefs: { genders: string[] } & Record<stri
 export function useCloudAccount() {
   return useSyncExternalStore(cloudAccount.subscribe, () => current, () => current);
 }
+
+/** Terms and community rules accepted at sign-up: date kept in members.privacy (no schema change). */
+export async function recordTermsAccepted(at: string) {
+  if (!current) return;
+  const { data } = await sb.from('members').select('privacy').eq('id', current.id).maybeSingle();
+  must(await sb.from('members').update({ privacy: { ...((data?.privacy as Record<string, unknown> | null) ?? {}), termsAcceptedAt: at } }).eq('id', current.id));
+}

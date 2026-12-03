@@ -16,8 +16,8 @@ import { useTheme } from '../src/theme';
 import { Button, ChoiceList, Chips, CitySheet, EmptyState, Icon, Row, Screen, Section, Sheet, Text } from '../src/ui';
 import { useBrowseRegion } from '../src/me/browse';
 import { cityOf } from '../src/me/identity';
-import { storesData, useMe, type SensitiveField } from '../src/me/store';
-import { openPaywall, usePlan } from '../src/premium/store';
+import { meStore, storesData, useMe, type SensitiveField } from '../src/me/store';
+import { useSaveMe } from '../src/me/api';
 
 /**
  * "Qui je recherche": who the member wants to meet. Two blocks only:
@@ -36,6 +36,7 @@ export default function PreferencesScreen() {
   const { c } = useTheme();
   const q = usePreferences();
   const save = useSavePreferences();
+  const saveMe = useSaveMe();
   const [draft, setDraft] = useState<Prefs | null>(null);
   const [editing, setEditing] = useState<MatchableField | null>(null);
   const [cityOpen, setCityOpen] = useState(false);
@@ -43,9 +44,8 @@ export default function PreferencesScreen() {
   const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const browse = useBrowseRegion();
   const me = useMe();
-  // Choosing the gender is paid (Avishay, 2/12): free sees everyone. The database applies the same rule.
-  const plan = usePlan();
-  const choose = plan.data?.liveFiltersAllowed ?? false;
+  // "Je recherche" is free for everyone (Avishay, 3/12): only mutually compatible profiles are shown,
+  // the same rule as the database (viewer_seeks_match). Another city stays Plus and Cercle.
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const pending = useRef<Prefs | null>(null);
 
@@ -98,6 +98,13 @@ export default function PreferencesScreen() {
     update(withCriterion(draft, key, cr), true);
     void Haptics.selectionAsync();
   };
+  // One tap: my own answer (already given, already consented) now counts for suggestions too.
+  const useMine = (key: MatchableField) => {
+    const f = meStore.get().jewishLife[key];
+    if (!f) return;
+    meStore.setField(key, { ...f, useForMatching: true }, false);
+    saveMe.mutate({ answers: { [key]: meStore.get().jewishLife[key] ?? null } });
+  };
   const life = CRITERIA.filter((k) => LIFE.includes(k));
   const jewish = CRITERIA.filter((k) => !LIFE.includes(k));
   const activeJewish = jewish.filter((k) => criterionOf(draft, k).mode !== 'none');
@@ -131,19 +138,11 @@ export default function PreferencesScreen() {
         <CitySheet visible={cityOpen} onClose={() => setCityOpen(false)} />
       </Block>
 
-      <Block title={t('profile.seeking')} value={choose ? undefined : t('preferences.everyone')}>
-        {choose ? (
-          <>
-            <Chips label={t('profile.seeking')} values={draft.genders} onToggle={toggleGender}
-              options={GENDERS.map((g) => ({ id: g, label: t(`profile.gender.${g}`) }))} />
-            {!valid ? <Text variant="caption" style={{ color: c.danger }} accessibilityLiveRegion="polite">{t('preferences.gendersRequired')}</Text> : null}
-          </>
-        ) : (
-          <>
-            <Text variant="caption" tone="textMuted">{t('preferences.genderLocked')}</Text>
-            <Button kind="secondary" icon="lock" label={t('preferences.unlockFilters')} onPress={() => openPaywall('gender')} style={{ alignSelf: 'flex-start' }} />
-          </>
-        )}
+      <Block title={t('profile.seeking')}>
+        <Chips label={t('profile.seeking')} values={draft.genders} onToggle={toggleGender}
+          options={GENDERS.map((g) => ({ id: g, label: t(`profile.gender.${g}`) }))} />
+        {!valid ? <Text variant="caption" style={{ color: c.danger }} accessibilityLiveRegion="polite">{t('preferences.gendersRequired')}</Text> : null}
+        <Text variant="caption" tone="textMuted">{t('preferences.genderNote')}</Text>
       </Block>
 
       <Block title={t('preferences.age')} value={t('preferences.ageRange', { min: draft.ageMin, max: draft.ageMax })}>
@@ -153,11 +152,12 @@ export default function PreferencesScreen() {
         </View>
       </Block>
 
-      <Block title={t('preferences.distance')} value={t('preferences.distanceKm', { km: draft.maxDistanceKm })} hint={t('preferences.distanceHint')}>
+      {/* The real backend matches by city only: no distance setting that would do nothing. */}
+      {!CLOUD ? <Block title={t('preferences.distance')} value={t('preferences.distanceKm', { km: draft.maxDistanceKm })} hint={t('preferences.distanceHint')}>
         <Chips label={t('preferences.distance')} values={[String(draft.maxDistanceKm)]}
           onToggle={(id) => set({ maxDistanceKm: Number(id) })}
           options={DISTANCE_STEPS.map((km) => ({ id: String(km), label: t('preferences.km', { km }) }))} />
-      </Block>
+      </Block> : null}
 
       <Heading title={t('preferences.criteria')} intro={t('preferences.criteriaIntro')} />
       {life.length ? <Section title={t('jl.groups.future')}>{criterionRows(life)}</Section> : null}
@@ -171,7 +171,8 @@ export default function PreferencesScreen() {
       </Section>
 
       {editing ? (
-        <CriterionSheet field={editing} initial={criterionOf(draft, editing)} mine={me.jewishLife[editing]} onClose={() => setEditing(null)}
+        <CriterionSheet field={editing} initial={criterionOf(draft, editing)} mine={me.jewishLife[editing]} consented={!!me.consents[editing]} onClose={() => setEditing(null)}
+          onUseMine={() => useMine(editing)}
           onDone={(cr) => saveCriterion(editing, cr)}
           onAnswer={() => { const key = editing; setEditing(null); router.push({ pathname: '/profile/field/[key]', params: { key } }); }} />
       ) : null}
@@ -264,8 +265,8 @@ function Stepper({ label, value, min, max, onChange }: { label: string; value: n
   );
 }
 
-function CriterionSheet({ field, initial, mine, onClose, onDone, onAnswer }: {
-  field: MatchableField; initial: Criterion; mine?: SensitiveField; onClose: () => void; onDone: (c: Criterion) => void; onAnswer: () => void;
+function CriterionSheet({ field, initial, mine, consented, onClose, onDone, onAnswer, onUseMine }: {
+  field: MatchableField; initial: Criterion; mine?: SensitiveField; consented: boolean; onClose: () => void; onDone: (c: Criterion) => void; onAnswer: () => void; onUseMine: () => void;
 }) {
   const { t } = useTranslation();
   const { c } = useTheme();
@@ -274,6 +275,7 @@ function CriterionSheet({ field, initial, mine, onClose, onDone, onAnswer }: {
   const options = MATCHABLE_FIELDS[field] as readonly string[];
   const toggle = (v: string) => setCr({ ...cr, values: cr.values.includes(v) ? cr.values.filter((x) => x !== v) : [...cr.values, v] });
   const needsValues = cr.mode !== 'none' && !cr.values.length;
+  const canUse = !!mine && consented && storesData(mine) && !mine.preferNotToSay && typeof mine.value === 'string';
   return (
     <Sheet visible onClose={onClose}>
       <Text variant="heading" accessibilityRole="header">{t(`jl.short.${field}`)}</Text>
@@ -300,10 +302,19 @@ function CriterionSheet({ field, initial, mine, onClose, onDone, onAnswer }: {
       ) : null}
         {cr.mode !== 'none' && !(mine && storesData(mine) && mine.useForMatching) ? (
           <View style={{ padding: space.lg, gap: space.sm, borderRadius: radius.md, backgroundColor: c.surfaceAlt }}>
-            <Text variant="caption" tone="textMuted">{t('preferences.yourAnswerHint')}</Text>
-            <Button kind="secondary" label={t('preferences.yourAnswer')} onPress={onAnswer} style={{ alignSelf: 'flex-start' }} />
+            {canUse ? (
+              <>
+                <Text variant="caption" tone="textMuted">{t('preferences.useMineHint', { answer: t(`jl.options.${field}.${String(mine!.value)}`) })}</Text>
+                <Button kind="secondary" label={t('preferences.useMine')} onPress={onUseMine} style={{ alignSelf: 'flex-start' }} />
+              </>
+            ) : (
+              <>
+                <Text variant="caption" tone="textMuted">{t('preferences.yourAnswerHint')}</Text>
+                <Button kind="secondary" label={t('preferences.yourAnswer')} onPress={onAnswer} style={{ alignSelf: 'flex-start' }} />
+              </>
+            )}
           </View>
-        ) : null}
+        ) : cr.mode !== 'none' && mine?.useForMatching ? <Text variant="caption" tone="accent">{t('preferences.mineUsed')}</Text> : null}
       </ScrollView>
       {needsValues ? <Text variant="caption" style={{ color: c.danger }} accessibilityLiveRegion="polite">{t('preferences.pickOne')}</Text> : null}
       <Button label={t('common.save')} disabled={needsValues} onPress={() => onDone(cr)} />
