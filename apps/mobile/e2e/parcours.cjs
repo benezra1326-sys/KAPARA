@@ -108,6 +108,19 @@ async function run(base, scheme) {
   await check('pour-toi');
   await click('Réagir'); await check('pour-toi-reagir'); await p.keyboard.press('Escape');
   await p.goto(`${base}/`); await p.waitForTimeout(1200);
+  // Aimer une photo en un geste : double-tap sur la photo principale, sans écran intermédiaire,
+  // puis « Ajouter un mot ? » (facultatif) sous la page.
+  last = 'double-tap sur la photo';
+  await p.getByRole('button', { name: 'Aimer cette photo' }).first().waitFor({ timeout: 8000 });
+  const hero = p.getByRole('button', { name: 'Aimer cette photo' }).first();
+  const box = await hero.boundingBox();
+  await p.mouse.dblclick(box.x - 120, box.y - 120);
+  await p.waitForTimeout(250); await shot('pour-toi-coeur');
+  await T('Ajouter un mot ?').waitFor({ timeout: 6000 }); await check('pour-toi-aime');
+  await click('Ajouter un mot ?');
+  await p.locator('textarea:visible').last().fill('Superbe lumière sur cette photo.'); await check('pour-toi-un-mot');
+  await click('Envoyer mon mot'); await T('Votre mot est parti avec votre j’aime.').waitFor({ timeout: 6000 }); await check('pour-toi-mot-envoye');
+  await p.goto(`${base}/`); await p.waitForTimeout(1200);
   await click('Pas pour moi'); await check('pour-toi-pas-pour-moi');
   // Onglets.
   for (const [tab, name] of [['Croisés', 'croises'], ['Live', 'live'], ['Messages', 'messages'], ['Moi', 'moi']]) {

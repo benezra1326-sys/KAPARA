@@ -10,14 +10,16 @@ import { DemoBadge } from './DemoBadge';
 import { Icon } from './Icon';
 import { useLayout } from './layout';
 import { Text } from './Text';
+import { LikeBurst, useTaps } from './LikeBurst';
 
 /**
  * A person's photos, full screen, one at a time: swipe (or the arrows on a
- * computer) to go through them, the heart to react to the one on screen.
+ * computer) to go through them; a double-tap or the heart likes the one on
+ * screen at once (`onReact` answers false when nothing was sent).
  * The background stays aubergine whatever the theme, so the photo leads.
  */
 export function PhotoViewer({ profile: p, index, onClose, onReact }: {
-  profile?: ProfilePublic; index: number | null; onClose: () => void; onReact?: (photoId: string) => void;
+  profile?: ProfilePublic; index: number | null; onClose: () => void; onReact?: (photoId: string) => boolean | void;
 }) {
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -46,6 +48,9 @@ export function PhotoViewer({ profile: p, index, onClose, onReact }: {
     if (n !== at && n >= 0 && n < photos.length) setAt(n);
   };
   const current = photos[at];
+  const [burst, setBurst] = useState(0);
+  const like = () => { if (current && onReact && onReact(current.id) !== false) setBurst((n) => n + 1); };
+  const tap = useTaps(undefined, onReact ? like : undefined);
   const desktop = Platform.OS === 'web' && width >= 720;
 
   return (
@@ -55,11 +60,15 @@ export function PhotoViewer({ profile: p, index, onClose, onReact }: {
           style={{ flex: 1 }} contentContainerStyle={{ alignItems: 'center' }}>
           {photos.map((ph, n) => (
             <View key={ph.id} style={{ width, height, alignItems: 'center', justifyContent: 'center' }}>
-              <Image source={photoSource(ph.url)} style={{ width: desktop ? Math.min(width - 200, height * 0.8) : width, height: desktop ? height - 120 : height * 0.78 }}
-                contentFit="contain" accessibilityLabel={ph.caption ?? t('pick.photoOf', { name: p?.firstName ?? '', n: n + 1 })} />
+              <Pressable onPress={tap} accessibilityRole="image" accessibilityHint={onReact ? t('liked.doubleTapLike') : undefined}>
+                <Image source={photoSource(ph.url)} style={{ width: desktop ? Math.min(width - 200, height * 0.8) : width, height: desktop ? height - 120 : height * 0.78 }}
+                  contentFit="contain" accessibilityLabel={ph.caption ?? t('pick.photoOf', { name: p?.firstName ?? '', n: n + 1 })} />
+              </Pressable>
             </View>
           ))}
         </ScrollView>
+
+        <LikeBurst play={burst} size={120} />
 
         {/* Top: close, whose photos, where we are. */}
         <View style={{ position: 'absolute', top: insets.top + space.md, start: space.lg, end: space.lg, flexDirection: 'row', alignItems: 'center', gap: space.md }}>
@@ -90,7 +99,7 @@ export function PhotoViewer({ profile: p, index, onClose, onReact }: {
             {current?.caption ? <Text variant="body" style={{ color: '#FFFFFF' }} numberOfLines={3}>{current.caption}</Text> : null}
           </View>
           {onReact && current ? (
-            <Pressable onPress={() => onReact(current.id)} accessibilityRole="button" accessibilityLabel={t('pick.reactToPhoto')}
+            <Pressable onPress={like} accessibilityRole="button" accessibilityLabel={t('liked.likePhoto')}
               style={({ pressed }) => [{ flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 56, paddingHorizontal: space.xl, borderRadius: radius.pill,
                 backgroundColor: palette.grenatLift, transform: [{ scale: pressed ? 0.95 : 1 }] }, shadow.float]}>
               <Icon name="heart" size={22} color="#FFFFFF" />

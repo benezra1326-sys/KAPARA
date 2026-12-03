@@ -31,7 +31,11 @@ export type ReactSheetTarget = ReactTarget | 'choose';
  * "React" button, it first asks which photo or answer, then the same.
  * The liked element travels with the like: the other person sees it.
  */
-export function ReactSheet({ profile, target, onClose, onDone }: { profile?: ProfilePublic; target: ReactSheetTarget | null; onClose: () => void; onDone: (matched: boolean) => void }) {
+export function ReactSheet({ profile, target, onClose, onDone, onLikePhoto }: {
+  profile?: ProfilePublic; target: ReactSheetTarget | null; onClose: () => void; onDone: (matched: boolean) => void;
+  /** Photos are liked in one gesture: picking one in the list sends the like at once (no second step). */
+  onLikePhoto?: (photoId: string) => void;
+}) {
   const { t } = useTranslation();
   const { c } = useTheme();
   const [comment, setComment] = useState('');
@@ -85,14 +89,14 @@ export function ReactSheet({ profile, target, onClose, onDone }: { profile?: Pro
     <Sheet visible onClose={onClose}>
       <View style={{ gap: space.xs }}>
         <Text variant="heading" accessibilityRole="header">{t('liked.chooseTitle', { name })}</Text>
-        <Text variant="caption" tone="textMuted">{t('liked.chooseBody', { name })}</Text>
+        <Text variant="caption" tone="textMuted">{t(onLikePhoto ? 'liked.chooseBodyQuick' : 'liked.chooseBody', { name })}</Text>
       </View>
       <ScrollView style={{ flexGrow: 0 }} contentContainerStyle={{ gap: space.lg }} showsVerticalScrollIndicator={false}>
         {profile?.photos.length ? (
           <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm }}>
             {profile.photos.map((ph, n) => (
-              <Pressable key={ph.id} onPress={() => setPicked({ kind: 'photo', id: ph.id })} accessibilityRole="button"
-                accessibilityLabel={`${t('pick.reactToPhoto')}, ${t('pick.photoOf', { name, n: n + 1 })}`}
+              <Pressable key={ph.id} onPress={() => (onLikePhoto ? onLikePhoto(ph.id) : setPicked({ kind: 'photo', id: ph.id }))} accessibilityRole="button"
+                accessibilityLabel={`${onLikePhoto ? t('liked.likeThisPhoto') : t('pick.reactToPhoto')}, ${t('pick.photoOf', { name, n: n + 1 })}`}
                 style={({ pressed }) => ({ borderRadius: radius.md, overflow: 'hidden', opacity: pressed ? 0.8 : 1 })}>
                 <Image source={photoSource(ph.url)} style={{ width: 104, height: 130 }} contentFit="cover" contentPosition="top" accessibilityIgnoresInvertColors />
                 <View style={{ position: 'absolute', end: 6, bottom: 6, width: 30, height: 30, borderRadius: 15, backgroundColor: c.bg, alignItems: 'center', justifyContent: 'center' }}>
@@ -149,8 +153,9 @@ export function ReactSheet({ profile, target, onClose, onDone }: { profile?: Pro
             <Text variant="quote" numberOfLines={5} style={{ fontSize: 22, lineHeight: 29 }}>{prompt.answer}</Text>
           </View>
         ) : null}
-        <Field label={t('pick.commentLabel')} placeholder={t('forYou.commentPlaceholder')} value={comment} onChangeText={setComment}
-          maxLength={200} multiline counter hint={t('liked.commentHint', { name })} />
+        {/* On an answer, a word makes the difference: it is offered first, and the keyboard is already open. */}
+        <Field label={prompt ? t('liked.wordFor', { name }) : t('pick.commentLabel')} placeholder={prompt ? t('liked.answerPlaceholder') : t('forYou.commentPlaceholder')} value={comment} onChangeText={setComment}
+          maxLength={200} multiline counter autoFocus={!!prompt} hint={prompt ? t('liked.answerHint', { name }) : t('liked.commentHint', { name })} />
         {send.isError && !isQuotaError(send.error) ? <Text variant="caption" style={{ color: c.danger }}>{t('pick.sendError')}</Text> : null}
         {DEMO_MODE && !CLOUD ? <Text variant="caption" tone="textSubtle">{t('pick.demoSend')}</Text> : null}
       </ScrollView>

@@ -17,6 +17,8 @@
     <style id="expo-reset">
       html, body { height: 100%; background: #FBF7F0; }
       body { overflow: hidden; }
+      /* Double-tap = « j'aime » sur une photo : Safari ne zoome plus au double-tap (le pincement reste possible). */
+      :where(*) { touch-action: manipulation; }
       #root { display: flex; height: 100%; flex: 1; }
     </style>
   </head>
