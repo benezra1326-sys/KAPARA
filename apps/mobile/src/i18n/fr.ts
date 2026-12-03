@@ -6,6 +6,7 @@
  */
 export default {
   nav: {
+    newBadge: 'du nouveau',
     demoFooter: 'Démonstration : profils fictifs, rien n’est envoyé.',
   },
   ux: {
@@ -353,8 +354,10 @@ export default {
     },
   },
   messages: {
-    newConnections: 'Nouveaux liens',
-    newWith: 'Nouveau lien avec {{name}} : écrire le premier message',
+    newMatches: 'Nouveaux matchs',
+    conversations: 'Conversations',
+    unseen: 'Nouveau',
+    newMatchA11y: 'Nouveau match avec {{name}} : écrire le premier mot',
     callAudio: 'Appeler {{name}}',
     callVideo: 'Appel vidéo avec {{name}}',
     title: 'Messages',
@@ -970,6 +973,12 @@ export default {
     demoComment1: 'Votre réponse m’a fait sourire. Vous avez une adresse à conseiller ?',
     demoComment2: 'Pareil pour moi, c’est exactement ce que je cherche.',
   },
+  match: {
+    title: 'C’est réciproque',
+    body: '{{name}} et vous vous plaisez. Un premier mot sur ce qui vous a plu, c’est souvent le plus simple.',
+    write: 'Écrire à {{name}}',
+    later: 'Plus tard',
+  },
   pick: {
     counter: 'Profil {{current}} sur {{total}}',
     counterDone: 'Vous avez vu les {{total}} profils du jour',
@@ -1049,6 +1058,7 @@ export default {
       education: "Études",
       smoking: "Tabac",
       drinking: "Alcool",
+      conversionOpenness: "Personne convertie",
     },
     q: {
       practice: 'Comment décririez-vous votre rapport à la tradition ?',
@@ -1074,6 +1084,7 @@ export default {
       education: "Vos études",
       smoking: "Le tabac",
       drinking: "L’alcool",
+      conversionOpenness: "Seriez-vous ouvert·e à rencontrer une personne convertie ou en cours de conversion au judaïsme ?",
     },
     help: {
       practice: 'Chaque parcours est différent. Choisissez ce qui vous ressemble le plus, ou précisez avec vos mots.',
@@ -1099,6 +1110,7 @@ export default {
       education: "Votre niveau le plus élevé, si vous souhaitez le dire.",
       smoking: "Une information simple qui évite des surprises.",
       drinking: "Le kiddouch ne compte pas.",
+      conversionOpenness: "Facultatif et privé par défaut.",
     },
     options: {
       practice: {
@@ -1234,6 +1246,11 @@ export default {
         rarely: "Rarement",
         socially: "En soirée",
         regularly: "Régulièrement",
+      },
+      conversionOpenness: {
+        yes: "Oui",
+        maybe: "Pourquoi pas",
+        no: "Non",
       },
     },
     tags: {

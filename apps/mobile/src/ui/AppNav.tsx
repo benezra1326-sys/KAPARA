@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { fonts, hitSlop, layout, palette, radius, shadow, space } from '@kapara/design';
 import { DEMO_MODE } from '../api/client';
 import { CLOUD } from '../cloud/client';
+import { useHasNew } from '../social/seen';
 import { useTheme } from '../theme';
 import { Icon, type IconName } from './Icon';
 import { Logo } from './Logo';
@@ -30,6 +31,7 @@ export function AppNav({ state, descriptors, emitter, navigateToTab }: TabBarPro
   const { bp } = useLayout();
   const sidebar = bp === 'desktop';
   const phone = bp === 'phone';
+  const hasNew = useHasNew();
 
   const items = state.routes.map((route, index) => {
     const { options } = descriptors[route.key]!;
@@ -40,10 +42,19 @@ export function AppNav({ state, descriptors, emitter, navigateToTab }: TabBarPro
       if (!focused && !e.defaultPrevented) navigateToTab(route.key);
     };
     const color = phone ? (focused ? palette.ink : 'rgba(255,246,236,0.62)') : focused ? c.accent : c.textSubtle;
-    const icon = <Icon name={TAB_ICONS[route.name] ?? 'sparkle'} size={sidebar ? 22 : 23} color={color} filled={focused} />;
+    // A small dot: something new in Messages (a match, a message, a like). Never a number, never pressure.
+    const dot = route.name === 'messages' && hasNew;
+    const a11y = dot ? `${label}, ${t('nav.newBadge')}` : label;
+    const icon = (
+      <View>
+        <Icon name={TAB_ICONS[route.name] ?? 'sparkle'} size={sidebar ? 22 : 23} color={color} filled={focused} />
+        {dot ? <View style={{ position: 'absolute', top: -2, right: -4, width: 9, height: 9, borderRadius: 5, backgroundColor: phone ? palette.amber : c.accent,
+          borderWidth: 1.5, borderColor: phone ? (focused ? palette.cream : dark ? palette.wine2 : palette.ink) : c.bg }} /> : null}
+      </View>
+    );
     if (phone) {
       return (
-        <Pressable key={route.key} onPress={onPress} accessibilityRole="tab" accessibilityState={{ selected: focused }} accessibilityLabel={label}
+        <Pressable key={route.key} onPress={onPress} accessibilityRole="tab" accessibilityState={{ selected: focused }} accessibilityLabel={a11y}
           style={({ pressed }) => ({ flex: 1, height: 64, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.75 : 1 })}>
           <View style={{ width: 50, height: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center', backgroundColor: focused ? palette.cream : 'transparent' }}>
             {icon}
@@ -52,7 +63,7 @@ export function AppNav({ state, descriptors, emitter, navigateToTab }: TabBarPro
       );
     }
     return (
-      <Pressable key={route.key} onPress={onPress} accessibilityRole="tab" accessibilityState={{ selected: focused }} accessibilityLabel={label}
+      <Pressable key={route.key} onPress={onPress} accessibilityRole="tab" accessibilityState={{ selected: focused }} accessibilityLabel={a11y}
         style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => (sidebar ? {
           minHeight: hitSlop, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.lg, borderRadius: radius.md,
           backgroundColor: focused ? c.accentSoft : hovered || pressed ? c.surface : 'transparent',

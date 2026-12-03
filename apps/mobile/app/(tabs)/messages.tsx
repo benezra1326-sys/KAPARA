@@ -1,4 +1,5 @@
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback } from 'react';
 import { Pressable, RefreshControl, ScrollView, View } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useTranslation } from 'react-i18next';
@@ -6,6 +7,7 @@ import { palette, radius, shadow, space } from '@kapara/design';
 import type { ConversationSummary } from '@kapara/shared';
 import { useLikesInbox } from '../../src/premium/store';
 import { useConversations, useIntroInbox } from '../../src/social/api';
+import { isUnseen, seenStore, useSeen } from '../../src/social/seen';
 import { Avatar, DemoNotice, Loading, Pill, useFormat } from '../../src/social/ui';
 import { useTheme } from '../../src/theme';
 import { EmptyState, Icon, Screen, Text } from '../../src/ui';
@@ -20,6 +22,13 @@ export default function Messages() {
   const likes = useLikesInbox();
   const noticed = likes.data?.count ?? 0;
   const roses = likes.data?.roses ?? 0;
+  useSeen(); // re-render when a conversation is opened
+  // On Messages, the likes card is in view: those likes are no longer "new".
+  useFocusEffect(useCallback(() => { if (likes.data) seenStore.likes(likes.data.count); }, [likes.data]));
+  const all = q.data ?? [];
+  // New matches (nothing written yet) get their own row: the first word is where most matches stop.
+  const fresh = all.filter((c) => !c.lastMessage);
+  const talking = all.filter((c) => c.lastMessage);
 
   return (
     <Screen title={t('messages.title')} subtitle={t('messages.subtitle')}
@@ -56,48 +65,32 @@ export default function Messages() {
 
       {q.isLoading ? <Loading /> : q.isError ? (
         <EmptyState title={t('common.offline')} action={{ label: t('common.retry'), onPress: () => void q.refetch() }} />
-      ) : (q.data ?? []).length === 0 ? (
+      ) : all.length === 0 ? (
         <EmptyState title={t('messages.empty')} />
       ) : (
-        <>
-          {/* New connections nobody has written to yet: a row of lit portraits, first thing you see. */}
-          <NewConnections convs={(q.data ?? []).filter((x) => !x.lastMessage)} />
-          {(q.data ?? []).some((x) => x.lastMessage) ? (
-            <View style={[{ marginHorizontal: space.lg, backgroundColor: c.surface, borderRadius: radius.xl }, shadow.card]}>
-              <View style={{ borderRadius: radius.xl, overflow: 'hidden' }}>
-                {(q.data ?? []).filter((x) => x.lastMessage).map((conv, i) => <ConversationRow key={conv.id} conv={conv} first={i === 0} />)}
+        <View style={{ gap: space.xl }}>
+          {fresh.length ? (
+            <View style={{ gap: space.md }}>
+              <Text variant="overline" tone="textMuted" style={{ paddingHorizontal: space.xl }}>{t('messages.newMatches')}</Text>
+              <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: space.lg, gap: space.lg }}>
+                {fresh.map((conv) => <NewMatch key={conv.id} conv={conv} />)}
+              </ScrollView>
+            </View>
+          ) : null}
+          {talking.length ? (
+            <View style={{ gap: space.md }}>
+              {fresh.length ? <Text variant="overline" tone="textMuted" style={{ paddingHorizontal: space.xl }}>{t('messages.conversations')}</Text> : null}
+              <View style={[{ marginHorizontal: space.lg, backgroundColor: c.surface, borderRadius: radius.xl }, shadow.card]}>
+                <View style={{ borderRadius: radius.xl, overflow: 'hidden' }}>
+                  {talking.map((conv, i) => <ConversationRow key={conv.id} conv={conv} first={i === 0} />)}
+                </View>
               </View>
             </View>
           ) : null}
-        </>
+        </View>
       )}
       <Text variant="caption" tone="textSubtle" style={{ textAlign: 'center', marginTop: space.xl, paddingHorizontal: space.xxl }}>{t('messages.noReceipts')}</Text>
     </Screen>
-  );
-}
-
-function NewConnections({ convs }: { convs: ConversationSummary[] }) {
-  const { t } = useTranslation();
-  const { c } = useTheme();
-  if (!convs.length) return null;
-  return (
-    <View style={{ marginBottom: space.xl, gap: space.sm }}>
-      <Text variant="overline" tone="textMuted" accessibilityRole="header" style={{ marginHorizontal: space.xl }}>{t('messages.newConnections')}</Text>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: space.lg, gap: space.lg }}>
-        {convs.map((conv) => (
-          <Pressable key={conv.id} onPress={() => router.push({ pathname: '/conversation/[id]', params: { id: conv.id } })} accessibilityRole="button"
-            accessibilityLabel={t('messages.newWith', { name: conv.other.firstName })} style={({ pressed }) => ({ alignItems: 'center', gap: 6, width: 76, opacity: pressed ? 0.8 : 1 })}>
-            <LinearGradient colors={[palette.amber, palette.grenatGlow, palette.grenat]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
-              style={{ width: 74, height: 74, borderRadius: 37, alignItems: 'center', justifyContent: 'center' }}>
-              <View style={{ padding: 3, borderRadius: 34, backgroundColor: c.bg }}>
-                <Avatar uri={conv.other.photoUrl} name={conv.other.firstName} size={62} />
-              </View>
-            </LinearGradient>
-            <Text variant="label" numberOfLines={1}>{conv.other.firstName}</Text>
-          </Pressable>
-        ))}
-      </ScrollView>
-    </View>
   );
 }
 
@@ -108,19 +101,42 @@ function ConversationRow({ conv, first }: { conv: ConversationSummary; first: bo
   const last = conv.lastMessage;
   const preview = last ? `${last.mine ? `${t('common.you')} : ` : ''}${last.body}` : t('messages.startHint');
   const origin = conv.origin === 'other' ? '' : t(`messages.origin.${conv.origin}`);
+  const unseen = isUnseen(conv);
   return (
     <Pressable onPress={() => router.push({ pathname: '/conversation/[id]', params: { id: conv.id } })} accessibilityRole="button"
-      accessibilityLabel={`${conv.other.firstName}. ${preview}`}
+      accessibilityLabel={`${conv.other.firstName}. ${unseen ? `${t('messages.unseen')}. ` : ''}${preview}`}
       style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => ({ flexDirection: 'row', gap: space.md, padding: space.lg, alignItems: 'center', backgroundColor: pressed || hovered ? c.surfaceAlt : 'transparent', borderTopWidth: first ? 0 : 1, borderTopColor: c.border })}>
       <Avatar uri={conv.other.photoUrl} name={conv.other.firstName} />
       <View style={{ flex: 1, gap: 2 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
           <Text variant="bodyStrong" style={{ flex: 1 }} numberOfLines={1}>{conv.other.firstName}</Text>
+          {unseen ? <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: c.accent }} /> : null}
           <Text variant="caption" tone="textSubtle">{f.when(last?.createdAt ?? conv.createdAt)}</Text>
         </View>
-        <Text tone={last ? 'textMuted' : 'textSubtle'} numberOfLines={1} style={last ? undefined : { fontStyle: 'italic' }}>{preview}</Text>
+        <Text tone={unseen ? 'text' : last ? 'textMuted' : 'textSubtle'} numberOfLines={1} style={last ? undefined : { fontStyle: 'italic' }}>{preview}</Text>
         {origin && !last ? <Pill label={origin} /> : null}
       </View>
+    </Pressable>
+  );
+}
+
+/** A new match, waiting for a first word: a photo and a first name, one tap to write. */
+function NewMatch({ conv }: { conv: ConversationSummary }) {
+  const { t } = useTranslation();
+  const { c } = useTheme();
+  const unseen = isUnseen(conv);
+  return (
+    <Pressable onPress={() => router.push({ pathname: '/conversation/[id]', params: { id: conv.id } })} accessibilityRole="button"
+      accessibilityLabel={t('messages.newMatchA11y', { name: conv.other.firstName })}
+      style={({ pressed }) => ({ width: 76, alignItems: 'center', gap: space.xs, opacity: pressed ? 0.8 : 1 })}>
+      {/* « Éclat »: a new match not yet opened wears a ring of light (amber to garnet). */}
+      <LinearGradient colors={unseen ? [palette.amber, palette.grenatGlow, palette.grenat] : [c.border, c.border]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
+        style={{ width: 76, height: 76, borderRadius: 38, alignItems: 'center', justifyContent: 'center' }}>
+        <View style={{ padding: 3, borderRadius: 36, backgroundColor: c.bg }}>
+          <Avatar uri={conv.other.photoUrl} name={conv.other.firstName} size={64} />
+        </View>
+      </LinearGradient>
+      <Text variant="label" numberOfLines={1}>{conv.other.firstName}</Text>
     </Pressable>
   );
 }

@@ -1,6 +1,7 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useMemo, useRef, useState } from 'react';
-import { ActionSheetIOS, Alert, FlatList, KeyboardAvoidingView, Platform, Pressable, TextInput, View } from 'react-native';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ActionSheetIOS, FlatList, KeyboardAvoidingView, Platform, Pressable, TextInput, View } from 'react-native';
+import { showDialog } from '../../src/ui/Dialog';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { fonts, hitSlop, radius, space } from '@kapara/design';
@@ -11,6 +12,7 @@ import { useProfile } from '../../src/api/hooks';
 import { useMe } from '../../src/me/store';
 import { useBlock, useCloseConversation, useConversations, useLikesBetween, useLiveMessages, useMessages, useSend } from '../../src/social/api';
 import { likedItem } from '../../src/social/liked';
+import { seenStore } from '../../src/social/seen';
 import { LikedItemQuote } from '../../src/ui/LikedItem';
 import { Avatar, DemoNotice, Loading, StackHeader, useFormat } from '../../src/social/ui';
 import { useTheme } from '../../src/theme';
@@ -52,12 +54,14 @@ export default function Conversation() {
     if (started) router.push({ pathname: '/call/[id]', params: { id: started.callId } });
     else {
       const err = live.get().error ?? 'unknown';
-      Alert.alert(t(`live.errors.${err}`, { defaultValue: t('live.errors.unknown') }));
+      showDialog(t(`live.errors.${err}`, { defaultValue: t('live.errors.unknown') }));
       live.clearError();
     }
   };
 
   const data = useMemo(() => [...(q.data ?? [])].reverse(), [q.data]); // inverted list: newest first
+  // Open on this screen = seen (kept on this device only; the other person is never told).
+  useEffect(() => { if (id) seenStore.conversation(id); }, [id, q.data]);
 
   const submit = (body: string, confirmed = false) => {
     const text = body.trim();
@@ -68,7 +72,7 @@ export default function Conversation() {
       onSuccess: () => { setDraft(''); list.current?.scrollToOffset({ offset: 0, animated: true }); },
       onError: (e) => {
         if (e.message === 'kindness_check') {
-          Alert.alert(t('messages.kindTitle'), t('messages.kindBody'), [
+          showDialog(t('messages.kindTitle'), t('messages.kindBody'), [
             { text: t('messages.kindEdit'), style: 'cancel' },
             { text: t('messages.kindSendAnyway'), style: 'destructive', onPress: () => submit(text, true) },
           ]);
@@ -89,7 +93,7 @@ export default function Conversation() {
     const actions = [
       { label: t('messages.report', { name }), run: () => router.push({ pathname: '/safety/report', params: { userId: conv.other.id, name, context: 'conversation' } }) },
       { label: t('messages.block', { name }), run: () => confirmBlock() },
-      { label: t('messages.close'), run: () => Alert.alert(t('messages.close'), t('messages.closeConfirm', { name }), [
+      { label: t('messages.close'), run: () => showDialog(t('messages.close'), t('messages.closeConfirm', { name }), [
         { text: t('common.cancel'), style: 'cancel' },
         { text: t('common.confirm'), style: 'destructive', onPress: () => close.mutate(id, { onSuccess: () => router.back() }) },
       ]) },
@@ -100,13 +104,13 @@ export default function Conversation() {
         (i) => actions[i]?.run(),
       );
     } else {
-      Alert.alert(t('messages.menu'), undefined, [...actions.map((a) => ({ text: a.label, onPress: a.run })), { text: t('common.cancel'), style: 'cancel' as const }]);
+      showDialog(t('messages.menu'), undefined, [...actions.map((a) => ({ text: a.label, onPress: a.run })), { text: t('common.cancel'), style: 'cancel' as const }]);
     }
   };
 
   const confirmBlock = () => {
     if (!conv) return;
-    Alert.alert(t('safety.blockConfirmTitle', { name }), t('safety.blockConfirmBody', { name }), [
+    showDialog(t('safety.blockConfirmTitle', { name }), t('safety.blockConfirmBody', { name }), [
       { text: t('common.cancel'), style: 'cancel' },
       { text: t('safety.block'), style: 'destructive', onPress: () => block.mutate(conv.other.id, { onSuccess: () => router.back() }) },
     ]);

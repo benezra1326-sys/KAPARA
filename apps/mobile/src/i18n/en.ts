@@ -4,6 +4,7 @@ type DeepPartial<T> = { [K in keyof T]?: T[K] extends object ? DeepPartial<T[K]>
 /** English — complete (checked against fr.ts by `npm run i18n:check -w @kapara/mobile`). */
 const en: DeepPartial<typeof fr> = {
   nav: {
+    newBadge: 'something new',
     demoFooter: 'Demo: fictional profiles, nothing is sent.',
   },
   ux: {
@@ -351,8 +352,10 @@ const en: DeepPartial<typeof fr> = {
     },
   },
   messages: {
-    newConnections: 'New connections',
-    newWith: 'New connection with {{name}}: write the first message',
+    newMatches: 'New matches',
+    conversations: 'Conversations',
+    unseen: 'New',
+    newMatchA11y: 'New match with {{name}}: write the first word',
     callAudio: 'Call {{name}}',
     callVideo: 'Video call with {{name}}',
     title: 'Messages',
@@ -968,6 +971,12 @@ const en: DeepPartial<typeof fr> = {
     demoComment1: 'Your answer made me smile. Any place you’d recommend?',
     demoComment2: 'Same for me, that’s exactly what I’m looking for.',
   },
+  match: {
+    title: 'It’s mutual',
+    body: 'You and {{name}} like each other. A first word about what caught your eye is often the easiest start.',
+    write: 'Write to {{name}}',
+    later: 'Later',
+  },
   pick: {
     counter: 'Profile {{current}} of {{total}}',
     counterDone: 'You’ve seen all {{total}} profiles for today',
@@ -1047,6 +1056,7 @@ const en: DeepPartial<typeof fr> = {
       education: "Education",
       smoking: "Smoking",
       drinking: "Drinking",
+      conversionOpenness: "Convert partner",
     },
     q: {
       practice: 'How would you describe your relationship to tradition?',
@@ -1072,6 +1082,7 @@ const en: DeepPartial<typeof fr> = {
       education: "Your education",
       smoking: "Smoking",
       drinking: "Drinking",
+      conversionOpenness: "Would you be open to meeting someone who has converted, or is converting, to Judaism?",
     },
     help: {
       practice: 'Every path is different. Pick what fits you best, or add your own words.',
@@ -1097,6 +1108,7 @@ const en: DeepPartial<typeof fr> = {
       education: "Your highest level, if you’d like to say.",
       smoking: "A simple fact that avoids surprises.",
       drinking: "Kiddush doesn’t count.",
+      conversionOpenness: "Optional and private by default.",
     },
     options: {
       practice: {
@@ -1232,6 +1244,11 @@ const en: DeepPartial<typeof fr> = {
         rarely: "Rarely",
         socially: "Socially",
         regularly: "Regularly",
+      },
+      conversionOpenness: {
+        yes: "Yes",
+        maybe: "Why not",
+        no: "No",
       },
     },
     tags: {

@@ -263,6 +263,7 @@ const he: Catalog<typeof fr> = {
     demoBanner: 'הדגמה: שיחה מדומה, שום דבר לא מועבר.',
   },
   nav: {
+    newBadge: 'יש משהו חדש',
     demoFooter: 'הדגמה: פרופילים בדויים, שום דבר לא נשלח.',
   },
   ux: {
@@ -461,8 +462,10 @@ const he: Catalog<typeof fr> = {
     zoneAddedOn: 'נוסף ב־{{date}}',
   },
   messages: {
-    newConnections: 'קשרים חדשים',
-    newWith: 'קשר חדש עם {{name}}: לכתוב את ההודעה הראשונה',
+    newMatches: 'התאמות חדשות',
+    conversations: 'שיחות',
+    unseen: 'חדש',
+    newMatchA11y: 'התאמה חדשה עם {{name}}: לכתוב את המילה הראשונה',
     callAudio: 'להתקשר אל {{name}}',
     callVideo: 'שיחת וידאו עם {{name}}',
     title: 'הודעות',
@@ -980,6 +983,12 @@ const he: Catalog<typeof fr> = {
     demoComment1: 'התשובה שלך העלתה לי חיוך. יש מקום שכדאי לנסות?',
     demoComment2: 'גם אצלי, זה בדיוק מה שאני מחפש.',
   },
+  match: {
+    title: 'זה הדדי',
+    body: 'את/ה ו{{name}} מוצאים חן זה בעיני זה. מילה ראשונה על מה שמצא חן בעיניך היא לרוב ההתחלה הכי פשוטה.',
+    write: 'לכתוב ל{{name}}',
+    later: 'אחר כך',
+  },
   pick: {
     counter: 'פרופיל {{current}} מתוך {{total}}',
     counterDone: 'ראית את כל {{total}} הפרופילים של היום',
@@ -1060,6 +1069,7 @@ const he: Catalog<typeof fr> = {
       education: "השכלה",
       smoking: "עישון",
       drinking: "אלכוהול",
+      conversionOpenness: "בן/בת זוג שהתגייר/ה",
     },
     q: {
       practice: 'איך היית מתאר/ת את היחס שלך למסורת?',
@@ -1085,6 +1095,7 @@ const he: Catalog<typeof fr> = {
       education: "ההשכלה שלך",
       smoking: "עישון",
       drinking: "אלכוהול",
+      conversionOpenness: "האם תהיו פתוחים להכיר מישהו/י שהתגייר/ה או בתהליך גיור?",
     },
     help: {
       practice: 'כל דרך שונה. אפשר לבחור את מה שהכי מתאים או להוסיף במילים שלך.',
@@ -1110,6 +1121,7 @@ const he: Catalog<typeof fr> = {
       education: "הרמה הגבוהה ביותר, אם תרצו לשתף.",
       smoking: "מידע פשוט שחוסך הפתעות.",
       drinking: "קידוש לא נחשב.",
+      conversionOpenness: "לא חובה ופרטי כברירת מחדל.",
     },
     options: {
       practice: {
@@ -1245,6 +1257,11 @@ const he: Catalog<typeof fr> = {
         rarely: "לעיתים רחוקות",
         socially: "בבילויים",
         regularly: "באופן קבוע",
+      },
+      conversionOpenness: {
+        yes: "כן",
+        maybe: "למה לא",
+        no: "לא",
       },
     },
     tags: {

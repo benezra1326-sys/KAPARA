@@ -7,6 +7,9 @@ import { api, DEMO_MODE } from './client';
 import { CLOUD, must, sb } from '../cloud/client';
 import { cloud } from '../cloud/data';
 import { consumeLocal } from '../premium/store';
+import { demoLikesReceived } from '../demo';
+import { showMatch } from '../social/MatchMoment';
+import type { QueryClient } from '@tanstack/react-query';
 
 /** Today's picks in the member's current city (changing city is free). */
 export function useForYou() {
@@ -30,11 +33,20 @@ export function useSendLike() {
   return useMutation({
     mutationFn: async (like: Like): Promise<{ matched: boolean; conversationId?: string }> => {
       if (CLOUD) return cloud.like(like);
-      if (DEMO_MODE) { await consumeLocal('like'); await new Promise((r) => setTimeout(r, 450)); return { matched: false }; }
+      if (DEMO_MODE) {
+        await consumeLocal('like'); await new Promise((r) => setTimeout(r, 450));
+        // Demo: liking back someone who already liked you is a match, as with real accounts.
+        return { matched: demoLikesReceived().some((l) => l.from.id === like.toProfileId) };
+      }
       return api<{ matched: boolean; conversationId?: string }>('/for-you/like', { method: 'POST', body: JSON.stringify(like) });
     },
     // A mutual like opens a conversation: Messages shows it right away.
-    onSuccess: (r) => { if (r.matched) void qc.invalidateQueries({ queryKey: ['conversations'] }); },
+    onSuccess: (r, like) => {
+      if (!r.matched) return;
+      void qc.invalidateQueries({ queryKey: ['conversations'] });
+      const p = knownProfile(qc, like.toProfileId);
+      showMatch({ name: p?.firstName ?? '', photoUrl: p?.photos[0]?.url, conversationId: r.conversationId });
+    },
     // What is left today (reactions) changes with every reaction, refused ones included.
     onSettled: () => void qc.invalidateQueries({ queryKey: ['plan'] }),
   });
@@ -62,6 +74,8 @@ export function useAddLikeWord() {
 export function useSuggestionFeedback() {
   return useMutation({
     mutationFn: async (b: { subjectId: string; signal: 'more_like_this' | 'not_for_me' }) => {
+      // « Pas pour moi » is remembered: that profile won't come back for 30 days.
+      if (CLOUD) { if (b.signal === 'not_for_me') must(await sb.rpc('pass_suggestion', { subject: b.subjectId })); return { ok: true }; }
       if (DEMO_MODE) return { ok: true };
       return api<{ ok: boolean }>('/for-you/feedback', { method: 'POST', body: JSON.stringify(b) });
     },
@@ -79,4 +93,15 @@ export function useProfile(id: string | undefined) {
       return api<ProfilePublic>(`/profiles/${id}`);
     },
   });
+}
+
+/** A profile already on screen somewhere (Pour toi, a profile page), to greet a match with a face and a name. */
+function knownProfile(qc: QueryClient, id: string): ProfilePublic | undefined {
+  const direct = qc.getQueryData<ProfilePublic | null>(['profile', id]);
+  if (direct) return direct;
+  for (const [, data] of qc.getQueriesData<Recommendation[]>({ queryKey: ['for-you'] })) {
+    const hit = data?.find((r) => r.profile.id === id)?.profile;
+    if (hit) return hit;
+  }
+  return undefined;
 }

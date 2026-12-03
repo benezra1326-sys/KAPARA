@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuthStatus } from '../../src/account';
 import { meStore, useMe } from '../../src/me/store';
 import { pendingShare } from '../../src/social/share';
+import { useInboxLive } from '../../src/social/api';
 import { useRedeemPending } from '../../src/premium/rewards';
 import { useTheme } from '../../src/theme';
 import { AppNav, useLayout } from '../../src/ui';
@@ -19,6 +20,7 @@ export default function TabsLayout() {
   const status = useAuthStatus();
   const qc = useQueryClient();
   const onboarded = useMe((s) => s.onboarded);
+  useInboxLive();
   const redeem = useRedeemPending();
   // A profile shared by a friend before sign-up: opened once the profile is ready.
   useEffect(() => {

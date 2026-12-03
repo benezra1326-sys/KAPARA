@@ -43,6 +43,7 @@ export const LivingPlan = z.enum(['stay', 'aliyah', 'open_to_move', 'not_sure'])
 export const MoveHorizon = z.enum(['within_1y', 'in_1_3y', 'in_3_5y', 'someday']);
 export const Houppa = z.enum(['wanted', 'indifferent', 'no']);
 export const KidsSchool = z.enum(['jewish', 'public', 'decide_together']);
+export const ConversionOpenness = z.enum(['yes', 'maybe', 'no']);
 export const HebrewLevel = z.enum(['none', 'basics', 'conversational', 'fluent', 'native']);
 
 export const JewishLife = z.object({
@@ -63,6 +64,7 @@ export const JewishLife = z.object({
   livingPlan: sensitive(LivingPlan),
   moveHorizon: sensitive(MoveHorizon),
   hebrew: sensitive(HebrewLevel),
+  conversionOpenness: sensitive(ConversionOpenness),
   // Personal, not religious (not GDPR art. 9), but stored the same way: optional, member-controlled visibility.
   situation: sensitive(Situation),
   height: sensitive(z.number().int().min(120).max(230)), // cm

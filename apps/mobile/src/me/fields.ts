@@ -1,6 +1,6 @@
 import type { TFunction } from 'i18next';
 import {
-  ChildrenWish, CommunityAttendance, Drinking, Education, HebrewLevel, HolidaysPractice, Houppa, ImportanceOfJewishPartner,
+  ChildrenWish, CommunityAttendance, ConversionOpenness, Drinking, Education, HebrewLevel, HolidaysPractice, Houppa, ImportanceOfJewishPartner,
   KashrutPractice, KidsSchool, LivingPlan, MoveHorizon, PERSONAL_FIELDS, PracticeRelation, RelationshipIntent,
   ShabbatPractice, Situation, Smoking, TraditionPlace, type JewishLife,
 } from '@kapara/shared';
@@ -17,6 +17,7 @@ export interface FieldMeta {
 const val = (a: Answers, k: JLKey) => (a[k]?.preferNotToSay ? null : a[k]?.value);
 /** Personal answers (height, job…): no religious data, so no special-category consent screen. */
 export const isPersonal = (k: string) => (PERSONAL_FIELDS as readonly string[]).includes(k);
+const OBSERVANT = ['traditional', 'masorti', 'modern_orthodox', 'orthodox', 'haredi'];
 export const HEIGHT = { min: 140, max: 210, default: 170 } as const;
 
 /**
@@ -28,6 +29,8 @@ export const FIELD_GROUPS: { id: string; fields: FieldMeta[] }[] = [
   { id: 'tradition', fields: [
     { key: 'practice', kind: 'single', options: PracticeRelation.options },
     { key: 'partnerImportance', kind: 'single', options: ImportanceOfJewishPartner.options },
+    // Asked only to traditionaliste members or more observant (Avishay, 3/12).
+    { key: 'conversionOpenness', kind: 'single', options: ConversionOpenness.options, showIf: (a) => OBSERVANT.includes(String(val(a, 'practice'))) },
     { key: 'traditionPlace', kind: 'single', options: TraditionPlace.options },
   ] },
   { id: 'rhythm', fields: [

@@ -46,4 +46,4 @@ Attaques rejouées sur la vraie base avec deux comptes de test (supprimés ensui
 | 300 Ko acceptés dans un like ou une photo du profil | `likes_target_shape` (1 Ko), photos 8 Ko et champs connus seulement, ville au format `xx-ville`, prénom sans `<>{}` |
 | Compte e-mail créé sans preuve avec l'adresse de quelqu'un, puis relié à son Google : l'imposteur gardait son mot de passe | `on_identity_linked` efface le mot de passe et coupe les sessions au moment de la liaison |
 
-Migration : `20261203120000_ziv_securite_2.sql`. Règle ajoutée : une policy ne lit jamais la table qu'elle protège (récursion) ; passer par une petite fonction `security definer` qui ne parle que de `auth.uid()` (`i_liked`, `blocked_with`, `can_see`).
+Migration : `20261203120100_ziv_securite_2.sql`. Règle ajoutée : une policy ne lit jamais la table qu'elle protège (récursion) ; passer par une petite fonction `security definer` qui ne parle que de `auth.uid()` (`i_liked`, `blocked_with`, `can_see`).
