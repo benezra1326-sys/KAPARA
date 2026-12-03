@@ -8,6 +8,7 @@ import type { ProfilePublic, Recommendation } from '@kapara/shared';
 import { radius, shadow, space } from '@kapara/design';
 import { photoSource } from '../demo/images';
 import { ALL_FIELDS } from '../me/fields';
+import { cityOf } from '../me/identity';
 import { useTheme } from '../theme';
 import { useMe } from '../me/store';
 import { router } from 'expo-router';
@@ -128,7 +129,7 @@ function Hero({ profile: p, photo, maxHeight, onReact, onOpen }: { profile: Prof
         <Text variant="hero" style={{ color: '#FFFFFF', fontSize: 42, lineHeight: 46 }} accessibilityRole="header" numberOfLines={1}
           accessibilityLabel={`${p.firstName}, ${p.age}`}>{p.firstName}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, flexWrap: 'wrap' }}>
-          <Text variant="overline" style={{ color: 'rgba(255,255,255,0.92)' }}>{[String(p.age), p.city].filter(Boolean).join('  ·  ')}</Text>
+          <Text variant="overline" style={{ color: 'rgba(255,255,255,0.92)' }}>{[String(p.age), p.regionCode ? cityOf(p.regionCode) : p.city].filter(Boolean).join('  ·  ')}</Text>
           {/* "Verified" only after a real check: never on a demo profile. */}
           {p.verified && !p.isDemo ? (
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3 }}>

@@ -33,6 +33,9 @@ export default function CallScreen() {
   const s = useLive();
   const now = useNow(1000);
   const [micOn, setMicOn] = useState(true);
+  // Height left for the person between the chips and the controls: the photo shrinks to fit
+  // so that the name and the timer never slide under the buttons (iPhone, test 03/12).
+  const [centerH, setCenterH] = useState(0);
   const [cameraOn, setCameraOn] = useState(true);
   const [front, setFront] = useState(true);
   const [issue, setIssue] = useState<MediaIssue | null>(null);
@@ -91,34 +94,43 @@ export default function CallScreen() {
   const incomingVideo = incomingInvite && call.mode === 'video';
   // Simulated only when the media says so (a real call between two members is never a demo).
   const demoCall = s.join ? s.join.mode === 'demo' : s.mode === 'demo' && call.peer.isDemo;
+  // Name, badge and status take about 230 points under the photo (with its rings).
+  const photo = centerH ? Math.max(56, Math.min(152, Math.round(centerH - 230))) : 152;
+  const halo = photo < 120 ? 16 : 48; // small screens: the rings hug the photo
 
   return (
     <View style={{ flex: 1, backgroundColor: palette.night }} accessibilityViewIsModal>
       <CallMedia peer={peer} join={s.join} videoAllowed={videoAllowed} micOn={micOn} cameraOn={cameraOn} frontCamera={front} top={insets.top} onIssue={onIssue} />
 
       {/* Top bar: what is being shared right now, always visible. */}
-      <View style={{ position: 'absolute', top: insets.top + space.md, left: space.lg, right: space.lg, flexDirection: 'row', alignItems: 'center', gap: space.sm, flexWrap: 'wrap' }}>
+      {/* Top chips, centre and controls flow in the page (not absolute) so that long
+          labels wrap without covering each other on any screen size. */}
+      <View style={{ paddingTop: insets.top + space.md, paddingHorizontal: space.lg, gap: space.sm }}>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, flexWrap: 'wrap' }}>
+        {/* Once connected, the microphone and camera chips below already say it. */}
         {call.state === 'invited' ? (
           <Chip icon={call.mode === 'video' ? 'video' : 'audio'} label={call.mode === 'video' ? t('call.videoCall') : t('call.audioCall')} color={INK} />
-        ) : (
-          <Chip icon={videoAllowed ? 'video' : 'audio'} label={videoAllowed ? t('call.videoOnBadge') : t('call.audioOnly')} color={videoAllowed ? OLIVE : INK} />
-        )}
+        ) : videoAllowed ? (
+          <Chip icon="video" label={t('call.videoOnBadge')} color={OLIVE} />
+        ) : null}
         {demoCall ? <Chip label={t('call.demoBanner')} color={palette.grenatRose} /> : s.join?.mode === 'webrtc' ? <Chip icon="shield" label={t('call.direct')} color={INK_MUTED} /> : null}
       </View>
       {/* My own microphone and camera, always stated in words (not only by an icon). */}
       {call.state !== 'invited' && !incomingInvite ? (
-        <View accessibilityLiveRegion="polite" style={{ position: 'absolute', top: insets.top + space.md + 44, left: space.lg, right: space.lg, flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
+        <View accessibilityLiveRegion="polite" style={{ flexDirection: 'row', gap: space.sm, flexWrap: 'wrap' }}>
           <Chip icon={micOn ? 'mic' : 'micOff'} label={t(micOn ? 'call.micState' : 'call.micOffState')} color={micOn ? INK : palette.grenatRose} />
           <Chip icon={videoAllowed && cameraOn ? 'video' : 'videoOff'} label={t(!videoAllowed ? 'call.camNever' : cameraOn ? 'call.camState' : 'call.camOffState')} color={videoAllowed && cameraOn ? OLIVE : INK} />
         </View>
       ) : null}
+      </View>
 
       {/* Center: the person. Hidden behind real video when it is on. */}
       {!videoAllowed ? (
-        <View style={{ flex: 1, alignItems: 'center', justifyContent: 'center', gap: space.lg, paddingHorizontal: space.xl }}>
-          <View style={{ width: 200, height: 200, alignItems: 'center', justifyContent: 'center' }}>
-            <Pulse color={call.state === 'invited' ? palette.grenatRose : OLIVE} size={168} rings={3} active={call.state !== 'accepted'} />
-            <Avatar url={peer.photoUrl} size={152} />
+        <View onLayout={(e) => setCenterH(e.nativeEvent.layout.height)}
+          style={{ flex: 1, minHeight: 0, alignItems: 'center', justifyContent: 'center', gap: space.lg, paddingHorizontal: space.xl, paddingVertical: space.md }}>
+          <View style={{ width: photo + halo, height: photo + halo, alignItems: 'center', justifyContent: 'center' }}>
+            <Pulse color={call.state === 'invited' ? palette.grenatRose : OLIVE} size={photo + Math.min(16, halo)} rings={3} active={call.state !== 'accepted'} />
+            <Avatar url={peer.photoUrl} size={photo} />
           </View>
           <View style={{ alignItems: 'center', gap: space.xs }}>
             {incomingInvite ? <Text variant="overline" style={{ color: palette.grenatRose }}>{t('call.incomingOverline')}</Text> : null}
@@ -128,7 +140,7 @@ export default function CallScreen() {
           </View>
         </View>
       ) : (
-        <View style={{ flex: 1, justifyContent: 'flex-end', paddingHorizontal: space.xl, paddingBottom: 220 + insets.bottom }}>
+        <View style={{ flex: 1, justifyContent: 'flex-end', paddingHorizontal: space.xl, paddingBottom: space.lg }}>
           <Text variant="heading" style={{ color: INK }}>{peer.firstName}</Text>
           <Text variant="caption" style={{ color: INK_MUTED }} accessibilityLiveRegion="polite">{status}</Text>
         </View>
@@ -162,7 +174,7 @@ export default function CallScreen() {
       ) : null}
 
       {/* Controls */}
-      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: space.xl, paddingBottom: insets.bottom + space.xl, gap: space.xl }}>
+      <View style={{ paddingHorizontal: space.xl, paddingBottom: insets.bottom + space.xl, gap: space.xl }}>
         {incomingInvite ? (
           <Animated.View entering={FadeInDown.duration(280)} style={{ gap: space.lg }}>
             <Text variant="caption" style={{ color: INK_MUTED, textAlign: 'center' }}>{incomingVideo ? t('call.incomingVideoHint') : t('call.incomingHint')}</Text>
@@ -287,9 +299,9 @@ function StageBackdropLite({ url }: { url?: string }) {
 
 function Chip({ label, icon, color }: { label: string; icon?: IconName; color: string }) {
   return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.xs, paddingHorizontal: space.md, paddingVertical: space.xs + 2, borderRadius: radius.pill, backgroundColor: 'rgba(20,17,24,0.55)', borderWidth: 1, borderColor: GLASS }}>
+    <View style={{ maxWidth: '100%', flexDirection: 'row', alignItems: 'center', gap: space.xs, paddingHorizontal: space.md, paddingVertical: space.xs + 2, borderRadius: radius.pill, backgroundColor: 'rgba(20,17,24,0.55)', borderWidth: 1, borderColor: GLASS }}>
       {icon ? <Icon name={icon} size={14} color={color} /> : null}
-      <Text variant="caption" style={{ color }}>{label}</Text>
+      <Text variant="caption" style={{ color, flexShrink: 1 }}>{label}</Text>
     </View>
   );
 }

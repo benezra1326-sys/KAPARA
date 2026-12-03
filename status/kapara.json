@@ -121,6 +121,12 @@
       "statut": "termine",
       "avancement": 100,
       "responsable": "apps-dev"
+    },
+    {
+      "nom": "Testeur automatique ZIV (parcours complet sur iPhone simulé)",
+      "statut": "termine",
+      "avancement": 100,
+      "resume": "npm run e2e (dans apps/mobile) : inscription, Pour toi, Live et appels, Messages, abonnements, autre ville, en clair et en sombre, iPhone 13 ou SE. Première passe du 03/12 : 5 bugs trouvés et corrigés."
     }
   ],
   "liens": [
@@ -183,6 +189,6 @@
       "texte": "Partager un profil à un ami (jouer l'entremetteur) : lien privé à jeton, aperçu sans photo ni détail pour qui n'a pas de compte, inscription puis arrivée sur le profil ; blocages, profils masqués et « Je recherche » respectés."
     }
   ],
-  "maj_le": "2026-12-02T20:02:18Z",
+  "maj_le": "2026-12-03T16:00:00Z",
   "demo_web": "https://ziv-demo.vercel.app"
 }

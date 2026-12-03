@@ -31,6 +31,8 @@ void i18n.use(initReactI18next).init({
 // French elision before a first name: « la photo d’Ilan », « de Noam ». Used as {{name, de}} in fr.ts.
 const ELIDE = /^[aeiouyàâäéèêëîïôöùûü]/i;
 i18n.services.formatter?.add('de', (value: string) => (ELIDE.test(value) ? `d’${value}` : `de ${value}`));
+// Same for « que » : « les réponses qu’Inès a choisi », « que Noam ». Used as {{name, que}}.
+i18n.services.formatter?.add('que', (value: string) => (ELIDE.test(value) ? `qu’${value}` : `que ${value}`));
 
 I18nManager.allowRTL(true);
 export const isRTL = RTL_LOCALES.includes(lng);

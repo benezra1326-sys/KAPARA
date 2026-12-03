@@ -335,7 +335,7 @@ const he: Catalog<typeof fr> = {
     lessReasons: 'פחות פרטים',
     inCommon: 'במשותף',
     adjust: 'לשנות את הקריטריונים שלי',
-    noReason: 'אין סיבה מיוחדת: מישהו מהעיר שלכם, להכיר.',
+    noReason: 'אין סיבה מיוחדת: מישהו להכיר.',
     title: 'בשבילך',
     subtitle: 'הבחירה של היום',
     remaining_one: 'פרופיל אחד היום',

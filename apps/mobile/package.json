@@ -12,7 +12,8 @@
     "test": "node --import tsx --test src/api/*.spec.ts",
     "doctor": "expo-doctor",
     "i18n:check": "node --no-warnings src/i18n/check.mts",
-    "demo:art": "node --no-warnings src/demo/art/generate.mts"
+    "demo:art": "node --no-warnings src/demo/art/generate.mts",
+    "e2e": "node e2e/parcours.cjs ../../dist-demo"
   },
   "dependencies": {
     "@config-plugins/react-native-webrtc": "~15.0.2",
