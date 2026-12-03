@@ -1,5 +1,5 @@
 // Envoi d'une photo de profil. Seul chemin d'écriture dans le bucket `photos` :
-// les membres n'ont plus le droit d'y écrire directement (voir la migration 20261203120000).
+// les membres n'ont plus le droit d'y écrire directement (supabase/manual/20261203-photos-par-le-serveur-seulement.sql).
 //
 // 1. Le membre est identifié par son jeton (jamais par un identifiant envoyé par l'app).
 // 2. Le fichier doit être un vrai JPEG (vérifié octet par octet, pas sur le type annoncé).
