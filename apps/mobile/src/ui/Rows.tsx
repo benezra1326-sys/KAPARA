@@ -7,11 +7,17 @@ import { Text } from './Text';
 import { switchThumb } from './switchThumb';
 
 /** Grouped surface with an overline title, used for settings-like lists. */
-export function Section({ title, footnote, children }: { title?: string; footnote?: string; children: ReactNode }) {
+export function Section({ title, aside, intro, footnote, children }: { title?: string; aside?: ReactNode; intro?: string; footnote?: string; children: ReactNode }) {
   const { c } = useTheme();
   return (
     <View style={{ marginHorizontal: space.lg, marginBottom: space.xl, gap: space.sm }}>
-      {title ? <Text variant="overline" tone="textMuted" style={{ marginHorizontal: space.sm }} accessibilityRole="header">{title}</Text> : null}
+      {title ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md, marginHorizontal: space.sm }}>
+          <Text variant="overline" tone="textMuted" accessibilityRole="header" style={{ flexShrink: 1 }}>{title}</Text>
+          {typeof aside === 'string' ? <Text variant="caption" tone="textSubtle">{aside}</Text> : aside}
+        </View>
+      ) : null}
+      {intro ? <Text variant="caption" tone="textMuted" style={{ marginHorizontal: space.sm }}>{intro}</Text> : null}
       <View style={{ backgroundColor: c.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: c.border, overflow: 'hidden' }}>{children}</View>
       {footnote ? <Text variant="caption" tone="textSubtle" style={{ marginHorizontal: space.sm }}>{footnote}</Text> : null}
     </View>

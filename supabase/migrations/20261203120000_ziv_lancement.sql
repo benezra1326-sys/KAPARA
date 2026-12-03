@@ -76,3 +76,5 @@ returns boolean language sql stable security definer set search_path = '' as $$
     and (p.want_region is null or me.region_code = p.want_region);
 $$;
 revoke execute on function public.live_can_call(public.members, public.live_presence, public.members, public.live_presence) from public, anon, authenticated;
+-- « Je recherche » se modifie librement en gratuit (Avishay, 3/12, fil « Choisir ce qui est gratuit
+-- ou payant ») : members.seeks n'a jamais été verrouillé côté base, seule l'app le cachait.
