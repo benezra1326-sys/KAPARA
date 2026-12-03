@@ -219,7 +219,7 @@ export default {
       nonbinary: 'Non binaires',
     },
     filtersLocked: 'Avec l’abonnement',
-    filtersLockedBody: 'Choisir le genre et la ville fait partie de l’abonnement. Sans abonnement, les demandes partent au hasard, dans le monde entier.',
+    filtersLockedBody: 'Choisir le genre et la ville fait partie de l’abonnement. Sans abonnement, les demandes partent au hasard, dans le monde entier, parmi les personnes qui correspondent à votre « Je recherche ».',
   },
   liveSwipe: {
     title: 'Qui est en ligne',
@@ -522,7 +522,7 @@ export default {
     importance: 'Importance',
     gendersRequired: 'Choisissez au moins un genre à rencontrer.',
     everyone: 'Tout le monde',
-    genderLocked: 'Sans abonnement, Pour toi et le Live vous montrent tout le monde. Choisir le genre (et la ville) fait partie de Plus et Cercle.',
+    genderLocked: 'Sans abonnement, Pour toi et le Live vous montrent les personnes qui correspondent à ce que vous avez choisi à l’inscription, et qui vous recherchent aussi. Le modifier (et choisir la ville) fait partie de Plus et Cercle.',
     unlockFilters: 'Choisir avec Plus',
     discardTitle: 'Quitter sans enregistrer ?',
     discardBody: 'Vos changements seront perdus.',
@@ -1410,6 +1410,9 @@ export default {
     },
   },
   admin: {
+    showDemo: 'Profils de démonstration visibles',
+    showDemoOn: 'Les membres voient aussi les profils fictifs (avec leur badge).',
+    showDemoOff: 'Les membres ne voient que de vrais profils. Vous, administrateur, voyez toujours les profils de démonstration.',
     section: 'Administration',
     open: 'Espace administrateur',
     openHint: 'Membres, signalements, photos à valider, chiffres',
@@ -1543,7 +1546,7 @@ export default {
       direct: 'Écrire sans match',
       messages: 'Écrire à vos matchs',
     },
-    liveNote: 'Le Live est gratuit pour tous : une rencontre au hasard, dans le monde entier. Choisir le genre et la ville est inclus dans Plus et Cercle.',
+    liveNote: 'Le Live est gratuit pour tous : une rencontre au hasard, dans le monde entier, parmi les personnes qui vous correspondent. Choisir le genre et la ville est inclus dans Plus et Cercle.',
     directNote: 'Écrire à quelqu’un sans match est réservé à Plus et Cercle. Écrire à vos matchs et répondre restent gratuits.',
     alwaysFreeTitle: 'Toujours gratuit',
     alwaysFree: 'Votre profil, vos questions et vos critères de valeurs, Pour toi dans votre ville, écrire à vos matchs, le Live aléatoire, les Croisés (vos 3 derniers croisements) et toute la sécurité (blocage, signalement, mode Shabbat). Ce qui compte pour vous ne se paie pas.',
@@ -1753,7 +1756,7 @@ export default {
       },
       rules: {
         title: "Règles de la communauté",
-        body: "Respect d’abord : pas d’insulte, de harcèlement, de propos haineux, de pression ni de demande d’argent.\n\nSoyez vous-même : vos propres photos, votre vrai prénom et votre âge réel. Pas de faux profil, pas de profil pour quelqu’un d’autre.\n\nLe consentement compte : une invitation peut être refusée sans explication ; la caméra ne s’allume que si vous le choisissez ; une présentation par un ami n’avance que si les deux personnes acceptent.\n\nTouchez « Signaler » sur un profil, dans une conversation ou après un appel. Un signalement bloque la personne par défaut et est examiné par l’équipe.",
+        body: "Respect d’abord : pas d’insulte, de harcèlement, de propos haineux, de contenu sexuel non sollicité, de pression ni de demande d’argent. Tolérance zéro : un compte qui enfreint ces règles est suspendu.\n\nSoyez vous-même : vos propres photos, votre vrai prénom et votre âge réel. Pas de faux profil, pas de profil pour quelqu’un d’autre.\n\nLe consentement compte : une invitation peut être refusée sans explication ; la caméra ne s’allume que si vous le choisissez ; une présentation par un ami n’avance que si les deux personnes acceptent.\n\nTouchez « Signaler » sur un profil, dans une conversation ou après un appel. Un signalement bloque la personne par défaut et est examiné par l’équipe.",
       },
       safety: {
         title: "Sécurité et suppression de compte",
@@ -1810,5 +1813,14 @@ export default {
       profile_incomplete: 'Terminez votre profil pour écrire à quelqu’un.',
       unknown: 'Le message n’est pas parti. Réessayez.',
     },
+  },
+  terms: {
+    before: 'J’ai lu et j’accepte les ',
+    terms: 'conditions d’utilisation',
+    and: ' et les ',
+    rules: 'règles de la communauté',
+    after: ' : tolérance zéro pour les contenus et comportements abusifs.',
+    a11y: 'J’accepte les conditions d’utilisation et les règles de la communauté',
+    required: 'Cochez cette case pour continuer.',
   },
 };

@@ -17,6 +17,7 @@ import { useTheme } from '../src/theme';
 import { Button, ChoiceList, Chips, CitySheet, EmptyState, Row, Screen, Section, Sheet, Text } from '../src/ui';
 import { useBrowseRegion } from '../src/me/browse';
 import { cityOf } from '../src/me/identity';
+import { effectiveSeeks } from '../src/me/seeks';
 import { useMe } from '../src/me/store';
 import { openPaywall, usePlan } from '../src/premium/store';
 
@@ -36,7 +37,10 @@ export default function PreferencesScreen() {
   const [cityOpen, setCityOpen] = useState(false);
   const browse = useBrowseRegion();
   const languages = useMe((s) => s.languages);
-  // Choosing the gender is paid (Avishay, 2/12): free sees everyone. The database applies the same rule.
+  const myGender = useMe((s) => s.gender);
+  const mySeeks = useMe((s) => s.seeks);
+  const seeking = effectiveSeeks(myGender, mySeeks);
+  // Changing "Je recherche" is paid; free sees compatible profiles from the sign-up choice (Avishay, 3/12). Same rule in the database.
   const plan = usePlan();
   const choose = plan.data?.liveFiltersAllowed ?? false;
 
@@ -116,7 +120,7 @@ export default function PreferencesScreen() {
         <CitySheet visible={cityOpen} onClose={() => setCityOpen(false)} />
       </Block>
 
-      <Block title={t('profile.seeking')} value={choose ? undefined : t('preferences.everyone')}>
+      <Block title={t('profile.seeking')} value={choose ? undefined : seeking.map((g) => t(`profile.gender.${g}`)).join(', ')}>
         {choose ? (
           <Chips label={t('profile.seeking')} values={draft.genders} onToggle={toggleGender}
             options={GENDERS.map((g) => ({ id: g, label: t(`profile.gender.${g}`) }))} />

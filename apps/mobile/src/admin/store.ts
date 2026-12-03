@@ -205,3 +205,17 @@ export function adminStats(s: State) {
     byRegion, byGender,
   };
 }
+
+/**
+ * Launch switch (real accounts only): show the demonstration profiles to members or not.
+ * Off by default from the 3 December migration; administrators always see them.
+ */
+export async function loadShowDemo(): Promise<boolean | null> {
+  if (!CLOUD) return null;
+  const { data, error } = await sb.from('app_settings').select('value').eq('key', 'show_demo_members').maybeSingle<{ value: unknown }>();
+  if (error) return null;
+  return data?.value === true;
+}
+export async function saveShowDemo(on: boolean) {
+  must(await sb.from('app_settings').upsert({ key: 'show_demo_members', value: on, updated_at: new Date().toISOString() }, { onConflict: 'key' }));
+}

@@ -6,7 +6,9 @@ import { useTranslation } from 'react-i18next';
 import { REGIONS } from '@kapara/config';
 import { fonts, radius, shadow, space } from '@kapara/design';
 import { useRole } from '../../src/account';
-import { adminStats, adminStore, useAdmin, type AdminMember, type MemberStatus } from '../../src/admin/store';
+import { adminStats, adminStore, loadShowDemo, saveShowDemo, useAdmin, type AdminMember, type MemberStatus } from '../../src/admin/store';
+import { notify } from '../../src/account/confirm';
+import { SwitchRow } from '../../src/ui/Rows';
 import { DEMO_MODE } from '../../src/api/client';
 import { CLOUD } from '../../src/cloud/client';
 import { photoSource } from '../../src/demo/images';
@@ -125,6 +127,7 @@ function Overview({ onGo }: { onGo: (t: Tab) => void }) {
           </Pressable>
         ))}
       </View>
+      {cs ? <DemoSwitch /> : null}
       <Panel>
         <Text variant="heading">{t('admin.byCity')}</Text>
         {Object.entries(s.byRegion).sort((a, b) => b[1] - a[1]).map(([code, n]) => (
@@ -308,5 +311,22 @@ function MemberRow({ m, first, onOpen }: { m: AdminMember; first: boolean; onOpe
       <Button kind={m.status === 'suspended' ? 'secondary' : 'ghost'} label={t(m.status === 'suspended' ? 'admin.reinstate' : 'admin.suspend')}
         onPress={() => adminStore.setMemberStatus(m.key, next)} style={{ paddingHorizontal: space.md }} />
     </View>
+  );
+}
+
+/** Launch: demonstration profiles hidden from members unless this is on (administrators always see them). */
+function DemoSwitch() {
+  const { t } = useTranslation();
+  const [on, setOn] = useState<boolean | null>(null);
+  useEffect(() => { void loadShowDemo().then(setOn); }, []);
+  if (on === null) return null;
+  const change = (v: boolean) => {
+    setOn(v);
+    void saveShowDemo(v).catch(() => { setOn(!v); notify(t('common.error'), t('errors.generic')); });
+  };
+  return (
+    <Panel style={{ padding: 0, gap: 0 }}>
+      <SwitchRow first title={t('admin.showDemo')} description={t(on ? 'admin.showDemoOn' : 'admin.showDemoOff')} value={on} onValueChange={change} />
+    </Panel>
   );
 }

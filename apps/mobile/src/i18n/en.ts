@@ -217,7 +217,7 @@ const en: DeepPartial<typeof fr> = {
       nonbinary: 'Non-binary',
     },
     filtersLocked: 'With a subscription',
-    filtersLockedBody: 'Choosing gender and city is part of the subscription. Without it, requests go out at random, worldwide.',
+    filtersLockedBody: 'Choosing gender and city is part of the subscription. Without it, requests go out at random, worldwide, among people who match your “Looking for”.',
   },
   liveSwipe: {
     title: 'Who is online',
@@ -520,7 +520,7 @@ const en: DeepPartial<typeof fr> = {
     importance: 'Importance',
     gendersRequired: 'Choose at least one gender to meet.',
     everyone: 'Everyone',
-    genderLocked: 'Without a membership, For you and Live show you everyone. Choosing the gender (and the city) is part of Plus and Cercle.',
+    genderLocked: 'Without a membership, For you and Live show you people who match what you chose at sign-up and who are looking for you too. Changing it (and choosing the city) is part of Plus and Cercle.',
     unlockFilters: 'Choose with Plus',
     discardTitle: 'Leave without saving?',
     discardBody: 'Your changes will be lost.',
@@ -1408,6 +1408,9 @@ const en: DeepPartial<typeof fr> = {
     },
   },
   admin: {
+    showDemo: 'Demo profiles visible',
+    showDemoOn: 'Members also see the fictional profiles (with their badge).',
+    showDemoOff: 'Members only see real profiles. As an administrator you always see the demo profiles.',
     section: 'Administration',
     open: 'Admin space',
     openHint: 'Members, reports, photos to review, numbers',
@@ -1541,7 +1544,7 @@ const en: DeepPartial<typeof fr> = {
       direct: 'Write without a match',
       messages: 'Write to your matches',
     },
-    liveNote: 'Live is free for everyone: a random match, worldwide. Choosing gender and city is included in Plus and Cercle.',
+    liveNote: 'Live is free for everyone: a random match, worldwide, among people who match you. Choosing gender and city is included in Plus and Cercle.',
     directNote: 'Writing to someone without a match is for Plus and Cercle. Writing to your matches and answering stay free.',
     alwaysFreeTitle: 'Always free',
     alwaysFree: 'Your profile, your questions and values-based criteria, Pour toi in your own city, writing to your matches, random Live, Crossed paths (your 3 latest) and all of safety (block, report, Shabbat mode). What matters to you is never paid for.',
@@ -1751,7 +1754,7 @@ const en: DeepPartial<typeof fr> = {
       },
       rules: {
         title: "Community rules",
-        body: "Respect first: no insults, harassment, hateful speech, pressure or requests for money.\n\nBe yourself: your own photos, your real first name and your real age. No fake profiles, no profile for someone else.\n\nConsent matters: an invitation can be declined without explanation; the camera only turns on if you choose; an introduction by a friend only goes ahead if both people accept.\n\nTap “Report” on a profile, in a conversation or after a call. A report blocks the person by default and is reviewed by the team.",
+        body: "Respect first: no insults, harassment, hateful speech, unsolicited sexual content, pressure or requests for money. Zero tolerance: an account that breaks these rules is suspended.\n\nBe yourself: your own photos, your real first name and your real age. No fake profiles, no profile for someone else.\n\nConsent matters: an invitation can be declined without explanation; the camera only turns on if you choose; an introduction by a friend only goes ahead if both people accept.\n\nTap “Report” on a profile, in a conversation or after a call. A report blocks the person by default and is reviewed by the team.",
       },
       safety: {
         title: "Safety and account deletion",
@@ -1808,6 +1811,15 @@ const en: DeepPartial<typeof fr> = {
       profile_incomplete: 'Finish your profile to write to someone.',
       unknown: 'The message was not sent. Try again.',
     },
+  },
+  terms: {
+    before: 'I have read and accept the ',
+    terms: 'terms of use',
+    and: ' and the ',
+    rules: 'community rules',
+    after: ': zero tolerance for abusive content or behaviour.',
+    a11y: 'I accept the terms of use and the community rules',
+    required: 'Tick this box to continue.',
   },
 };
 export default en;
