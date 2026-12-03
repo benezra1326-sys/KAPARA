@@ -112,7 +112,7 @@ export type CallSnapshot = z.infer<typeof CallSnapshot>;
  * ignores them otherwise.
  */
 export const LiveSearchFilters = z.object({
-  gender: z.enum(['woman', 'man', 'nonbinary']).optional(),
+  gender: z.enum(['woman', 'man']).optional(),
   regionCode: z.string().max(40).optional(),
 });
 export type LiveSearchFilters = z.infer<typeof LiveSearchFilters>;
