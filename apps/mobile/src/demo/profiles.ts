@@ -3,7 +3,6 @@ import { REGIONS, RULES } from '@kapara/config';
 import { ageOf, DEMO_PEOPLE, DEMO_VIEWER_KEY, demoUserId, momentUrl, personByKey, portraitUrl, type DemoPerson, type Gender } from './people';
 import { DEMO_PICKS_PLAN } from './scenarios';
 import { seeksMatch } from '../me/seeks';
-import { choosesFilters } from '../premium/gate';
 
 /**
  * Offline demo data for the app (EXPO_PUBLIC_DEMO, the default).
@@ -53,7 +52,7 @@ export function demoPicksIn(regionCode: string, viewer: { gender?: Gender; seeks
   const sameCity = !viewer.regionCode || viewer.regionCode === regionCode;
   const inCity = sameCity ? [{ key: 'reason.in_city' }] : [];
   // "Je recherche", both ways (same rule as the database): see src/me/seeks.ts.
-  const fits = (p: DemoPerson) => p.key !== viewerKey && p.regionCode === regionCode && seeksMatch(viewer, p, { choose: choosesFilters() });
+  const fits = (p: DemoPerson) => p.key !== viewerKey && p.regionCode === regionCode && seeksMatch(viewer, p);
   const planned = DEMO_PICKS_PLAN.filter((x) => fits(personByKey(x.key)));
   const others = DEMO_PEOPLE.filter((p) => fits(p) && !planned.some((x) => x.key === p.key));
   return [

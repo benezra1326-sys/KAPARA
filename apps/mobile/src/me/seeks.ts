@@ -18,13 +18,13 @@ type Side = { gender?: Gender | null; seeks?: readonly Gender[] | null };
 
 /**
  * Both ways: I seek their gender, they seek mine. Someone without a gender never shows.
- * `choose: false` (free plan, Avishay 2/12): choosing the gender is paid, so my
- * side is open to everyone; the other person's own choice still applies.
+ * Free plan included (Avishay, 3/12): only compatible profiles; changing "Je recherche"
+ * after sign-up and choosing the city stay paid.
  * Same rule as public.viewer_seeks_match in the database.
  */
-export function seeksMatch(me: Side, other: Side, { choose = true }: { choose?: boolean } = {}): boolean {
+export function seeksMatch(me: Side, other: Side): boolean {
   if (!other.gender) return false;
-  if (choose && !effectiveSeeks(me.gender ?? undefined, me.seeks).includes(other.gender)) return false;
+  if (!effectiveSeeks(me.gender ?? undefined, me.seeks).includes(other.gender)) return false;
   if (!me.gender) return true;
   return effectiveSeeks(other.gender, other.seeks).includes(me.gender);
 }
