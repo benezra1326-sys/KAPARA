@@ -101,6 +101,8 @@ export const CallSnapshot = z.object({
   mode: CallMode.optional(),
   /** Where the call comes from: Live or a conversation between matches. */
   context: z.enum(['match', 'live']).optional(),
+  /** Live request kept while its caller is already in another call: it rings again when they hang up. */
+  onHold: z.boolean().optional(),
 });
 export type CallSnapshot = z.infer<typeof CallSnapshot>;
 

@@ -223,6 +223,13 @@ export default {
     filtersLocked: 'Avec l’abonnement',
     filtersLockedBody: 'Choisir le genre et la ville fait partie de l’abonnement. Sans abonnement, les demandes partent au hasard, dans le monde entier, parmi les personnes qui correspondent à votre « Je recherche ».',
   },
+  liveRequests: {
+    title: 'Vos demandes',
+    ringing: 'Sonne',
+    declined: 'A refusé',
+    noAnswer: 'Pas de réponse',
+    dismissHint: 'Retire cette demande de la liste.',
+  },
   liveSwipe: {
     title: 'Qui est en ligne',
     body: 'Glissez les profils. J’aime lance un appel vidéo ; {{count}} appels peuvent sonner en même temps, le premier qui répond gagne.',
@@ -320,6 +327,7 @@ export default {
     offline: 'Connexion au Live impossible pour le moment.',
     verified: 'Profil vérifié',
     errors: {
+      peer_busy: 'Cette personne vient de prendre un autre appel. Sa demande sonnera de nouveau dès qu’elle raccroche.',
       live_soon: 'Le Live au hasard ouvre très bientôt. Revenez dans un moment.',
       not_available: 'Cette personne n’est plus disponible.',
       too_many_calls: 'Cinq appels sonnent déjà. Attendez une réponse ou annulez-en un.',
