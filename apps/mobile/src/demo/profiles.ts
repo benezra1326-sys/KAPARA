@@ -47,14 +47,18 @@ export const DEMO_PICKS: Recommendation[] = DEMO_PICKS_PLAN.map((pick, i) => ({
  * Today's plan first when it is in that city, then the other members there
  * who would also be interested in the viewer, up to RULES.dailyPicks.
  */
-export function demoPicksIn(regionCode: string, viewer: { gender?: Gender; seeks?: Gender[] } = {}, viewerKey = DEMO_VIEWER_KEY): Recommendation[] {
+export function demoPicksIn(regionCode: string, viewer: { gender?: Gender; seeks?: Gender[]; regionCode?: string } = {}, viewerKey = DEMO_VIEWER_KEY): Recommendation[] {
+  // « Dans la même ville que vous » only when the viewer is really there (same rule as src/cloud/data.ts):
+  // looking at another city (Plus, Cercle) must not claim it is the viewer's own.
+  const sameCity = !viewer.regionCode || viewer.regionCode === regionCode;
+  const inCity = sameCity ? [{ key: 'reason.in_city' }] : [];
   // "Je recherche", both ways (same rule as the database): see src/me/seeks.ts.
   const fits = (p: DemoPerson) => p.key !== viewerKey && p.regionCode === regionCode && seeksMatch(viewer, p, { choose: choosesFilters() });
   const planned = DEMO_PICKS_PLAN.filter((x) => fits(personByKey(x.key)));
   const others = DEMO_PEOPLE.filter((p) => fits(p) && !planned.some((x) => x.key === p.key));
   return [
-    ...planned.map((x) => ({ key: x.key, reasons: [...x.reasons.slice(0, 2), { key: 'reason.in_city' }] })),
-    ...others.map((p) => ({ key: p.key, reasons: [{ key: 'reason.in_city' }] })),
+    ...planned.map((x) => ({ key: x.key, reasons: [...x.reasons.slice(0, 2), ...inCity] })),
+    ...others.map((p) => ({ key: p.key, reasons: inCity })),
   ].slice(0, RULES.dailyPicks).map((pick, i) => ({
     profile: toPublicProfile(personByKey(pick.key)),
     score: Math.round((0.92 - i * 0.04) * 100) / 100,

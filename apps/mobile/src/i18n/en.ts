@@ -83,7 +83,7 @@ const en: DeepPartial<typeof fr> = {
     lessReasons: 'Fewer details',
     inCommon: 'In common',
     adjust: 'Adjust my criteria',
-    noReason: 'No particular reason: someone in your city, to discover.',
+    noReason: 'No particular reason: someone to discover.',
     title: 'For you',
     subtitle: 'Today’s selection',
     remaining_one: '{{count}} profile today',

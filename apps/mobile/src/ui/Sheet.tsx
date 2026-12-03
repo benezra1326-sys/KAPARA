@@ -1,12 +1,13 @@
 import type { ReactNode } from 'react';
-import { KeyboardAvoidingView, Modal, Platform, Pressable, View } from 'react-native';
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { radius, space } from '@kapara/design';
 import { useTheme } from '../theme';
 
 /** Bottom sheet over a dimmed backdrop. Tap outside or system back to dismiss. Never wider than 600. */
-export function Sheet({ visible, onClose, children }: { visible: boolean; onClose: () => void; children: ReactNode }) {
+/** `scroll`: long content (consent, legal text) scrolls inside the sheet instead of being cut off on small phones. */
+export function Sheet({ visible, onClose, children, scroll }: { visible: boolean; onClose: () => void; children: ReactNode; scroll?: boolean }) {
   const { c } = useTheme();
   const { t } = useTranslation();
   const insets = useSafeAreaInsets();
@@ -18,7 +19,11 @@ export function Sheet({ visible, onClose, children }: { visible: boolean; onClos
           // Tablet and desktop: a centred sheet of readable width, not a full-width band.
           width: '100%', maxWidth: 600, alignSelf: 'center' }}>
           <View style={{ alignSelf: 'center', width: 40, height: 4, borderRadius: 2, backgroundColor: c.border }} />
-          {children}
+          {scroll ? (
+            <ScrollView style={{ flexGrow: 0, flexShrink: 1 }} contentContainerStyle={{ gap: space.lg }} showsVerticalScrollIndicator>
+              {children}
+            </ScrollView>
+          ) : children}
         </View>
       </KeyboardAvoidingView>
     </Modal>

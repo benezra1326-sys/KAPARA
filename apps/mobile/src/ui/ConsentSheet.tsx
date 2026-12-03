@@ -22,7 +22,7 @@ export function ConsentSheet({ visible, subject, visibility, useForMatching, onA
     t('consent.withdraw'),
   ];
   return (
-    <Sheet visible={visible} onClose={onDecline}>
+    <Sheet visible={visible} onClose={onDecline} scroll>
       <Text variant="overline" tone="highlight">{t('consent.overline')}</Text>
       <Text variant="heading" accessibilityRole="header">{t('consent.title', { subject })}</Text>
       <View style={{ gap: space.sm }}>
