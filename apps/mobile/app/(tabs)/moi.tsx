@@ -15,7 +15,7 @@ import { useMe } from '../../src/me/store';
 import { openPaywall, usePlan } from '../../src/premium/store';
 import { photoSource } from '../../src/demo/images';
 import { appearance, useAppearance, useTheme } from '../../src/theme';
-import { Button, CitySheet, DemoBadge, EnvBadge, Icon, Screen, Text } from '../../src/ui';
+import { Button, Completion, DemoBadge, EnvBadge, Icon, Screen, Text } from '../../src/ui';
 import { useBrowseRegion } from '../../src/me/browse';
 import { Row, Section, SwitchRow } from '../../src/ui/Rows';
 
@@ -30,8 +30,8 @@ export default function Me() {
   const router = useRouter();
   const me = useMe();
   const [paused, setPausedState] = useState(false);
-  const [cityOpen, setCityOpen] = useState(false);
   const browse = useBrowseRegion();
+  const scheme = useAppearance();
   // With real accounts the pause is saved: a paused profile disappears from everyone's selection.
   // With the API too (PUT /profiles/me/settings). A failed save puts the switch back and says so.
   useEffect(() => {
@@ -85,11 +85,11 @@ export default function Me() {
             <Text variant="caption" tone="textSubtle" style={{ flex: 1 }}>{t('ux.demoMyPhotos')}</Text>
           </View>
         ) : null}
+        <Completion compact />
         <View style={{ flexDirection: 'row', gap: space.sm }}>
           <Button kind="secondary" icon="eye" label={t('ux.seeAsOthers')} onPress={go('/profile/preview')} style={{ flex: 1, paddingHorizontal: space.md }} />
           <Button label={t('ux.edit')} onPress={go('/profile/edit')} style={{ flex: 1, paddingHorizontal: space.md }} />
         </View>
-        <Text variant="caption" tone="textSubtle">{t('ux.sameEverywhere')}</Text>
       </View>
 
       {isAdmin ? (
@@ -98,30 +98,28 @@ export default function Me() {
         </Section>
       ) : null}
 
+      {/* Two questions, two places: who I am (Mon profil) and who I'm looking for (Qui je recherche). */}
+      <Section title={t('ux.sectionProfile')}>
+        <Row first title={t('me.editProfile')} value={t('me.editProfileHint')} onPress={go('/profile/edit')} />
+        <Row title={t('me.preferences')} value={t('me.preferencesHint', { city: cityOf(browse.code) })} onPress={go('/preferences')} />
+        <Row title={t('me.introductions')} value={t('me.introductionsHint')} onPress={go('/introductions')} />
+      </Section>
+
       <Section title={t('premium.section')}>
         <Row first title={t(`premium.plan.${plan.data?.isAdmin ? 'cercle' : sub}`)}
           value={plan.data?.isAdmin ? t('premium.adminShort') : sub === 'free' ? t('premium.freeHint') : t('premium.manage')}
           onPress={() => openPaywall('browse')} />
-        <Row title={t('browse.title')} value={t('browse.moiHint', { city: cityOf(browse.code) })} onPress={() => setCityOpen(true)} />
-      </Section>
-      <CitySheet visible={cityOpen} onClose={() => setCityOpen(false)} />
-
-      <Section title={t('ux.sectionProfile')}>
-        <Row first title={t('me.editProfile')} onPress={go('/profile/edit')} />
-        <Row title={t('me.preferences')} onPress={go('/preferences')} />
-        <Row title={t('me.introductions')} onPress={go('/introductions')} />
       </Section>
 
       <Section title={t('me.privacy')}>
         <Row first title={t('me.privacy')} value={t('ux.privacyHint')} onPress={go('/settings/privacy')} />
-        <Row title={t('me.shabbatMode')} value={t('me.shabbatModeHint')} onPress={go('/settings/shabbat')} />
         <Row title={t('me.blocked')} onPress={go('/settings/blocked')} />
       </Section>
 
-      <Appearance />
-
-      <Section title={t('tabs.live')}>
-        <Row first title={t('ux.liveSettings')} value={t('ux.liveSettingsHint')} onPress={go('/settings/live')} />
+      <Section title={t('ux.sectionSettings')}>
+        <Row first title={t('me.shabbatMode')} value={t('me.shabbatModeHint')} onPress={go('/settings/shabbat')} />
+        <Row title={t('ux.liveSettings')} value={t('ux.liveSettingsHint')} onPress={go('/settings/live')} />
+        <SwitchRow title={t('ux.themeDarkSwitch')} value={scheme === 'dark'} onValueChange={(v) => appearance.set(v ? 'dark' : 'light')} />
       </Section>
 
       <Section title={t('ux.sectionAccount')} footnote={t('me.pauseHint')}>
@@ -143,16 +141,4 @@ export default function Me() {
       <View style={{ alignItems: 'center', marginBottom: space.xl }}><EnvBadge /></View>
     </Screen>
   );
-}
-
-/** White by default; dark on request. Kept on this device. */
-function Appearance() {
-  const { t } = useTranslation();
-  const { c } = useTheme();
-  const scheme = useAppearance();
-  const opt = (value: 'light' | 'dark', first?: boolean) => (
-    <Row first={first} title={t(value === 'light' ? 'ux.themeLight' : 'ux.themeDark')} onPress={() => appearance.set(value)}
-      trailing={scheme === value ? <Icon name="check" size={20} color={c.accent} /> : <View style={{ width: 20 }} />} />
-  );
-  return <Section title={t('ux.appearance')}>{opt('light', true)}{opt('dark')}</Section>;
 }
