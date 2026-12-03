@@ -1058,6 +1058,7 @@ const he: Catalog<typeof fr> = {
       education: "השכלה",
       smoking: "עישון",
       drinking: "אלכוהול",
+      conversionOpenness: "בן/בת זוג שהתגייר/ה",
     },
     q: {
       practice: 'איך היית מתאר/ת את היחס שלך למסורת?',
@@ -1083,6 +1084,7 @@ const he: Catalog<typeof fr> = {
       education: "ההשכלה שלך",
       smoking: "עישון",
       drinking: "אלכוהול",
+      conversionOpenness: "האם תהיו פתוחים להכיר מישהו/י שהתגייר/ה או בתהליך גיור?",
     },
     help: {
       practice: 'כל דרך שונה. אפשר לבחור את מה שהכי מתאים או להוסיף במילים שלך.',
@@ -1108,6 +1110,7 @@ const he: Catalog<typeof fr> = {
       education: "הרמה הגבוהה ביותר, אם תרצו לשתף.",
       smoking: "מידע פשוט שחוסך הפתעות.",
       drinking: "קידוש לא נחשב.",
+      conversionOpenness: "לא חובה ופרטי כברירת מחדל.",
     },
     options: {
       practice: {
@@ -1243,6 +1246,11 @@ const he: Catalog<typeof fr> = {
         rarely: "לעיתים רחוקות",
         socially: "בבילויים",
         regularly: "באופן קבוע",
+      },
+      conversionOpenness: {
+        yes: "כן",
+        maybe: "למה לא",
+        no: "לא",
       },
     },
     tags: {
