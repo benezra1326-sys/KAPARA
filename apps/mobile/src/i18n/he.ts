@@ -35,6 +35,13 @@ const he: Catalog<typeof fr> = {
     filtersLocked: 'עם מינוי',
     filtersLockedBody: 'בחירת מגדר ועיר כלולה במינוי. בלי מינוי, הבקשות נשלחות באקראי, לכל העולם, בין האנשים שמתאימים למה שאתם מחפשים.',
   },
+  liveRequests: {
+    title: 'הבקשות שלך',
+    ringing: 'מצלצל',
+    declined: 'סירב/ה',
+    noAnswer: 'אין מענה',
+    dismissHint: 'מסיר את הבקשה מהרשימה.',
+  },
   liveSwipe: {
     title: 'מי מחובר עכשיו',
     body: 'מחליקים בין הפרופילים. אהבתי מתחיל שיחת וידאו; עד {{count}} שיחות מצלצלות בבת אחת, הראשון שעונה זוכה.',
@@ -82,6 +89,7 @@ const he: Catalog<typeof fr> = {
     offline: 'אין חיבור ללייב כרגע.',
     verified: 'פרופיל מאומת',
     errors: {
+      peer_busy: 'האדם הזה נכנס לשיחה אחרת. הבקשה תצלצל שוב ברגע שהשיחה תסתיים.',
       live_soon: 'לייב אקראי ייפתח בקרוב מאוד. חזרו בעוד רגע.',
       not_available: 'האדם הזה כבר לא זמין.',
       too_many_calls: 'כבר מצלצלות חמש שיחות. כדאי לחכות לתשובה או לבטל אחת.',
@@ -900,6 +908,7 @@ const he: Catalog<typeof fr> = {
     progress: '{{current}} מתוך {{total}}',
   },
   liked: {
+    pass: 'לא בשבילי',
     howToQuick: 'נגיעה אחת בלב של תמונה או תשובה, וזה נשלח. אפשר להוסיף מילה אחר כך, אם רוצים.',
     likeThisPhoto: 'לאהוב את התמונה',
     likeThisAnswer: 'לאהוב את „{{what}}”',
@@ -1564,6 +1573,11 @@ const he: Catalog<typeof fr> = {
     reportsN_other: '{{count}} דיווחים',
   },
   premium: {
+    likesWaiting_one: 'עוד אדם אחד מחכה לכם',
+    likesWaiting_two: 'עוד שני אנשים מחכים לכם',
+    likesWaiting_other: 'עוד {{count}} אנשים מחכים לכם',
+    likesOneByOne: 'הגיבו או דלגו כדי לגלות את האדם הבא. עם Plus או Cercle רואים את כולם בבת אחת.',
+    seeAll: 'לראות את כולם עם Plus',
     overline: '{{name}} · מנויים',
     title: 'להכיר בחופש גדול יותר.',
     subtitle: 'שתי תוכניות ברורות. כל מה שחשוב נשאר בחינם, לכולם.',

@@ -144,6 +144,15 @@ async function run(base, scheme) {
   for (const u of ['/premium', '/roses', '/likes', '/preferences', '/introductions', '/settings/privacy', '/settings/shabbat', '/settings/live', '/profile/edit', '/profile/preview']) {
     await p.goto(base + u); await check(u.slice(1).replace(/\//g, '-'));
   }
+  // Likes en gratuit : un à la fois ; « Pas pour moi » fait passer au suivant.
+  await p.goto(`${base}/likes`); await p.waitForTimeout(1500);
+  if (!(await p.getByText(/vous attend/).count())) note('likes', 'en gratuit, les likes ne sont pas proposés un par un');
+  const rows = p.getByRole('button', { name: /^[A-ZÉ][a-zéèï]+$|^[A-ZÉ][a-zéèï]+\. / });
+  const before = await rows.count();
+  await rows.last().click(); await p.waitForTimeout(1500);
+  await click('Pas pour moi'); await p.waitForTimeout(1500);
+  if (!p.url().includes('/likes')) note('likes', `« Pas pour moi » ne revient pas à la liste (${p.url()})`);
+  await check('likes-apres-pas-pour-moi');
   // Prendre Plus (démo) puis regarder une autre ville.
   await p.goto(`${base}/premium`); await p.waitForTimeout(1200); await click('1 semaine');
   await p.getByText(/^Choisir Plus/).locator('visible=true').last().click(); await p.waitForTimeout(1500);

@@ -223,13 +223,24 @@ export interface LikesInbox {
   count: number;
   /** How many of them are roses (visible to everyone, free plan included). */
   roses?: number;
-  /** Free plan: the number only, the people stay hidden (enforced by the database). */
+  /** Free plan: not everyone at once (enforced by the database). */
   locked: boolean;
+  /** Free plan (Avishay, 3/12): one like at a time, as on Hinge; answer or pass to see the next. */
+  oneByOne?: boolean;
   /** `target`: the photo or answer of mine they liked ({ kind, id }); see src/social/liked.ts. */
   /** Ordered by the database: roses first, then likes from paid members, then the others (newest first in each).
-   *  Free plan: only the roses. */
+   *  Free plan: the roses, then the first of the others. */
   items: { from: ProfilePublic; target?: { kind?: 'photo' | 'prompt'; id?: string } | null; comment?: string | null; createdAt: string; rose?: boolean }[];
   demo?: boolean;
+}
+
+/** Likes passed in the local demo (kept for the session). */
+const demoPassed = new Set<string>();
+
+/** "Pas pour moi" on a like received: it leaves the list; the other person is not told. */
+export async function passLike(fromId: string) {
+  if (CLOUD) { must(await sb.rpc('pass_like', { from_member: fromId })); return; }
+  demoPassed.add(fromId);
 }
 
 export function useLikesInbox() {
@@ -248,7 +259,10 @@ export function useLikesInbox() {
       const words = [i18n.t('liked.demoComment1'), null, i18n.t('liked.demoComment2')];
       // The first one sent a rose; the second is a paid member: the order the database applies.
       const all = likesOrder(picks.map((p, i) => ({ from: p, rose: i === 0, fromPaid: i === 1, target: targets[i] ?? (me.photos[0] ? { kind: 'photo' as const, id: me.photos[0].id } : null), comment: words[i], createdAt: new Date(Date.now() - (i + 1) * 3_600_000).toISOString() })));
-      return { count: all.length, roses: all.filter((x) => x.rose).length, locked, demo: true, items: locked ? all.filter((x) => x.rose) : all };
+      const open = all.filter((x) => !demoPassed.has(x.from.id));
+      const firstOther = open.find((x) => !x.rose);
+      return { count: open.length, roses: open.filter((x) => x.rose).length, locked, oneByOne: locked, demo: true,
+        items: locked ? [...open.filter((x) => x.rose), ...(firstOther ? [firstOther] : [])] : open };
     },
   });
 }

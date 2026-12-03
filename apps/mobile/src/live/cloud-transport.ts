@@ -143,12 +143,16 @@ export class CloudTransport implements LiveTransport {
     return this.livePending();
   }
 
-  async livePending(): Promise<Ack<{ pending: CallSnapshot[] }>> {
+  async livePending(): Promise<Ack<{ pending: CallSnapshot[]; recent?: CallSnapshot[] }>> {
     const demo = await this.demo.livePending();
     const { data, error } = await sb.rpc('live_pending');
     if (error && !missing(error)) return { ok: false, error: 'offline' };
-    const real = (data as { pending?: CallSnapshot[] } | null)?.pending ?? [];
-    return { ok: true, pending: [...real, ...(demo.ok ? demo.pending : [])] };
+    const r = (data as { pending?: CallSnapshot[]; recent?: CallSnapshot[] } | null) ?? {};
+    return {
+      ok: true,
+      pending: [...(r.pending ?? []), ...(demo.ok ? demo.pending : [])],
+      recent: [...(r.recent ?? []), ...(demo.ok ? demo.recent ?? [] : [])],
+    };
   }
 
   liveCancel(callId: string): Promise<Ack> {
@@ -222,10 +226,19 @@ export class CloudTransport implements LiveTransport {
 
   private async onRow(row: Row) {
     if (!row?.id || !this.me) return;
-    // A new invitation for me, while I am free.
+    // A Live request ringing for me whose caller just took another call: it goes quiet until they hang up.
+    if (row.state === 'invited' && row.callee_id === this.me && this.call?.id === row.id) {
+      const v = await this.view(row.id);
+      if (v?.onHold && this.call?.id === row.id) {
+        this.events.emit({ type: 'state', call: { ...v, state: 'expired' } });
+        this.endLocal();
+      }
+      return;
+    }
+    // A new invitation for me (or one that rings again), while I am free.
     if (row.state === 'invited' && row.callee_id === this.me && !this.call) {
       const v = await this.view(row.id);
-      if (!v || v.state !== 'invited') return;
+      if (!v || v.state !== 'invited' || v.onHold) return;
       this.track(v, false);
       this.events.emit({ type: 'invited', call: v });
       setTimeout(() => this.events.emit({ type: 'join', callId: v.callId, join: { mode: 'webrtc', room: v.callId, initiator: false } }), 0);
@@ -241,7 +254,7 @@ export class CloudTransport implements LiveTransport {
     // Live "au hasard": one of my requests was accepted, the call starts (I make the offer).
     if (row.caller_id === this.me && row.context === 'live' && ACTIVE.has(row.state) && !this.call) {
       this.call = { id: row.id, state: 'invited', vrb: null, initiator: true };
-      void this.demo.searchStop(); // my simulated calls stop too
+      // My other requests (simulated ones too) stay active: they wait until I hang up.
       this.events.emit({ type: 'join', callId: row.id, join: { mode: 'webrtc', room: row.id, initiator: true } });
     }
     if (this.call?.id !== row.id) return;

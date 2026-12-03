@@ -223,6 +223,13 @@ export default {
     filtersLocked: 'Avec l’abonnement',
     filtersLockedBody: 'Choisir le genre et la ville fait partie de l’abonnement. Sans abonnement, les demandes partent au hasard, dans le monde entier, parmi les personnes qui correspondent à votre « Je recherche ».',
   },
+  liveRequests: {
+    title: 'Vos demandes',
+    ringing: 'Sonne',
+    declined: 'A refusé',
+    noAnswer: 'Pas de réponse',
+    dismissHint: 'Retire cette demande de la liste.',
+  },
   liveSwipe: {
     title: 'Qui est en ligne',
     body: 'Glissez les profils. J’aime lance un appel vidéo ; {{count}} appels peuvent sonner en même temps, le premier qui répond gagne.',
@@ -320,6 +327,7 @@ export default {
     offline: 'Connexion au Live impossible pour le moment.',
     verified: 'Profil vérifié',
     errors: {
+      peer_busy: 'Cette personne vient de prendre un autre appel. Sa demande sonnera de nouveau dès qu’elle raccroche.',
       live_soon: 'Le Live au hasard ouvre très bientôt. Revenez dans un moment.',
       not_available: 'Cette personne n’est plus disponible.',
       too_many_calls: 'Cinq appels sonnent déjà. Attendez une réponse ou annulez-en un.',
@@ -890,7 +898,12 @@ export default {
     progress: '{{current}} sur {{total}}',
   },
   liked: {
+<<<<<<< HEAD
     howToQuick: 'Un toucher sur le cœur d’une photo ou d’une réponse, et c’est envoyé. Un mot reste possible ensuite, si vous le souhaitez.',
+=======
+    pass: 'Pas pour moi',
+    howToQuick: 'Touchez deux fois une photo pour l’aimer. Sur une réponse, le cœur vous laisse ajouter un mot. {{name}} verra ce qui vous a plu.',
+>>>>>>> origin/main
     likeThisPhoto: 'Aimer cette photo',
     likeThisAnswer: 'Aimer « {{what}} »',
     doubleTapHint: 'Touchez pour l’ouvrir en grand, deux fois pour l’aimer',
@@ -1547,6 +1560,10 @@ export default {
     reportsN_other: '{{count}} signalements',
   },
   premium: {
+    likesWaiting_one: 'Encore {{count}} personne vous attend',
+    likesWaiting_other: 'Encore {{count}} personnes vous attendent',
+    likesOneByOne: 'Répondez ou passez pour découvrir la personne suivante. Avec Plus ou Cercle, voyez-les toutes d’un coup.',
+    seeAll: 'Tout voir avec Plus',
     overline: '{{name}} · Membres',
     title: 'Rencontrez avec plus de liberté.',
     subtitle: 'Deux formules claires. Tout l’essentiel reste gratuit, pour tout le monde.',

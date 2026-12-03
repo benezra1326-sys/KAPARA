@@ -51,7 +51,7 @@ export interface LiveTransport {
   liveHere?(filters: LiveSearchFilters): Promise<Ack>;
   liveSuggestions?(filters: LiveSearchFilters): Promise<Ack<{ members: LiveMember[] }>>;
   liveCall?(peerId: string): Promise<Ack<{ pending: CallSnapshot[] }>>;
-  livePending?(): Promise<Ack<{ pending: CallSnapshot[] }>>;
+  livePending?(): Promise<Ack<{ pending: CallSnapshot[]; recent?: CallSnapshot[] }>>;
   liveCancel?(callId: string): Promise<Ack>;
   /** Leave Live: my pending requests stop and nobody can reach me through it. */
   searchStop?(): Promise<void>;

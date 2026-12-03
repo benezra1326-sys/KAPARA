@@ -221,6 +221,13 @@ const en: DeepPartial<typeof fr> = {
     filtersLocked: 'With a subscription',
     filtersLockedBody: 'Choosing gender and city is part of the subscription. Without it, requests go out at random, worldwide, among people who match your “Looking for”.',
   },
+  liveRequests: {
+    title: 'Your requests',
+    ringing: 'Ringing',
+    declined: 'Declined',
+    noAnswer: 'No answer',
+    dismissHint: 'Removes this request from the list.',
+  },
   liveSwipe: {
     title: 'Who is online',
     body: 'Swipe the profiles. Like starts a video call; {{count}} calls can ring at once, the first to answer wins.',
@@ -318,6 +325,7 @@ const en: DeepPartial<typeof fr> = {
     offline: 'Can’t reach Live right now.',
     verified: 'Verified profile',
     errors: {
+      peer_busy: 'This person just took another call. Their request will ring again as soon as they hang up.',
       live_soon: 'Random Live opens very soon. Please come back in a moment.',
       not_available: 'This person is no longer available.',
       too_many_calls: 'Five calls are already ringing. Wait for an answer or cancel one.',
@@ -888,7 +896,12 @@ const en: DeepPartial<typeof fr> = {
     progress: '{{current}} of {{total}}',
   },
   liked: {
+<<<<<<< HEAD
     howToQuick: 'One tap on the heart of a photo or an answer, and it’s sent. You can add a word afterwards if you like.',
+=======
+    pass: 'Not for me',
+    howToQuick: 'Double-tap a photo to like it. On an answer, the heart lets you add a word. {{name}} will see what caught your eye.',
+>>>>>>> origin/main
     likeThisPhoto: 'Like this photo',
     likeThisAnswer: 'Like “{{what}}”',
     doubleTapHint: 'Tap to open it full screen, double-tap to like it',
@@ -1545,6 +1558,10 @@ const en: DeepPartial<typeof fr> = {
     reportsN_other: '{{count}} reports',
   },
   premium: {
+    likesWaiting_one: '{{count}} more person is waiting',
+    likesWaiting_other: '{{count}} more people are waiting',
+    likesOneByOne: 'Answer or pass to see the next person. With Plus or Cercle, see them all at once.',
+    seeAll: 'See them all with Plus',
     overline: '{{name}} · Membership',
     title: 'Meet with more freedom.',
     subtitle: 'Two clear plans. Everything essential stays free, for everyone.',

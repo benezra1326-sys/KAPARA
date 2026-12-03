@@ -50,7 +50,8 @@ export default function Live() {
   }, [s.searchMatch, router, store]);
   // On Live: fresh profiles. Leaving Live stops the calls still ringing.
   useFocusEffect(useCallback(() => {
-    if (store.get().settings?.liveEnabled) void store.loadSuggestions();
+    // Back on Live: my requests (still ringing, refused, no answer) and fresh profiles.
+    if (store.get().settings?.liveEnabled) { void store.loadSuggestions(); void store.resumeRinging(); }
     return () => { if (store.get().search.status === 'searching' && !store.get().call) void store.cancelAllCalls(); };
   }, [store]));
 
@@ -83,7 +84,7 @@ export default function Live() {
           {/* Above the card, so the answer to a call is on screen. */}
           {s.error && !s.call ? errorNotice : null}
           {showFilters ? <Filters allowed={s.filtersAllowed === true} value={s.search.filters} onChange={(f) => store.setFilters(f)} /> : null}
-          <SwipeStage members={s.suggestions} status={s.suggestionsStatus} pending={s.search.pending} max={liveMaxRinging(s.filtersAllowed)} busy={!!s.call}
+          <SwipeStage members={s.suggestions} status={s.suggestionsStatus} pending={s.search.pending} recent={s.search.recent} onDismiss={(id) => store.dismissRecent(id)} max={liveMaxRinging(s.filtersAllowed)} busy={!!s.call}
             filtered={!!(s.search.filters.gender || s.search.filters.regionCode)} filtersOpen={showFilters} onToggleFilters={() => setShowFilters((v) => !v)}
             onCall={(m) => void store.callMember(m)} onCancel={(id) => void store.cancelCall(id)}
             onCancelAll={() => void store.cancelAllCalls()} onMore={() => void store.loadSuggestions()} />
@@ -113,8 +114,9 @@ export default function Live() {
  * once (paid: 10); the first one who answers takes the call. The deck ends
  * when everyone has been seen (no endless swipe): « Revoir les profils ».
  */
-function SwipeStage({ members, status, pending, max, busy, filtered, filtersOpen, onToggleFilters, onCall, onCancel, onCancelAll, onMore }: {
-  members: LiveMember[]; status: 'idle' | 'loading' | 'ready' | 'error'; pending: CallSnapshot[]; max: number; busy: boolean;
+function SwipeStage({ members, status, pending, recent, onDismiss, max, busy, filtered, filtersOpen, onToggleFilters, onCall, onCancel, onCancelAll, onMore }: {
+  members: LiveMember[]; status: 'idle' | 'loading' | 'ready' | 'error'; pending: CallSnapshot[]; recent: CallSnapshot[]; onDismiss: (callId: string) => void;
+  max: number; busy: boolean;
   filtered: boolean; filtersOpen: boolean; onToggleFilters: () => void;
   onCall: (m: LiveMember) => void; onCancel: (callId: string) => void; onCancelAll: () => void; onMore: () => void;
 }) {
@@ -133,8 +135,14 @@ function SwipeStage({ members, status, pending, max, busy, filtered, filtersOpen
   // The card takes the screen: title above, tab bar below.
   const cardHeight = Math.max(420, Math.min(780, height - 230));
 
+  const requests = pending.length || recent.length
+    ? <RingingStrip pending={pending} recent={recent} max={max} onCancel={onCancel} onCancelAll={onCancelAll} onDismiss={onDismiss} />
+    : null;
   const shell = (child: ReactNode) => (
-    <View style={{ marginHorizontal: space.md, height: cardHeight, borderRadius: radius.xl, overflow: 'hidden', backgroundColor: '#14100F' }}>{child}</View>
+    <View style={{ marginHorizontal: space.md, height: cardHeight, borderRadius: radius.xl, overflow: 'hidden', backgroundColor: '#14100F' }}>
+      {child}
+      {requests ? <View style={{ position: 'absolute', top: space.md, left: space.md, right: space.md }}>{requests}</View> : null}
+    </View>
   );
 
   return (
@@ -159,7 +167,7 @@ function SwipeStage({ members, status, pending, max, busy, filtered, filtersOpen
             {/* Top: calls ringing, and the filters. */}
             <View style={{ position: 'absolute', top: space.md, left: space.md, right: space.md, flexDirection: 'row', alignItems: 'flex-start', gap: space.sm }}>
               <View style={{ flex: 1 }}>
-                {pending.length ? <RingingStrip pending={pending} max={max} onCancel={onCancel} onCancelAll={onCancelAll} /> : null}
+                {requests}
               </View>
               <Pressable onPress={onToggleFilters} accessibilityRole="button" accessibilityLabel={t('liveRandom.filtersTitle')} accessibilityState={{ expanded: filtersOpen }}
                 style={({ pressed }) => ({ width: 48, height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center',
@@ -188,31 +196,54 @@ function SwipeStage({ members, status, pending, max, busy, filtered, filtersOpen
 }
 
 /** Calls ringing now, over the card: small faces, each can be cancelled. */
-function RingingStrip({ pending, max, onCancel, onCancelAll }: { pending: CallSnapshot[]; max: number; onCancel: (id: string) => void; onCancelAll: () => void }) {
+function RingingStrip({ pending, recent, max, onCancel, onCancelAll, onDismiss }: {
+  pending: CallSnapshot[]; recent: CallSnapshot[]; max: number;
+  onCancel: (id: string) => void; onCancelAll: () => void; onDismiss: (id: string) => void;
+}) {
   const { t } = useTranslation();
   const { c } = useTheme();
+  const face = (p: CallSnapshot, ring: string, dim: boolean) => (
+    <View style={{ width: 44, height: 44, borderRadius: 22, borderWidth: 2, borderColor: ring, overflow: 'hidden', backgroundColor: '#333', opacity: dim ? 0.55 : 1 }}>
+      {p.peer.photoUrl ? <Image source={photoSource(p.peer.photoUrl)} style={{ width: '100%', height: '100%' }} contentFit="cover" contentPosition="top" /> : null}
+    </View>
+  );
   return (
-    <View style={{ alignSelf: 'flex-start', maxWidth: '100%', padding: space.sm, borderRadius: radius.lg, backgroundColor: 'rgba(0,0,0,0.45)', gap: space.xs }}
+    <View style={{ alignSelf: 'flex-start', maxWidth: '100%', padding: space.sm, borderRadius: radius.lg, backgroundColor: 'rgba(0,0,0,0.5)', gap: space.xs }}
       accessibilityLiveRegion="polite">
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm }}>
-        <View style={{ width: 16, height: 16, alignItems: 'center', justifyContent: 'center' }}>
-          <Pulse color={c.live} size={16} active />
-          <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: c.live }} />
-        </View>
-        <Text variant="caption" style={{ color: '#fff', flexShrink: 1 }}>{t('liveChoose.ringing', { count: pending.length, max })}</Text>
-        <Pressable onPress={onCancelAll} accessibilityRole="button" hitSlop={12} style={{ minHeight: 32, justifyContent: 'center' }}>
-          <Text variant="caption" style={{ color: '#fff', textDecorationLine: 'underline' }}>{t('liveChoose.stopAll')}</Text>
-        </Pressable>
+        {pending.length ? (
+          <View style={{ width: 16, height: 16, alignItems: 'center', justifyContent: 'center' }}>
+            <Pulse color={c.live} size={16} active />
+            <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: c.live }} />
+          </View>
+        ) : null}
+        <Text variant="caption" style={{ color: '#fff', flexShrink: 1 }}>
+          {pending.length ? t('liveChoose.ringing', { count: pending.length, max }) : t('liveRequests.title')}
+        </Text>
+        {pending.length ? (
+          <Pressable onPress={onCancelAll} accessibilityRole="button" hitSlop={12} style={{ minHeight: 32, justifyContent: 'center' }}>
+            <Text variant="caption" style={{ color: '#fff', textDecorationLine: 'underline' }}>{t('liveChoose.stopAll')}</Text>
+          </Pressable>
+        ) : null}
       </View>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm }}>
         {pending.map((p) => (
           <Pressable key={p.callId} onPress={() => onCancel(p.callId)} accessibilityRole="button" hitSlop={4}
-            accessibilityLabel={`${t('liveChoose.cancel')} : ${p.peer.firstName}`}>
-            <View style={{ width: 44, height: 44, borderRadius: 22, borderWidth: 2, borderColor: c.live, overflow: 'hidden', backgroundColor: '#333' }}>
-              {p.peer.photoUrl ? <Image source={photoSource(p.peer.photoUrl)} style={{ width: '100%', height: '100%' }} contentFit="cover" contentPosition="top" /> : null}
-            </View>
+            accessibilityLabel={`${t('liveChoose.cancel')} : ${p.peer.firstName}`} style={{ alignItems: 'center', width: 52 }}>
+            {face(p, c.live, false)}
+            <Text variant="caption" numberOfLines={1} style={{ color: '#fff', fontSize: 11 }}>{t('liveRequests.ringing')}</Text>
           </Pressable>
         ))}
+        {recent.map((p) => {
+          const label = t(p.state === 'declined' ? 'liveRequests.declined' : 'liveRequests.noAnswer');
+          return (
+            <Pressable key={p.callId} onPress={() => onDismiss(p.callId)} accessibilityRole="button" hitSlop={4}
+              accessibilityLabel={`${p.peer.firstName} : ${label}`} accessibilityHint={t('liveRequests.dismissHint')} style={{ alignItems: 'center', width: 52 }}>
+              {face(p, 'rgba(255,255,255,0.5)', true)}
+              <Text variant="caption" numberOfLines={1} style={{ color: 'rgba(255,255,255,0.85)', fontSize: 11 }}>{label}</Text>
+            </Pressable>
+          );
+        })}
       </ScrollView>
     </View>
   );
