@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { Pressable, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { radius, space } from '@kapara/design';
+import { radius, shadow, space } from '@kapara/design';
 import { openPaywall, useLikesInbox, type LikesInbox } from '../src/premium/store';
 import { Avatar, Loading, useFormat } from '../src/social/ui';
 import { useMe } from '../src/me/store';
@@ -40,7 +40,7 @@ export default function Likes() {
                 <Icon name="rose" size={18} color={c.accent} filled />
                 <Text variant="overline" tone="highlight" accessibilityRole="header">{t('roses.received', { count: roses.length })}</Text>
               </View>
-              <View style={{ marginHorizontal: space.lg, backgroundColor: c.accentSoft, borderRadius: radius.lg, borderWidth: 1.5, borderColor: c.accent, overflow: 'hidden' }}>
+              <View style={{ marginHorizontal: space.lg, backgroundColor: c.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: c.glow, overflow: 'hidden', ...shadow.card }}>
                 {roses.map((it, i) => <Row key={it.from.id} it={it} first={i === 0} />)}
               </View>
             </View>
@@ -87,7 +87,7 @@ function Row({ it, first }: { it: Item; first: boolean }) {
     <Pressable onPress={() => router.push({ pathname: '/profile/[id]', params: { id: it.from.id, from: 'like' } })} accessibilityRole="button"
       accessibilityLabel={`${it.from.firstName}${it.rose ? `, ${t('roses.sentYou')}` : ''}${it.comment ? `. ${it.comment}` : ''}`}
       style={({ pressed }) => ({ flexDirection: 'row', gap: space.md, padding: space.lg, alignItems: 'flex-start', backgroundColor: pressed ? c.surfaceAlt : 'transparent',
-        borderTopWidth: first ? 0 : 1, borderTopColor: it.rose ? c.accent : c.border })}>
+        borderTopWidth: first ? 0 : 1, borderTopColor: c.border })}>
       <View>
         <Avatar uri={it.from.photos[0]?.url ?? null} name={it.from.firstName} />
         {it.rose ? (

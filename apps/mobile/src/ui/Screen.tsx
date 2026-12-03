@@ -49,7 +49,7 @@ export function Screen({ title, subtitle, children, scroll = true, back, right, 
         <View style={{ paddingHorizontal: space.xl, paddingBottom: space.lg, flexDirection: 'row', alignItems: 'flex-end', gap: space.md }}>
           <View style={{ flex: 1, gap: space.xs }}>
             {subtitle ? <Text variant="label" tone="textSubtle">{subtitle.charAt(0).toUpperCase() + subtitle.slice(1)}</Text> : null}
-            <Text variant="title" accessibilityRole="header" style={isPhone ? undefined : { fontSize: 32, lineHeight: 38 }}>{title}</Text>
+            <Text variant="title" accessibilityRole="header" style={isPhone ? undefined : { fontSize: 30, lineHeight: 36 }}>{title}</Text>
           </View>
           {!back && right ? <View style={{ paddingBottom: 2 }}>{right}</View> : null}
         </View>

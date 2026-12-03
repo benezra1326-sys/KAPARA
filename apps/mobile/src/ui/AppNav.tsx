@@ -47,7 +47,7 @@ export function AppNav({ state, descriptors, emitter, navigateToTab }: TabBarPro
     const a11y = dot ? `${label}, ${t('nav.newBadge')}` : label;
     const icon = (
       <View>
-        <Icon name={TAB_ICONS[route.name] ?? 'sparkle'} size={sidebar ? 22 : 23} color={color} filled={focused} />
+        <Icon name={TAB_ICONS[route.name] ?? 'sparkle'} size={sidebar ? 22 : 21} color={color} filled={focused} />
         {dot ? <View style={{ position: 'absolute', top: -2, right: -4, width: 9, height: 9, borderRadius: 5, backgroundColor: phone ? palette.amber : c.accent,
           borderWidth: 1.5, borderColor: phone ? (focused ? palette.cream : dark ? palette.wine2 : palette.ink) : c.bg }} /> : null}
       </View>
@@ -55,8 +55,8 @@ export function AppNav({ state, descriptors, emitter, navigateToTab }: TabBarPro
     if (phone) {
       return (
         <Pressable key={route.key} onPress={onPress} accessibilityRole="tab" accessibilityState={{ selected: focused }} accessibilityLabel={a11y}
-          style={({ pressed }) => ({ flex: 1, height: 64, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.75 : 1 })}>
-          <View style={{ width: 50, height: 50, borderRadius: 25, alignItems: 'center', justifyContent: 'center', backgroundColor: focused ? palette.cream : 'transparent' }}>
+          style={({ pressed }) => ({ flex: 1, height: 58, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.75 : 1 })}>
+          <View style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: focused ? palette.cream : 'transparent' }}>
             {icon}
           </View>
         </Pressable>

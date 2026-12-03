@@ -418,8 +418,9 @@ function Notice({ text, tone }: { text: string; tone: 'highlight' | 'danger' | '
   const bg = tone === 'highlight' ? c.accentSoft : tone === 'danger' ? c.surfaceAlt : c.surfaceAlt;
   return (
     <View style={{ marginHorizontal: space.lg, marginBottom: space.md, paddingHorizontal: space.lg, paddingVertical: space.md, borderRadius: radius.md, backgroundColor: bg,
-      borderLeftWidth: 3, borderLeftColor: tone === 'highlight' ? c.highlight : tone === 'danger' ? c.danger : c.border }}>
-      <Text variant="caption" tone={tone === 'highlight' ? 'text' : 'textMuted'}>{text}</Text>
+      flexDirection: 'row', gap: space.sm, alignItems: 'flex-start' }}>
+      <Icon name="info" size={16} color={tone === 'danger' ? c.danger : c.textMuted} />
+      <Text variant="caption" tone={tone === 'highlight' ? 'text' : 'textMuted'} style={{ flex: 1 }}>{text}</Text>
     </View>
   );
 }

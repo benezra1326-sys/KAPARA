@@ -24,15 +24,18 @@ Jamais : l'étoile à quatre branches (symbole des assistants IA), les petites c
 Contrastes mesurés (WCAG 2.1) : texte discret ≥ 5,5:1 sur toutes les surfaces claires et ≥ 6,1:1 sur les sombres ; crème sur grenat 8,3:1 ; crème sur grenat éclairci 6,2:1 ; ambre foncé sur crème 5,7:1.
 
 ## Typographie
-- Titres, prénoms, réponses des membres : **Gabarito** (800 pour les titres, 700 pour les intertitres, 500 pour les citations).
+- Titres, prénoms, réponses des membres : **Gabarito** en demi-gras 600 (titres et intertitres) et 500 (citations, rubriques). Affiné le 3 décembre au soir (« un peu grossier ») : plus de 700/800, titres 34/28 pt, ombres plus douces.
 - Textes, boutons, champs : **Instrument Sans** 16 pt (400, 500, 600).
-- Rubriques : Gabarito 700, 15 pt, en minuscules (pas de capitales espacées).
+- Rubriques : Gabarito 500, 15 pt, en minuscules (pas de capitales espacées).
 - Hébreu : **Heebo** pour les deux rôles, chargée seulement en hébreu ; le composant `Text` fait la substitution.
+
+## Paiement
+Les pages Offres et Roses suivent le thème de l'app (crème le jour, lie-de-vin la nuit) : cartes blanches, choix en grenat (ambre la nuit), action principale en pilule grenat. Plus de page « nuit » imposée.
 
 ## Composants
 - `Button` : pilule 52 pt, libellé 16 pt. `primary`/`accent` grenat avec ombre chaude, `secondary` pilule blanche, `ghost` discret, `onColor`/`onColorGhost` sur le dégradé de l'accueil.
 - Cartes : blanches, rayon 24 (32 pour les photos), sans bordure, ombre teintée grenat (`shadow.card`).
-- Photo principale de Pour toi : 56 à 60 % de la hauteur, sa propre couleur floutée derrière elle, prénom en Gabarito 46 pt et âge à côté.
+- Photo principale de Pour toi : 56 à 60 % de la hauteur, sa propre couleur floutée derrière elle, prénom en Gabarito 40 pt et âge à côté.
 - Bouton j'aime sur photo : disque grenat en dégradé, halo ambre (`shadow.glow`). Au like : cœur + anneau de lumière ambre qui s'ouvre, vibration légère.
 - Navigation téléphone : pilule sombre flottante, icônes seules (libellés pour les lecteurs d'écran), onglet ouvert sur un disque crème.
 - Messages : « Nouveaux liens » en haut, portraits cerclés d'un anneau ambre → grenat.

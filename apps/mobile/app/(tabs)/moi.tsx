@@ -71,7 +71,7 @@ export default function Me() {
               : <Icon name="me" size={36} color={c.textSubtle} />}
           </View>
           <View style={{ flex: 1, gap: 2 }}>
-            <Text variant="heading" style={{ fontSize: 24, lineHeight: 30 }} accessibilityRole="header" numberOfLines={2}>{title}</Text>
+            <Text variant="heading" style={{ fontSize: 22, lineHeight: 28 }} accessibilityRole="header" numberOfLines={2}>{title}</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
               <Icon name="pin" size={15} color={c.textMuted} />
               <Text variant="caption" tone="textMuted">{cityOf(me.regionCode)}</Text>
