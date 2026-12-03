@@ -4,6 +4,7 @@ import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
 import * as AppleAuthentication from 'expo-apple-authentication';
 import * as Crypto from 'expo-crypto';
+import Constants, { ExecutionEnvironment } from 'expo-constants';
 import { useSyncExternalStore } from 'react';
 import { LAUNCH_REGION } from '@kapara/config';
 import { meStore, type MyProfile } from '../me/store';
@@ -247,7 +248,9 @@ export const cloudAccount = {
    * Returns null when the member closes the sheet.
    */
   async signInWithApple(): Promise<{ hasProfile: boolean } | 'unavailable' | null> {
-    if (Platform.OS !== 'ios' || !(await AppleAuthentication.isAvailableAsync())) return 'unavailable';
+    // Expo Go signs Apple tokens for its own bundle id, which Supabase refuses: installed app only.
+    if (Platform.OS !== 'ios' || Constants.executionEnvironment === ExecutionEnvironment.StoreClient) return 'unavailable';
+    if (!(await AppleAuthentication.isAvailableAsync())) return 'unavailable';
     const raw = Crypto.randomUUID();
     const hashed = await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, raw);
     let token: string | null = null;
