@@ -3,8 +3,8 @@ import { test } from 'node:test';
 import { canFilterLive, isQuotaError, LIMITS, planFor, PRICES, remaining, saving, total } from '../premium/plans';
 import { CREDIT_PACKS, creditSaving, DIRECT_MESSAGE_COST, directIncluded, isNoCreditError } from '@kapara/config';
 
-test('free plan: 20 reactions a day, then nothing left; Live never capped', () => {
-  assert.equal(remaining(LIMITS.free, { like: 0, liveCall: 0 }, 'like'), 20);
+test('free plan: 10 reactions a day, then nothing left; Live never capped', () => {
+  assert.equal(remaining(LIMITS.free, { like: 0, liveCall: 0 }, 'like'), 10);
   assert.equal(remaining(LIMITS.free, { like: 25, liveCall: 0 }, 'like'), 0);
   assert.equal(remaining(LIMITS.free, { like: 0, liveCall: 99 }, 'liveCall'), null);
 });
