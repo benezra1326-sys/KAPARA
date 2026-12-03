@@ -1564,6 +1564,7 @@ const he: Catalog<typeof fr> = {
   },
   premium: {
     likesWaiting_one: 'עוד אדם אחד מחכה לכם',
+    likesWaiting_two: 'עוד שני אנשים מחכים לכם',
     likesWaiting_other: 'עוד {{count}} אנשים מחכים לכם',
     likesOneByOne: 'הגיבו או דלגו כדי לגלות את האדם הבא. עם Plus או Cercle רואים את כולם בבת אחת.',
     seeAll: 'לראות את כולם עם Plus',
