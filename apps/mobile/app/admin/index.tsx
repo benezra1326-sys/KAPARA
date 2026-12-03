@@ -9,16 +9,17 @@ import { useRole } from '../../src/account';
 import { adminStats, adminStore, loadShowDemo, saveShowDemo, useAdmin, type AdminMember, type MemberStatus } from '../../src/admin/store';
 import { notify } from '../../src/account/confirm';
 import { SwitchRow } from '../../src/ui/Rows';
+import { TrustTab } from '../../src/admin/Trust';
 import { DEMO_MODE } from '../../src/api/client';
 import { CLOUD } from '../../src/cloud/client';
 import { photoSource } from '../../src/demo/images';
 import { useTheme } from '../../src/theme';
 import { Button, DemoBadge, fontFor, Screen, Text, columnsFor, useLayout } from '../../src/ui';
 
-const ALL_TABS = ['overview', 'reports', 'photos', 'members'] as const;
+const ALL_TABS = ['overview', 'reports', 'trust', 'photos', 'members'] as const;
 // Real accounts: no photo review queue yet (photos are visible as soon as they are added).
 // With the API, a reported photo is handled from its report ("Retirer la photo").
-const TABS = CLOUD || !DEMO_MODE ? ALL_TABS.filter((x) => x !== 'photos') : ALL_TABS;
+const TABS = CLOUD ? ALL_TABS.filter((x) => x !== 'photos') : !DEMO_MODE ? ALL_TABS.filter((x) => x !== 'photos' && x !== 'trust') : ALL_TABS.filter((x) => x !== 'trust');
 type Tab = (typeof ALL_TABS)[number];
 const cityOf = (code: string) => REGIONS.find((r) => r.code === code)?.city ?? code;
 
@@ -50,7 +51,7 @@ export default function Admin() {
           </View>
         ) : null}
         <Segments tab={tab} onChange={setTab} badges={{ reports: counts.reports, photos: counts.photos }} />
-        {tab === 'overview' ? <Overview onGo={setTab} /> : tab === 'reports' ? <Reports /> : tab === 'photos' ? <Photos /> : <Members />}
+        {tab === 'overview' ? <Overview onGo={setTab} /> : tab === 'reports' ? <Reports /> : tab === 'trust' ? <TrustTab /> : tab === 'photos' ? <Photos /> : <Members />}
       </View>
     </Screen>
   );

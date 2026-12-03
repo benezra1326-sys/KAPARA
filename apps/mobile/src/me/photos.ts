@@ -48,7 +48,7 @@ export const openSettings = () => { if (Platform.OS !== 'web') void Linking.open
  * Re-encodes to JPEG, longest side ≤ 1600 px. This also drops every
  * metadata block (EXIF, GPS position, device), which never leaves the phone.
  */
-async function reencode(uri: string, width: number, height: number): Promise<string> {
+export async function reencode(uri: string, width: number, height: number): Promise<string> {
   const ctx = ImageManipulator.manipulate(uri);
   const max = PHOTO_LIMITS.maxSide;
   if (Math.max(width, height) > max) ctx.resize(width >= height ? { width: max } : { height: max });

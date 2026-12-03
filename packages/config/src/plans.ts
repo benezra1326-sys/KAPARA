@@ -41,7 +41,7 @@ export interface PlanLimits {
 }
 
 export const LIMITS: Record<PlanId, PlanLimits> = {
-  free: { likesPerDay: 20, picksPerDay: 8, liveCallsPerDay: null, seeLikes: false, rewind: false, discreet: false, liveFilters: false, otherCity: false, crossedVisible: 3, directMessages: false },
+  free: { likesPerDay: 10, picksPerDay: 8, liveCallsPerDay: null, seeLikes: false, rewind: false, discreet: false, liveFilters: false, otherCity: false, crossedVisible: 3, directMessages: false },
   plus: { likesPerDay: 60, picksPerDay: 20, liveCallsPerDay: null, seeLikes: true, rewind: true, discreet: false, liveFilters: true, otherCity: true, crossedVisible: 7, directMessages: true },
   cercle: { likesPerDay: null, picksPerDay: 40, liveCallsPerDay: null, seeLikes: true, rewind: true, discreet: true, liveFilters: true, otherCity: true, crossedVisible: null, directMessages: true },
 };
@@ -86,6 +86,22 @@ export const termSaving = (plan: Exclude<PlanId, 'free'>, term: Term) => {
   const m = TERM_MONTHS[term];
   return m === 0 ? 0 : saving(plan, m);
 };
+
+/**
+ * Earned, not bought (Avishay, 3/12): one week of Plus when one's profile is
+ * verified, and one more for each invited friend who gets verified. Neutral
+ * for everyone: no rule ever depends on gender. A member already subscribed
+ * gets the week added to their plan. Applied by the database (plan_gifts).
+ */
+export const GIFT_DAYS = 7;
+
+/**
+ * Founder price: the first subscribers keep today's prices for life; prices
+ * may rise later for new members only. Seats are counted by the database
+ * (app_settings founder_seats, founder_prices). FOUNDER_GRID names the grid kept.
+ */
+export const FOUNDER_SEATS = 1000;
+export const FOUNDER_GRID = 'launch-2026';
 
 /** Total charged for a commitment, rounded to the cent. */
 export const total = (plan: Exclude<PlanId, 'free'>, months: Months) => Math.round(PRICES[plan][months] * months * 100) / 100;

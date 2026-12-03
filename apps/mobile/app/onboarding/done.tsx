@@ -21,7 +21,7 @@ export default function OnbDone() {
   const hasPhoto = useMe((s) => s.photos.some((p) => !(p as { status?: string }).status));
   const save = useSaveMe();
   // Then: today's selection, or first a look at one's own profile as others will see it.
-  const go = (to: '/' | '/profile/preview' | '/profile/edit') => {
+  const go = (to: '/' | '/profile/preview' | '/profile/edit' | '/welcome') => {
     const s = meStore.get();
     save.mutate(
       { force: true, basics: true, grant: Object.keys(s.consents) as JLKey[], answers: s.jewishLife, photos: true },
@@ -53,6 +53,7 @@ export default function OnbDone() {
         {!hasPhoto ? <Button label={t('onb.addPhoto')} onPress={() => go('/profile/edit')} disabled={save.isPending} /> : null}
         <Button kind={hasPhoto ? 'primary' : 'secondary'} label={t('onb.doneCta')} onPress={() => go('/')} loading={save.isPending} />
         <Button kind="ghost" label={t('onb.doneSeeProfile')} onPress={() => go('/profile/preview')} disabled={save.isPending} />
+        {CLOUD ? <Button kind="ghost" label={t('trust.me.welcome')} onPress={() => go('/welcome')} disabled={save.isPending} /> : null}
       </View>
     </View>
   );

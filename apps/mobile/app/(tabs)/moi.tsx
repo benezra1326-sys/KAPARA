@@ -103,6 +103,8 @@ export default function Me() {
         <Row first title={t('me.editProfile')} value={t('me.editProfileHint')} onPress={go('/profile/edit')} />
         <Row title={t('me.preferences')} value={t('me.preferencesHint', { city: cityOf(browse.code) })} onPress={go('/preferences')} />
         <Row title={t('me.introductions')} value={t('me.introductionsHint')} onPress={go('/introductions')} />
+        {CLOUD ? <Row title={t('trust.me.verify')} value={t('trust.me.verifyHint')} onPress={go('/verify')} /> : null}
+        {CLOUD ? <Row title={t('trust.me.welcome')} value={t('trust.me.welcomeHint')} onPress={go('/welcome')} /> : null}
       </Section>
 
       <Section title={t('premium.section')}>

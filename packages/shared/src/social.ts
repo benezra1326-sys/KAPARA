@@ -106,7 +106,7 @@ export type ConversationSummary = z.infer<typeof ConversationSummary>;
 // ── Safety ─────────────────────────────────────────────────────────────────
 
 export const ReportReason = z.enum([
-  'fake_profile', 'harassment', 'inappropriate_content', 'hateful', 'scam', 'underage', 'safety_concern', 'other',
+  'fake_profile', 'ai_generated', 'harassment', 'inappropriate_content', 'hateful', 'scam', 'underage', 'safety_concern', 'other',
 ]);
 export type ReportReason = z.infer<typeof ReportReason>;
 
