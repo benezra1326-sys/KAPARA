@@ -77,6 +77,8 @@ export function useRemoveZone() {
 
 export const useConversations = () => useQuery({
   queryKey: keys.conversations,
+  // Pushed by Realtime (useInboxLive), with a slow safety refresh.
+  refetchInterval: CLOUD ? 60_000 : false,
   queryFn: () => (CLOUD ? cloud.conversations() : DEMO_MODE ? demo.conversations() : api<ConversationSummary[]>('/conversations')),
 });
 
@@ -119,6 +121,21 @@ export function useLiveMessages(id: string) {
       void qc.invalidateQueries({ queryKey: keys.conversations });
     });
   }, [id, qc]);
+}
+
+/**
+ * Real accounts, while the app is open: a new match, a new message or a new like
+ * refreshes Messages at once (the list, the likes card and the tab's dot).
+ */
+export function useInboxLive() {
+  const qc = useQueryClient();
+  useEffect(() => {
+    if (!CLOUD) return undefined;
+    return cloud.onInbox((what) => {
+      void qc.invalidateQueries({ queryKey: keys.conversations });
+      if (what === 'like') void qc.invalidateQueries({ queryKey: ['likes-inbox'] });
+    });
+  }, [qc]);
 }
 
 /** What each person liked when the conversation opened (real accounts only; the demo has none). */

@@ -140,6 +140,10 @@ async function run(base, scheme) {
   await p.getByLabel(/^J’aime : /).click(); await check('live-jaime');
   // Messages.
   await p.goto(`${base}/messages`); await check('messages-liste');
+  // Menu d'une conversation : sur le web aussi, Signaler et Bloquer doivent s'afficher.
+  await click('Léa'); await p.getByLabel('Options de la conversation').click(); await p.waitForTimeout(800);
+  if (!(await p.getByText('Signaler Léa', { exact: true }).locator('visible=true').count())) note('conversation', 'le menu (Signaler, Bloquer) ne s’affiche pas');
+  await check('conversation-menu'); await click('Annuler');
   // Abonnements et autres pages.
   for (const u of ['/premium', '/roses', '/likes', '/preferences', '/introductions', '/settings/privacy', '/settings/shabbat', '/settings/live', '/profile/edit', '/profile/preview']) {
     await p.goto(base + u); await check(u.slice(1).replace(/\//g, '-'));
@@ -153,6 +157,11 @@ async function run(base, scheme) {
   await click('Pas pour moi'); await p.waitForTimeout(1500);
   if (!p.url().includes('/likes')) note('likes', `« Pas pour moi » ne revient pas à la liste (${p.url()})`);
   await check('likes-apres-pas-pour-moi');
+  // Aimer en retour quelqu'un qui vous a aimé : l'écran « C'est réciproque ».
+  await p.goto(`${base}/profile/demo-judith`); await p.waitForTimeout(1500); // Judith vous a aimé (démo)
+  await p.getByRole('button', { name: 'Aimer cette photo' }).first().click();
+  await T('C’est réciproque').waitFor({ timeout: 6000 }).catch(() => note('match', 'pas d’écran « C’est réciproque » après un like réciproque'));
+  await check('match'); await click('Plus tard').catch(() => {});
   // Prendre Plus (démo) puis regarder une autre ville.
   await p.goto(`${base}/premium`); await p.waitForTimeout(1200); await click('1 semaine');
   await p.getByText(/^Choisir Plus/).locator('visible=true').last().click(); await p.waitForTimeout(1500);

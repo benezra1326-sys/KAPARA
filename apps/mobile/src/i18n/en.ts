@@ -4,6 +4,7 @@ type DeepPartial<T> = { [K in keyof T]?: T[K] extends object ? DeepPartial<T[K]>
 /** English — complete (checked against fr.ts by `npm run i18n:check -w @kapara/mobile`). */
 const en: DeepPartial<typeof fr> = {
   nav: {
+    newBadge: 'something new',
     demoFooter: 'Demo: fictional profiles, nothing is sent.',
   },
   ux: {
@@ -349,6 +350,10 @@ const en: DeepPartial<typeof fr> = {
     },
   },
   messages: {
+    newMatches: 'New matches',
+    conversations: 'Conversations',
+    unseen: 'New',
+    newMatchA11y: 'New match with {{name}}: write the first word',
     callAudio: 'Call {{name}}',
     callVideo: 'Video call with {{name}}',
     title: 'Messages',
@@ -946,6 +951,12 @@ const en: DeepPartial<typeof fr> = {
     howWeMet: 'What brought you together',
     demoComment1: 'Your answer made me smile. Any place you’d recommend?',
     demoComment2: 'Same for me, that’s exactly what I’m looking for.',
+  },
+  match: {
+    title: 'It’s mutual',
+    body: 'You and {{name}} like each other. A first word about what caught your eye is often the easiest start.',
+    write: 'Write to {{name}}',
+    later: 'Later',
   },
   pick: {
     counter: 'Profile {{current}} of {{total}}',

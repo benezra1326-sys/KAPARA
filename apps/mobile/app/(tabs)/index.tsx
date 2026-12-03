@@ -1,5 +1,5 @@
 import { Redirect, router } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown, FadeOut } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
@@ -43,6 +43,14 @@ export default function ForYou() {
   const [cityOpen, setCityOpen] = useState(false);
   // A new city is a new selection: start again from its first profile.
   useEffect(() => { setI(0); setNotice(null); }, [regionCode]);
+  // Today's selection is the same all day: carry on from the first profile not yet seen.
+  const resumed = useRef<string | null>(null);
+  useEffect(() => {
+    if (!q.data || resumed.current === regionCode) return;
+    resumed.current = regionCode;
+    const first = q.data.findIndex((r) => !r.state || r.state === 'new');
+    setI(first < 0 ? q.data.length : first);
+  }, [q.data, regionCode]);
   // Another city is a paid feature: back home when the plan no longer includes it.
   useEffect(() => {
     if (browse.elsewhere && plan.data && !canBrowseOtherCity(plan.data.plan, plan.data.isAdmin)) browseStore.set(null);

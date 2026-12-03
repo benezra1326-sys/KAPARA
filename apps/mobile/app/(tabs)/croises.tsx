@@ -2,7 +2,8 @@ import * as Location from 'expo-location';
 import { Image } from 'expo-image';
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Alert, AppState, Linking, Platform, Pressable, RefreshControl, View } from 'react-native';
+import { AppState, Linking, Platform, Pressable, RefreshControl, View } from 'react-native';
+import { showDialog } from '../../src/ui/Dialog';
 import { LinearGradient } from 'expo-linear-gradient';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { useTranslation } from 'react-i18next';
@@ -253,8 +254,8 @@ function Footer() {
     <Section title={t('crossed.howTitle')}>
       <RowGroup>
         <Row first label={t('crossed.zones')} detail={t('crossed.zonesHint')} onPress={() => router.push('/crossed/zones')} right={<Icon name="chevron" size={18} color={c.textSubtle} />} />
-        <Row label={t('crossed.clearHistory')} onPress={() => clear.mutate(undefined, { onSuccess: () => Alert.alert(t('crossed.clearDone')) })} />
-        <Row danger label={t('crossed.disable')} onPress={() => Alert.alert(t('crossed.disable'), t('crossed.disableConfirm'), [
+        <Row label={t('crossed.clearHistory')} onPress={() => clear.mutate(undefined, { onSuccess: () => showDialog(t('crossed.clearDone')) })} />
+        <Row danger label={t('crossed.disable')} onPress={() => showDialog(t('crossed.disable'), t('crossed.disableConfirm'), [
           { text: t('common.cancel'), style: 'cancel' },
           { text: t('common.confirm'), style: 'destructive', onPress: () => setCrossed.mutate(false) },
         ])} />

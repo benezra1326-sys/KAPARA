@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
-import { Alert, RefreshControl, ScrollView, View } from 'react-native';
+import { RefreshControl, ScrollView, View } from 'react-native';
+import { showDialog } from '../../src/ui/Dialog';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { radius, space } from '@kapara/design';
@@ -61,13 +62,13 @@ function ReceivedCard({ intro }: { intro: IntroductionReceived }) {
   const answer = (accept: boolean) => respond.mutate({ id: intro.id, accept }, {
     onSuccess: (r) => {
       if (r.status === 'connected' && r.conversationId) {
-        Alert.alert(t('intro.connected'), t('intro.connectedBody', { name }), [
+        showDialog(t('intro.connected'), t('intro.connectedBody', { name }), [
           { text: t('common.close'), style: 'cancel' },
           { text: t('intro.openConversation'), onPress: () => router.push({ pathname: '/conversation/[id]', params: { id: r.conversationId! } }) },
         ]);
       }
     },
-    onError: () => Alert.alert(t('common.error')),
+    onError: () => showDialog(t('common.error')),
   });
 
   return (

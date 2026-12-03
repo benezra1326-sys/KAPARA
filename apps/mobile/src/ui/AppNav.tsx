@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { fonts, hitSlop, layout, radius, space } from '@kapara/design';
 import { DEMO_MODE } from '../api/client';
 import { CLOUD } from '../cloud/client';
+import { useHasNew } from '../social/seen';
 import { useTheme } from '../theme';
 import { Icon, type IconName } from './Icon';
 import { Logo } from './Logo';
@@ -29,6 +30,7 @@ export function AppNav({ state, descriptors, emitter, navigateToTab }: TabBarPro
   const { bp } = useLayout();
   const sidebar = bp === 'desktop';
   const phone = bp === 'phone';
+  const hasNew = useHasNew();
 
   const items = state.routes.map((route, index) => {
     const { options } = descriptors[route.key]!;
@@ -39,9 +41,16 @@ export function AppNav({ state, descriptors, emitter, navigateToTab }: TabBarPro
       if (!focused && !e.defaultPrevented) navigateToTab(route.key);
     };
     const color = focused ? c.accent : c.textSubtle;
-    const icon = <Icon name={TAB_ICONS[route.name] ?? 'sparkle'} size={sidebar ? 22 : 23} color={color} filled={focused} />;
+    // A small dot: something new in Messages (a match, a message, a like). Never a number, never pressure.
+    const dot = route.name === 'messages' && hasNew;
+    const icon = (
+      <View>
+        <Icon name={TAB_ICONS[route.name] ?? 'sparkle'} size={sidebar ? 22 : 23} color={color} filled={focused} />
+        {dot ? <View style={{ position: 'absolute', top: -2, right: -4, width: 9, height: 9, borderRadius: 5, backgroundColor: c.accent, borderWidth: 1.5, borderColor: c.bg }} /> : null}
+      </View>
+    );
     return (
-      <Pressable key={route.key} onPress={onPress} accessibilityRole="tab" accessibilityState={{ selected: focused }} accessibilityLabel={label}
+      <Pressable key={route.key} onPress={onPress} accessibilityRole="tab" accessibilityState={{ selected: focused }} accessibilityLabel={dot ? `${label}, ${t('nav.newBadge')}` : label}
         style={({ pressed, hovered }: { pressed: boolean; hovered?: boolean }) => (sidebar ? {
           minHeight: hitSlop, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.lg, borderRadius: radius.md,
           backgroundColor: focused ? c.accentSoft : hovered || pressed ? c.surface : 'transparent',
