@@ -11,7 +11,6 @@ import { ALL_FIELDS } from '../me/fields';
 import { cityOf } from '../me/identity';
 import { useTheme } from '../theme';
 import { useMe } from '../me/store';
-import { router } from 'expo-router';
 import { DemoBadge } from './DemoBadge';
 import { Icon } from './Icon';
 import { useLayout } from './layout';
@@ -250,10 +249,8 @@ function Why({ reasons, profile: p }: { reasons: Recommendation['reasons']; prof
         </View>
       ) : null}
       <View style={{ borderTopWidth: 1, borderTopColor: c.border, paddingTop: space.sm, gap: 2 }}>
+        {/* No link to my own criteria here (Avishay, 3/12): someone else's profile is about them. */}
         <Text variant="caption" tone="textSubtle">{t('pick.whyFootnote')}</Text>
-        <Pressable onPress={() => router.push('/preferences')} accessibilityRole="link" style={{ minHeight: 36, justifyContent: 'center', alignSelf: 'flex-start' }}>
-          <Text variant="label" tone="accent" style={{ textDecorationLine: 'underline' }}>{t('forYou.adjust')}</Text>
-        </Pressable>
       </View>
     </View>
   );
