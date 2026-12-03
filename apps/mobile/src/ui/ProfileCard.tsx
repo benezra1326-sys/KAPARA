@@ -17,6 +17,7 @@ import { Icon } from './Icon';
 import { useLayout } from './layout';
 import { Text } from './Text';
 import { imageFade } from './imageFade';
+import { LikeBurst, useTaps } from './LikeBurst';
 
 export type ReactTarget = { kind: 'photo' | 'prompt'; id: string };
 
@@ -30,10 +31,16 @@ export type ReactTarget = { kind: 'photo' | 'prompt'; id: string };
  * height so name, reasons and actions stay close), two columns from 720 px
  * of available width (photos on the left at a fixed width, words on the right).
  */
-export function ProfileCard({ profile: p, reasons, onReact, onOpenPhoto }: {
+export function ProfileCard({ profile: p, reasons, onReact, onOpenPhoto, onLikePhoto }: {
   profile: ProfilePublic; reasons?: Recommendation['reasons']; onReact?: (target: ReactTarget) => void;
   /** Tapping a photo opens it full screen (index in profile.photos). */
   onOpenPhoto?: (index: number) => void;
+  /**
+   * A photo is liked in one gesture: double-tap or its heart, no sheet.
+   * Answers false when nothing was sent (e.g. no reaction left), so no heart blooms.
+   * Without it, a photo's heart falls back to `onReact` (the sheet).
+   */
+  onLikePhoto?: (photoId: string) => boolean;
 }) {
   const { t } = useTranslation();
   const { contentWidth, height } = useLayout();
@@ -48,16 +55,17 @@ export function ProfileCard({ profile: p, reasons, onReact, onOpenPhoto }: {
   // A suggestion: the main photo leaves room for the first reasons above the pinned actions.
   const heroMax = reasons ? Math.max(260, Math.round(height * (height < 700 ? 0.40 : 0.46))) : photoMax;
 
+  const likeOf = (id: string) => onLikePhoto ? () => onLikePhoto(id) : onReact ? () => { onReact({ kind: 'photo', id }); return false; } : undefined;
   const prompt = (q: ProfilePublic['prompts'][number]) => <PromptBlock key={`q-${q.id}`} q={q} onReact={onReact} />;
   const photo = (ph: ProfilePublic['photos'][number], style?: object) => (
     <PhotoBlock key={`p-${ph.id}`} profile={p} photo={ph} maxHeight={twoCol ? undefined : photoMax} style={style}
       onOpen={onOpenPhoto ? () => onOpenPhoto(p.photos.indexOf(ph)) : undefined}
-      onReact={onReact ? () => onReact({ kind: 'photo', id: ph.id }) : undefined} />
+      onLike={likeOf(ph.id)} quick={!!onLikePhoto} />
   );
   const hero = first ? <Hero profile={p} photo={first} maxHeight={twoCol ? undefined : heroMax} onOpen={onOpenPhoto ? () => onOpenPhoto(0) : undefined}
-    onReact={onReact ? () => onReact({ kind: 'photo', id: first.id }) : undefined} /> : null;
+    onLike={likeOf(first.id)} quick={!!onLikePhoto} /> : null;
   // Hinge-like first contact, said once: a heart on each photo and each answer.
-  const howTo = onReact ? <HowToReact name={p.firstName} key="how" /> : null;
+  const howTo = onReact || onLikePhoto ? <HowToReact name={p.firstName} quick={!!onLikePhoto} key="how" /> : null;
   const intro = p.headline || p.languages.length ? (
     <View style={{ gap: space.sm }}>
       {p.headline ? <Text variant="heading">{p.headline}</Text> : null}
@@ -113,12 +121,14 @@ function Rise({ i, children }: { i: number; children: ReactNode }) {
 }
 
 /** Main photo with name, age, city and badges over a soft gradient. Faces stay in the upper part (contentPosition top). */
-function Hero({ profile: p, photo, maxHeight, onReact, onOpen }: { profile: ProfilePublic; photo: ProfilePublic['photos'][number]; maxHeight?: number; onReact?: () => void; onOpen?: () => void }) {
+function Hero({ profile: p, photo, maxHeight, onLike, quick, onOpen }: { profile: ProfilePublic; photo: ProfilePublic['photos'][number]; maxHeight?: number; onLike?: () => boolean; quick?: boolean; onOpen?: () => void }) {
   const { c } = useTheme();
   const { t } = useTranslation();
+  const [burst, like] = useBurst(onLike);
+  const onReact = onLike;
   return (
     <View style={{ borderRadius: radius.lg, overflow: 'hidden', backgroundColor: c.surfaceAlt, width: '100%', aspectRatio: 4 / 5, maxHeight, alignSelf: 'center' }}>
-      <OpenPhoto onOpen={onOpen}>
+      <OpenPhoto onOpen={onOpen} onDouble={quick ? like : undefined}>
         <Image source={photoSource(photo.url)} style={{ width: '100%', height: '100%' }} contentFit="cover" contentPosition="top" transition={imageFade(300)}
           accessibilityLabel={photo.caption ?? t('pick.photoOf', { name: p.firstName, n: 1 })} />
       </OpenPhoto>
@@ -140,17 +150,20 @@ function Hero({ profile: p, photo, maxHeight, onReact, onOpen }: { profile: Prof
           ) : null}
         </View>
       </View>
-      {onReact ? <ReactButton label={t('pick.reactToPhoto')} onPress={onReact} /> : null}
+      <LikeBurst play={burst} />
+      {onReact ? <ReactButton label={quick ? t('liked.likeThisPhoto') : t('pick.reactToPhoto')} onPress={like} filled={burst > 0} /> : null}
     </View>
   );
 }
 
-function PhotoBlock({ profile: p, photo, maxHeight, style, onReact, onOpen }: { profile: ProfilePublic; photo: ProfilePublic['photos'][number]; maxHeight?: number; style?: object; onReact?: () => void; onOpen?: () => void }) {
+function PhotoBlock({ profile: p, photo, maxHeight, style, onLike, quick, onOpen }: { profile: ProfilePublic; photo: ProfilePublic['photos'][number]; maxHeight?: number; style?: object; onLike?: () => boolean; quick?: boolean; onOpen?: () => void }) {
   const { c } = useTheme();
   const { t } = useTranslation();
+  const [burst, like] = useBurst(onLike);
+  const onReact = onLike;
   return (
     <View style={[{ borderRadius: radius.lg, overflow: 'hidden', backgroundColor: c.surfaceAlt, width: '100%', aspectRatio: 4 / 5, maxHeight, alignSelf: 'center' }, style]}>
-      <OpenPhoto onOpen={onOpen}>
+      <OpenPhoto onOpen={onOpen} onDouble={quick ? like : undefined}>
         <Image source={photoSource(photo.url)} style={{ width: '100%', height: '100%' }} contentFit="cover" contentPosition="top" transition={imageFade(300)}
           accessibilityLabel={photo.caption ?? t('pick.photoOf', { name: p.firstName, n: p.photos.indexOf(photo) + 1 })} />
       </OpenPhoto>
@@ -159,9 +172,16 @@ function PhotoBlock({ profile: p, photo, maxHeight, style, onReact, onOpen }: { 
           <Text variant="caption" style={{ color: '#fff' }} numberOfLines={3}>{photo.caption}</Text>
         </View>
       ) : null}
-      {onReact ? <ReactButton label={t('pick.reactToPhoto')} onPress={onReact} /> : null}
+      <LikeBurst play={burst} size={88} />
+      {onReact ? <ReactButton label={quick ? t('liked.likeThisPhoto') : t('pick.reactToPhoto')} onPress={like} filled={burst > 0} /> : null}
     </View>
   );
+}
+
+/** Plays the heart only when the like was really sent. */
+function useBurst(onLike?: () => boolean): [number, () => void] {
+  const [burst, setBurst] = useState(0);
+  return [burst, () => { if (onLike?.()) setBurst((n) => n + 1); }];
 }
 
 function PromptBlock({ q, onReact }: { q: ProfilePublic['prompts'][number]; onReact?: (target: ReactTarget) => void }) {
@@ -273,18 +293,23 @@ function SharedLife({ profile: p }: { profile: ProfilePublic }) {
 }
 
 /** The photo itself opens full screen when the screen offers it. */
-function OpenPhoto({ onOpen, children }: { onOpen?: () => void; children: ReactNode }) {
+/** With `onDouble`: one tap opens, two taps like (the heart stays for those who prefer it). */
+function OpenPhoto({ onOpen, onDouble, children }: { onOpen?: () => void; onDouble?: () => void; children: ReactNode }) {
   const { t } = useTranslation();
-  if (!onOpen) return <>{children}</>;
+  const tap = useTaps(onOpen, onDouble);
+  if (!onOpen && !onDouble) return <>{children}</>;
   return (
-    <Pressable onPress={onOpen} accessibilityRole="imagebutton" accessibilityHint={t('liked.openPhotoHint')} style={{ width: '100%', height: '100%' }}>
+    <Pressable onPress={tap} accessibilityRole="imagebutton" accessibilityHint={onDouble ? t('liked.doubleTapHint') : t('liked.openPhotoHint')}
+      accessibilityActions={onDouble ? [{ name: 'like', label: t('liked.likeThisPhoto') }] : undefined}
+      onAccessibilityAction={(e) => { if (e.nativeEvent.actionName === 'like') onDouble?.(); }}
+      style={{ width: '100%', height: '100%' }}>
       {children}
     </Pressable>
   );
 }
 
 /** One quiet line under the main photo: what to do, and what the other person will see. */
-function HowToReact({ name }: { name: string }) {
+function HowToReact({ name, quick }: { name: string; quick?: boolean }) {
   const { c } = useTheme();
   const { t } = useTranslation();
   return (
@@ -292,12 +317,12 @@ function HowToReact({ name }: { name: string }) {
       <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: c.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
         <Icon name="heart" size={15} color={c.accent} />
       </View>
-      <Text variant="caption" tone="textMuted" style={{ flex: 1 }}>{t('liked.howTo', { name })}</Text>
+      <Text variant="caption" tone="textMuted" style={{ flex: 1 }}>{t(quick ? 'liked.howToQuick' : 'liked.howTo', { name })}</Text>
     </View>
   );
 }
 
-function ReactButton({ label, onPress, inline }: { label: string; onPress: () => void; inline?: boolean }) {
+function ReactButton({ label, onPress, inline, filled }: { label: string; onPress: () => void; inline?: boolean; filled?: boolean }) {
   const { c } = useTheme();
   return (
     <Pressable onPress={onPress} accessibilityRole="button" accessibilityLabel={label} hitSlop={8}
@@ -305,7 +330,7 @@ function ReactButton({ label, onPress, inline }: { label: string; onPress: () =>
         width: 52, height: 52, borderRadius: 26, borderWidth: inline ? 1 : 0, borderColor: c.border, backgroundColor: c.surface, alignItems: 'center', justifyContent: 'center',
         transform: [{ scale: pressed ? 0.9 : 1 }],
       }, inline ? { position: 'absolute', end: space.md, bottom: space.md, width: 44, height: 44, borderRadius: 22, backgroundColor: c.bg } : { position: 'absolute', end: space.lg, bottom: space.lg }, shadow.float]}>
-      <Icon name="heart" size={inline ? 20 : 24} color={c.accent} />
+      <Icon name="heart" size={inline ? 20 : 24} color={c.accent} filled={filled} />
     </Pressable>
   );
 }

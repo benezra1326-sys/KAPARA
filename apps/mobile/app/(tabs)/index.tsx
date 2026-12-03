@@ -19,6 +19,7 @@ import { ProfileCard } from '../../src/ui/ProfileCard';
 import { PhotoViewer } from '../../src/ui/PhotoViewer';
 import { ReactSheet, type ReactSheetTarget } from '../../src/ui/ReactSheet';
 import { ShareProfileButton } from '../../src/social/ShareButton';
+import { AfterLikeBar, sentNotice, useQuickLike } from '../../src/social/QuickLike';
 
 /**
  * "Pour toi": a finite daily selection, one profile at a time, each with the
@@ -49,6 +50,14 @@ export default function ForYou() {
   const [passed, setPassed] = useState<number | null>(null);
   const { isPhone, width } = useLayout();
   const narrow = width < 360; // 320 px phones: text only, so both labels fit
+  // A photo is liked in one gesture; the page moves on once the heart has bloomed.
+  // A plain like is confirmed by the line under the page (with "Add a word?"); a match up here.
+  const quick = useQuickLike((matched, p) => {
+    setReacted((n) => n + 1);
+    setTarget(null); setViewing(null);
+    setNotice(matched ? sentNotice(t, p, true) : null);
+    setI((x) => x + 1);
+  });
 
   if (!DEMO_MODE && hydrate.isLoading) return <Loading />;
   if (!DEMO_MODE && hydrate.isError) return (
@@ -88,14 +97,17 @@ export default function ForYou() {
   const pass = () => { if (!rec) return; feedback.mutate({ subjectId: rec.profile.id, signal: 'not_for_me' }); setPassed(i); advance(t('pick.passed')); };
   const main = rec?.profile.photos[0];
   // The two decisions stay in reach at every width: pinned under the page.
-  const actions = rec ? (
+  const actions = rec || quick.after || quick.error ? (
     <View style={{ gap: space.xs, width: '100%', maxWidth: 560, alignSelf: 'center' }}>
+      <AfterLikeBar after={quick.after} error={quick.error} onDismiss={quick.dismiss} />
+      {rec ? <>
       <View style={{ flexDirection: 'row', gap: space.sm }}>
         <Button kind="secondary" icon={narrow ? undefined : 'close'} label={t('pick.pass')} accessibilityHint={t('pick.passHint')} onPress={pass} style={{ flex: 1, paddingHorizontal: space.md }} />
         <Button kind="accent" icon={narrow ? undefined : 'heart'} label={t('ux.react')} accessibilityHint={t('ux.reactHint')} style={{ flex: 1, paddingHorizontal: space.md }}
           onPress={() => setTarget(rec.profile.prompts.length || main ? 'choose' : null)} />
       </View>
       {isPhone ? null : <Text variant="caption" tone="textSubtle" style={{ textAlign: 'center' }}>{t('pick.passFootnote')}</Text>}
+      </> : null}
     </View>
   ) : null;
 
@@ -123,7 +135,7 @@ export default function ForYou() {
 
       {rec ? (
         <Animated.View key={rec.profile.id} entering={FadeInDown.duration(400)}>
-          <ProfileCard profile={rec.profile} reasons={rec.reasons} onReact={setTarget} onOpenPhoto={setViewing} />
+          <ProfileCard profile={rec.profile} reasons={rec.reasons} onReact={setTarget} onOpenPhoto={setViewing} onLikePhoto={(id) => quick.like(rec.profile, id)} />
           <View style={{ marginTop: space.lg }}><ShareProfileButton profileId={rec.profile.id} firstName={rec.profile.firstName} /></View>
         </Animated.View>
       ) : (
@@ -137,9 +149,10 @@ export default function ForYou() {
       )}
 
       <PhotoViewer profile={rec?.profile} index={viewing} onClose={() => setViewing(null)}
-        onReact={(id) => { setViewing(null); setTarget({ kind: 'photo', id }); }} />
+        onReact={(id) => (rec ? quick.like(rec.profile, id) : false)} />
       <ReactSheet profile={rec?.profile} target={target} onClose={() => setTarget(null)}
-        onDone={(matched) => { setReacted((n) => n + 1); advance(matched ? t('pick.matched', { name: rec?.profile.firstName }) : t(CLOUD ? (rec?.profile.isDemo ? 'cloud.sentToDemo' : 'pick.sent') : DEMO_MODE ? 'pick.sentDemo' : 'pick.sent')); }} />
+        onLikePhoto={(id) => { setTarget(null); if (rec) quick.like(rec.profile, id); }}
+        onDone={(matched) => { setReacted((n) => n + 1); if (rec) advance(sentNotice(t, rec.profile, matched)); }} />
     </Screen>
   );
 

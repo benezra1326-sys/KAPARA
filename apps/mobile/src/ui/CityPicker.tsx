@@ -20,7 +20,9 @@ function countryName(code: string, lang: string) {
 
 /**
  * Choosing a city. Two different questions, never mixed:
- * - mode "home": where do I live? Part of the profile, free, any time.
+ * - mode "home": where do I live? Part of the profile. Chosen freely at
+ *   sign-up; changing it afterwards is Plus and Cercle (rule of 03/12, also
+ *   enforced by the database, which answers "premium_required").
  * - mode "browse": which city does "Pour toi" show? One's own city is free;
  *   another city is Plus and Cercle (Avishay, 23/11): a locked city opens
  *   the offer page instead of being chosen.
@@ -31,11 +33,18 @@ export function CitySheet({ visible, onClose, mode = 'browse' }: { visible: bool
   const { c } = useTheme();
   const { code: current, home } = useBrowseRegion();
   const plan = usePlan();
-  const allowed = mode === 'home' || (plan.data ? canBrowseOtherCity(plan.data.plan, plan.data.isAdmin) : false);
+  const paid = plan.data ? canBrowseOtherCity(plan.data.plan, plan.data.isAdmin) : false;
+  const onboarded = meStore.get().onboarded;
+  const allowed = paid || (mode === 'home' && !onboarded);
   const selected = mode === 'home' ? home : current;
   const cities = [...REGIONS].filter((r) => mode === 'home' || r.code !== home).sort((a, b) => cityOf(a.code).localeCompare(cityOf(b.code), i18n.language));
   const pick = (code: string) => {
-    if (mode === 'home') { if (code !== home) { meStore.set({ regionCode: code }); browseStore.set(null); } onClose(); return; }
+    if (mode === 'home') {
+      if (code !== home && !allowed) { onClose(); openPaywall('otherCity'); return; }
+      if (code !== home) { meStore.set({ regionCode: code }); browseStore.set(null); }
+      onClose();
+      return;
+    }
     if (code !== home && !allowed) { onClose(); openPaywall('otherCity'); return; }
     browseStore.set(code === home ? null : code);
     onClose();
@@ -74,7 +83,7 @@ export function CitySheet({ visible, onClose, mode = 'browse' }: { visible: bool
             <Text variant="overline" tone="textSubtle" style={{ marginTop: space.lg }}>{t('browse.others')}</Text>
           </View>
         ) : null}
-        {cities.map((r, i) => row(r.code, cityOf(r.code), countryName(r.country, i18n.language), i, undefined, mode === 'browse' && !allowed))}
+        {cities.map((r, i) => row(r.code, cityOf(r.code), countryName(r.country, i18n.language), i, undefined, !allowed && r.code !== home))}
       </ScrollView>
     </Sheet>
   );

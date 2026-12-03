@@ -3,8 +3,6 @@ import { useState } from 'react';
 import { ActivityIndicator, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import { radius, space } from '@kapara/design';
-import { DEMO_MODE } from '../../src/api/client';
-import { CLOUD } from '../../src/cloud/client';
 import { useProfile } from '../../src/api/hooks';
 import { useMe } from '../../src/me/store';
 import { passLike, useLikesInbox } from '../../src/premium/store';
@@ -18,6 +16,7 @@ import { PhotoViewer } from '../../src/ui/PhotoViewer';
 import { ReactSheet, type ReactSheetTarget } from '../../src/ui/ReactSheet';
 import { ShareProfileButton } from '../../src/social/ShareButton';
 import { DirectMessage } from '../../src/ui/DirectMessage';
+import { AfterLikeBar, sentNotice, useQuickLike } from '../../src/social/QuickLike';
 
 /** Full profile, opened from Croisés, Live, messages or an introduction. */
 export default function Profile() {
@@ -31,6 +30,8 @@ export default function Profile() {
   // Opened from "Who noticed you": what this person liked of mine, quoted on top.
   const inbox = useLikesInbox();
   const me = useMe();
+  // A photo is liked in one gesture; a match is said on top, a plain like by the line at the bottom.
+  const quick = useQuickLike((matched, prof) => { setViewing(null); if (matched) setNotice(sentNotice(t, prof, true)); });
   const theirLike = from === 'like' ? inbox.data?.items.find((it) => it.from.id === id) : undefined;
   const qc = useQueryClient();
   const [passing, setPassing] = useState(false);
@@ -47,7 +48,8 @@ export default function Profile() {
   if (!p) return <Screen back="close"><EmptyState title={t('profile.notFound')} body={t('profile.notFoundBody')} /></Screen>;
 
   return (
-    <Screen back="close" width="wide">
+    <Screen back="close" width="wide"
+      footer={quick.after || quick.error ? <AfterLikeBar after={quick.after} error={quick.error} onDismiss={quick.dismiss} /> : undefined}>
       {notice ? <View style={{ marginHorizontal: space.xl, marginBottom: space.lg }} accessibilityLiveRegion="polite"><Text variant="label" tone="live">{notice}</Text></View> : null}
       {theirLike && !notice ? (
         <View style={{ marginHorizontal: space.lg, marginBottom: space.lg, padding: space.lg, gap: space.md, borderRadius: radius.lg, backgroundColor: c.accentSoft }}>
@@ -63,11 +65,12 @@ export default function Profile() {
           <Text variant="caption" tone="textMuted">{t('share.arrivedHint', { name: p.firstName })}</Text>
         </View>
       ) : null}
-      <ProfileCard profile={p} onReact={setTarget} onOpenPhoto={setViewing} />
+      <ProfileCard profile={p} onReact={setTarget} onOpenPhoto={setViewing} onLikePhoto={p.id === 'me' ? undefined : (id) => quick.like(p, id)} />
       <PhotoViewer profile={p} index={viewing} onClose={() => setViewing(null)}
-        onReact={(photoId) => { setViewing(null); setTarget({ kind: 'photo', id: photoId }); }} />
+        onReact={p.id === 'me' ? undefined : (photoId) => quick.like(p, photoId)} />
       <ReactSheet profile={p} target={target} onClose={() => setTarget(null)}
-        onDone={(matched) => { setTarget(null); setNotice(matched ? t('pick.matched', { name: p.firstName }) : t(CLOUD ? (p.isDemo ? 'cloud.sentToDemo' : 'pick.sent') : DEMO_MODE ? 'pick.sentDemo' : 'pick.sent')); }} />
+        onLikePhoto={(id) => { setTarget(null); quick.like(p, id); }}
+        onDone={(matched) => { setTarget(null); setNotice(sentNotice(t, p, matched)); }} />
       {p.id !== 'me' ? <DirectMessage profileId={p.id} name={p.firstName} isDemo={p.isDemo} /> : null}
       {p.id !== 'me' ? (
         <View style={{ alignItems: 'center', marginVertical: space.xl, gap: space.sm }}>
