@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuthStatus } from '../../src/account';
 import { meStore, useMe } from '../../src/me/store';
 import { pendingShare } from '../../src/social/share';
+import { useRedeemPending } from '../../src/premium/rewards';
 import { useTheme } from '../../src/theme';
 import { AppNav, useLayout } from '../../src/ui';
 
@@ -18,10 +19,14 @@ export default function TabsLayout() {
   const status = useAuthStatus();
   const qc = useQueryClient();
   const onboarded = useMe((s) => s.onboarded);
+  const redeem = useRedeemPending();
   // A profile shared by a friend before sign-up: opened once the profile is ready.
   useEffect(() => {
     if (status !== 'signedIn' || !onboarded) return;
     void pendingShare.get().then((token) => { if (token) router.push({ pathname: '/s/[token]', params: { token } }); });
+    // A friend's invitation link opened before sign-up: tie the account to that friend.
+    redeem.mutate();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [status, onboarded]);
   // Signed out (by the member, or because the session expired): nothing of the
   // previous account stays in memory.

@@ -1,7 +1,7 @@
 import * as Haptics from 'expo-haptics';
 import { router } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, ScrollView, View, type ScrollViewInstance } from 'react-native';
+import { ActivityIndicator, Pressable, ScrollView, View } from 'react-native';
 import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { MATCHABLE_FIELDS, type MatchableField } from '@kapara/shared';
@@ -13,7 +13,7 @@ import {
   type Criterion, type Prefs,
 } from '../src/me/preferences';
 import { useTheme } from '../src/theme';
-import { Button, ChoiceList, Chips, CitySheet, EmptyState, Icon, Row, Screen, Section, Sheet, Text } from '../src/ui';
+import { Button, Chips, CitySheet, EmptyState, Icon, Row, Screen, Section, Sheet, SwitchRow, Text } from '../src/ui';
 import { useBrowseRegion } from '../src/me/browse';
 import { cityOf } from '../src/me/identity';
 import { meStore, storesData, useMe, type SensitiveField } from '../src/me/store';
@@ -29,7 +29,13 @@ import { useSaveMe } from '../src/me/api';
  * never excluded.
  */
 const SAVE_DELAY = 700;
-const LIFE: MatchableField[] = ['relationshipIntent', 'children'];
+/** Criteria by theme; whatever isn't listed here falls under Vie juive. */
+const GROUPS: { id: 'future' | 'lifestyle' | 'jewish'; keys?: MatchableField[] }[] = [
+  { id: 'future', keys: ['relationshipIntent', 'children', 'houppa', 'kidsSchool', 'livingPlan', 'moveHorizon'] },
+  { id: 'lifestyle', keys: ['situation', 'education', 'smoking', 'drinking', 'hebrew'] },
+  { id: 'jewish' },
+];
+const grouped = new Set(GROUPS.flatMap((g) => g.keys ?? []));
 
 export default function PreferencesScreen() {
   const { t } = useTranslation();
@@ -40,7 +46,7 @@ export default function PreferencesScreen() {
   const [draft, setDraft] = useState<Prefs | null>(null);
   const [editing, setEditing] = useState<MatchableField | null>(null);
   const [cityOpen, setCityOpen] = useState(false);
-  const [allCriteria, setAllCriteria] = useState(false);
+  const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const browse = useBrowseRegion();
   const me = useMe();
@@ -105,14 +111,11 @@ export default function PreferencesScreen() {
     meStore.setField(key, { ...f, useForMatching: true }, false);
     saveMe.mutate({ answers: { [key]: meStore.get().jewishLife[key] ?? null } });
   };
-  const life = CRITERIA.filter((k) => LIFE.includes(k));
-  const jewish = CRITERIA.filter((k) => !LIFE.includes(k));
-  const activeJewish = jewish.filter((k) => criterionOf(draft, k).mode !== 'none');
   const criterionRows = (keys: MatchableField[]) => keys.map((key, i) => {
     const cr = criterionOf(draft, key);
     return (
       <Row key={key} first={i === 0} title={t(`jl.short.${key}`)} onPress={() => setEditing(key)} value={summary(t, key, cr)}
-        trailing={cr.mode === 'dealbreaker' ? <Tag label={t('preferences.mode.dealbreaker')} strong /> : cr.mode === 'soft' ? <Tag label={t(`preferences.weight.${cr.weight}`)} /> : undefined} />
+        trailing={cr.mode === 'dealbreaker' ? <Tag label={t('preferences.nonNegotiable')} strong /> : cr.mode === 'soft' ? <Tag label={t('preferences.mode.soft')} /> : undefined} />
     );
   });
 
@@ -160,15 +163,21 @@ export default function PreferencesScreen() {
       </Block> : null}
 
       <Heading title={t('preferences.criteria')} intro={t('preferences.criteriaIntro')} />
-      {life.length ? <Section title={t('jl.groups.future')}>{criterionRows(life)}</Section> : null}
-      {/* Only the criteria in use are listed; the others are one tap away (8 "Sans importance" rows were too long). */}
-      <Section title={t('jewishLife.sectionTitle')} footnote={t('preferences.dealbreakersHint')}>
-        {criterionRows(allCriteria ? jewish : activeJewish)}
-        {!allCriteria && activeJewish.length < jewish.length ? (
-          <Row first={!activeJewish.length} title={t(activeJewish.length ? 'preferences.moreCriteria' : 'preferences.addCriteria', { n: jewish.length - activeJewish.length })}
-            value={t('preferences.criteriaExamples')} onPress={() => setAllCriteria(true)} trailing={<Text tone="accent" variant="heading">＋</Text>} />
-        ) : null}
-      </Section>
+      {/* Only the criteria in use are listed; the others are one tap away (long lists of "Sans importance" rows lose people). */}
+      {GROUPS.map((g, gi) => {
+        const keys = g.keys ?? CRITERIA.filter((k) => !grouped.has(k));
+        const active = keys.filter((k) => criterionOf(draft, k).mode !== 'none');
+        const open = expanded.has(g.id);
+        return (
+          <Section key={g.id} title={t(`preferences.group.${g.id}`)} footnote={gi === GROUPS.length - 1 ? t('preferences.dealbreakersHint') : undefined}>
+            {criterionRows(open ? keys : active)}
+            {!open && active.length < keys.length ? (
+              <Row first={!active.length} title={t(active.length ? 'preferences.moreCriteria' : 'preferences.addCriteria', { n: keys.length - active.length })}
+                value={t(`preferences.examples.${g.id}`)} onPress={() => setExpanded(new Set([...expanded, g.id]))} trailing={<Text tone="accent" variant="heading">＋</Text>} />
+            ) : null}
+          </Section>
+        );
+      })}
 
       {editing ? (
         <CriterionSheet field={editing} initial={criterionOf(draft, editing)} mine={me.jewishLife[editing]} consented={!!me.consents[editing]} onClose={() => setEditing(null)}
@@ -265,42 +274,39 @@ function Stepper({ label, value, min, max, onChange }: { label: string; value: n
   );
 }
 
+/**
+ * One criterion, the Coffee Meets Bagel way: pick the answers that suit you
+ * (none = doesn't matter), then one switch, "Non négociable". Off, matching
+ * profiles come first; on, the others are not shown, and the rule works both
+ * ways. Replaces the old three modes + importance (two settings for one idea).
+ */
 function CriterionSheet({ field, initial, mine, consented, onClose, onDone, onAnswer, onUseMine }: {
   field: MatchableField; initial: Criterion; mine?: SensitiveField; consented: boolean; onClose: () => void; onDone: (c: Criterion) => void; onAnswer: () => void; onUseMine: () => void;
 }) {
   const { t } = useTranslation();
   const { c } = useTheme();
-  const [cr, setCr] = useState<Criterion>(initial);
-  const scroll = useRef<ScrollViewInstance>(null);
+  const [values, setValues] = useState<string[]>(initial.values);
+  const [strict, setStrict] = useState(initial.mode === 'dealbreaker');
   const options = MATCHABLE_FIELDS[field] as readonly string[];
-  const toggle = (v: string) => setCr({ ...cr, values: cr.values.includes(v) ? cr.values.filter((x) => x !== v) : [...cr.values, v] });
-  const needsValues = cr.mode !== 'none' && !cr.values.length;
+  const toggle = (v: string) => setValues(values.includes(v) ? values.filter((x) => x !== v) : [...values, v]);
+  const result: Criterion = !values.length ? { mode: 'none', values: [], weight: 2 }
+    : { mode: strict ? 'dealbreaker' : 'soft', values, weight: initial.mode === 'soft' ? initial.weight : 2 };
   const canUse = !!mine && consented && storesData(mine) && !mine.preferNotToSay && typeof mine.value === 'string';
   return (
     <Sheet visible onClose={onClose}>
       <Text variant="heading" accessibilityRole="header">{t(`jl.short.${field}`)}</Text>
-      <ScrollView ref={scroll} style={{ flexShrink: 1 }} contentContainerStyle={{ gap: space.lg }}>
-      <ChoiceList label={t(`jl.short.${field}`)} value={cr.mode} onChange={(mode) => {
-        setCr({ ...cr, mode: mode as Criterion['mode'] });
-        // The answers to pick appear under the three modes: bring them into view on a phone.
-        if (mode !== 'none') setTimeout(() => scroll.current?.scrollToEnd({ animated: true }), 50);
-      }}
-        options={(['none', 'soft', 'dealbreaker'] as const).map((m) => ({ id: m, label: t(`preferences.mode.${m}`), hint: t(`preferences.modeHint.${m}`) }))} />
-      {cr.mode !== 'none' ? (
+      <ScrollView style={{ flexShrink: 1 }} contentContainerStyle={{ gap: space.lg }}>
         <View style={{ gap: space.md }}>
-          <Text variant="label">{t(cr.mode === 'dealbreaker' ? 'preferences.valuesDealbreaker' : 'preferences.valuesSoft')}</Text>
-          <Chips label={t(`jl.short.${field}`)} values={cr.values} onToggle={toggle}
+          <Text variant="label">{t('preferences.valuesPick')}</Text>
+          <Chips label={t(`jl.short.${field}`)} values={values} onToggle={toggle}
             options={options.map((v) => ({ id: v, label: t(`jl.options.${field}.${v}`) }))} />
-          {cr.mode === 'soft' ? (
-            <>
-              <Text variant="label">{t('preferences.importance')}</Text>
-              <Chips label={t('preferences.importance')} values={[String(cr.weight)]} onToggle={(w) => setCr({ ...cr, weight: Number(w) as Criterion['weight'] })}
-                options={([1, 2, 3] as const).map((w) => ({ id: String(w), label: t(`preferences.weight.${w}`) }))} />
-            </>
-          ) : <Text variant="caption" tone="textMuted">{t('preferences.dealbreakersHint')}</Text>}
+          <Text variant="caption" tone="textMuted">{values.length ? t(strict ? 'preferences.strictOn' : 'preferences.strictOff') : t('preferences.valuesNone')}</Text>
         </View>
-      ) : null}
-        {cr.mode !== 'none' && !(mine && storesData(mine) && mine.useForMatching) ? (
+        <View style={{ opacity: values.length ? 1 : 0.5, borderRadius: radius.md, borderWidth: 1, borderColor: c.border, overflow: 'hidden' }}
+          pointerEvents={values.length ? 'auto' : 'none'}>
+          <SwitchRow title={t('preferences.nonNegotiable')} description={t('preferences.nonNegotiableHint')} value={strict} onValueChange={setStrict} />
+        </View>
+        {values.length && !(mine && storesData(mine) && mine.useForMatching) ? (
           <View style={{ padding: space.lg, gap: space.sm, borderRadius: radius.md, backgroundColor: c.surfaceAlt }}>
             {canUse ? (
               <>
@@ -314,10 +320,9 @@ function CriterionSheet({ field, initial, mine, consented, onClose, onDone, onAn
               </>
             )}
           </View>
-        ) : cr.mode !== 'none' && mine?.useForMatching ? <Text variant="caption" tone="accent">{t('preferences.mineUsed')}</Text> : null}
+        ) : values.length && mine?.useForMatching ? <Text variant="caption" tone="accent">{t('preferences.mineUsed')}</Text> : null}
       </ScrollView>
-      {needsValues ? <Text variant="caption" style={{ color: c.danger }} accessibilityLiveRegion="polite">{t('preferences.pickOne')}</Text> : null}
-      <Button label={t('common.save')} disabled={needsValues} onPress={() => onDone(cr)} />
+      <Button label={t('common.save')} onPress={() => onDone(result)} />
     </Sheet>
   );
 }

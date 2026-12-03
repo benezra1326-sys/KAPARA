@@ -10,6 +10,7 @@ import { radius, shadow, space } from '@kapara/design';
 import { Icon } from '../../src/live/icons';
 import { useLive, useLiveStore } from '../../src/live/LiveProvider';
 import { Pulse } from '../../src/live/Pulse';
+import { LiveGate } from '../../src/live/LiveGate';
 import { formatDuration, useNow } from '../../src/live/useNow';
 import { liveFiltersUpsell } from '../../src/live/quota';
 import { liveMaxRinging } from '../../src/live/store';
@@ -80,7 +81,7 @@ export default function Live() {
       ) : !enabled ? (
         <Intro onEnable={() => void store.saveSettings({ ...s.settings!, liveEnabled: true })} onSettings={() => router.push('/settings/live')} />
       ) : (
-        <View style={{ gap: space.md }}>
+        <LiveGate><View style={{ gap: space.md }}>
           {/* Above the card, so the answer to a call is on screen. */}
           {s.error && !s.call ? errorNotice : null}
           {showFilters ? <Filters allowed={s.filtersAllowed === true} value={s.search.filters} onChange={(f) => store.setFilters(f)} /> : null}
@@ -88,7 +89,7 @@ export default function Live() {
             filtered={!!(s.search.filters.gender || s.search.filters.regionCode)} filtersOpen={showFilters} onToggleFilters={() => setShowFilters((v) => !v)}
             onCall={(m) => void store.callMember(m)} onCancel={(id) => void store.cancelCall(id)}
             onCancelAll={() => void store.cancelAllCalls()} onMore={() => void store.loadSuggestions()} />
-        </View>
+        </View></LiveGate>
       )}
 
       {s.lastEnded ? (

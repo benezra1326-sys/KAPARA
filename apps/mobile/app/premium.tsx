@@ -4,9 +4,10 @@ import { ActivityIndicator, Platform, Pressable, ScrollView, Switch, View } from
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
-import { APP, ROSE_PACKS } from '@kapara/config';
+import { APP, FOUNDER_SEATS, ROSE_PACKS } from '@kapara/config';
 import { fonts, hitSlop, palette, radius, space } from '@kapara/design';
 import { LIMITS, TERMS, termMonthly, termPrice, termSaving, type PlanId, type Term } from '../src/premium/plans';
+import { GIFT_DAYS, shareInvite, useRewards, type Rewards } from '../src/premium/rewards';
 import { PAYMENTS, useCancelPlan, usePlan, useSetAdminPreviewFree, useSetDiscreet, useSubscribe, type PaywallReason } from '../src/premium/store';
 import { Icon, Text, useLayout, Wordmark } from '../src/ui';
 import { switchThumb } from '../src/ui/switchThumb';
@@ -40,6 +41,8 @@ export default function Premium() {
   const cancel = useCancelPlan();
   const discreet = useSetDiscreet();
   const preview = useSetAdminPreviewFree();
+  const rewards = useRewards();
+  const rw = rewards.data;
   const suggested: Paid = reason === 'discreet' || plan.data?.subscribed === 'plus' ? 'cercle' : 'plus';
   const [choice, setChoice] = useState<Paid>(suggested);
   const [term, setTerm] = useState<Term>('3m');
@@ -89,7 +92,8 @@ export default function Premium() {
               ) : null}
               {p.isAdmin ? null : current !== 'free' ? (
                 <Membership plan={current} until={p.until ? day(p.until) : null} discreetOn={p.discreetOn}
-                  onDiscreet={(v) => discreet.mutate(v)} onCancel={() => cancel.mutate()} cancelling={cancel.isPending} />
+                  onDiscreet={(v) => discreet.mutate(v)} onCancel={p.source === 'demo' ? () => cancel.mutate() : undefined} cancelling={cancel.isPending}
+                  founder={!!rw?.founder} gifted={p.source !== 'demo' && !!rw?.gifts.length} />
               ) : null}
 
               {current !== 'cercle' && !p.isAdmin ? (
@@ -121,9 +125,19 @@ export default function Premium() {
                           price={money(termPrice(choice, x))} monthly={termMonthly(choice, x)} off={termSaving(choice, x)} money={money} wide={!isPhone} />
                       ))}
                     </View>
+                    {rw && !rw.founder && rw.founderSeatsLeft > 0 ? (
+                      <View accessible style={{ flexDirection: 'row', gap: space.sm, alignItems: 'flex-start', marginTop: space.sm, paddingHorizontal: space.xs }}>
+                        <Icon name="sparkle" size={16} color={N.sand} />
+                        <Text variant="caption" style={{ color: N.muted, flex: 1, fontSize: 13.5, lineHeight: 19 }}>
+                          {t('premium.founder.offer', { count: new Intl.NumberFormat(i18n.language).format(FOUNDER_SEATS), left: new Intl.NumberFormat(i18n.language).format(rw.founderSeatsLeft) })}
+                        </Text>
+                      </View>
+                    ) : null}
                   </Animated.View>
                 </>
               ) : null}
+
+              {rw && !p.isAdmin ? <Earn rewards={rw} /> : null}
 
               <Compare current={current} />
               <Text variant="caption" style={{ color: N.muted, marginHorizontal: space.xl, marginTop: space.md, fontSize: 14, lineHeight: 20 }}>{t('premium.liveNote')}</Text>
@@ -320,8 +334,56 @@ function Compare({ current }: { current: PlanId }) {
   );
 }
 
-function Membership({ plan, until, discreetOn, onDiscreet, onCancel, cancelling }: {
-  plan: PlanId; until: string | null; discreetOn: boolean; onDiscreet: (v: boolean) => void; onCancel: () => void; cancelling: boolean;
+/**
+ * Earned, not bought: one week of Plus for a verified profile, and one for
+ * each invited friend who gets verified. The same for everyone.
+ */
+function Earn({ rewards }: { rewards: Rewards }) {
+  const { t } = useTranslation();
+  const [note, setNote] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const selfDone = rewards.verified || rewards.gifts.some((g) => g.reason === 'verified');
+  const invite = async () => {
+    setBusy(true); setNote(null);
+    try {
+      const r = await shareInvite((url) => t('premium.earn.inviteMessage', { name: APP.name, url }).trim());
+      if (r === 'copied') setNote(t('premium.earn.copied'));
+    } catch { setNote(t('premium.earn.inviteError')); } finally { setBusy(false); }
+  };
+  const Row = ({ done, title, body }: { done: boolean; title: string; body: string }) => (
+    <View accessible accessibilityLabel={`${title}. ${body}${done ? `. ${t('premium.earn.done')}` : ''}`} style={{ flexDirection: 'row', gap: space.md, alignItems: 'flex-start' }}>
+      <View style={{ width: 24, height: 24, borderRadius: 12, borderWidth: 1.5, borderColor: N.sand, backgroundColor: done ? N.sand : 'transparent', alignItems: 'center', justifyContent: 'center', marginTop: 2 }}>
+        {done ? <Icon name="check" size={14} color={N.onSand} /> : null}
+      </View>
+      <View style={{ flex: 1, gap: 2 }}>
+        <Text style={{ color: N.text, fontFamily: fonts.bodySemibold }}>{title}</Text>
+        <Text variant="caption" style={{ color: N.muted, fontSize: 13.5, lineHeight: 19 }}>{body}</Text>
+      </View>
+    </View>
+  );
+  return (
+    <Animated.View entering={FadeIn.delay(320)} style={{ marginHorizontal: space.lg, marginTop: space.xxl, borderRadius: radius.xl, borderWidth: 1, borderColor: N.line, backgroundColor: N.card, padding: space.xl, gap: space.lg }}>
+      <View style={{ gap: 4 }}>
+        <Text variant="overline" style={{ color: N.sand }}>{t('premium.earn.overline')}</Text>
+        <Text style={{ fontFamily: fonts.display, fontSize: 26, lineHeight: 30, color: N.text }}>{t('premium.earn.title')}</Text>
+      </View>
+      <Row done={selfDone} title={t('premium.earn.verifyTitle')} body={t(selfDone ? 'premium.earn.verifyDone' : 'premium.earn.verifyBody')} />
+      <Row done={rewards.friendsVerified > 0} title={t('premium.earn.inviteTitle')}
+        body={rewards.friendsInvited > 0 ? t('premium.earn.inviteCount', { count: rewards.friendsInvited, verified: rewards.friendsVerified }) : t('premium.earn.inviteBody')} />
+      <Pressable onPress={invite} disabled={busy} accessibilityRole="button" accessibilityLabel={t('premium.earn.inviteCta')}
+        style={({ pressed }) => ({ minHeight: hitSlop, borderRadius: radius.pill, borderWidth: 1, borderColor: N.sand, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: space.sm,
+          backgroundColor: pressed ? N.cardOn : 'transparent' })}>
+        {busy ? <ActivityIndicator color={N.sand} /> : <><Icon name="share" size={18} color={N.sand} /><Text style={{ color: N.text, fontFamily: fonts.bodySemibold }}>{t('premium.earn.inviteCta')}</Text></>}
+      </Pressable>
+      {note ? <Text variant="caption" accessibilityLiveRegion="polite" style={{ color: N.muted, textAlign: 'center' }}>{note}</Text> : null}
+      <Text variant="caption" style={{ color: N.subtle, fontSize: 12.5, lineHeight: 17 }}>{rewards.demo ? t('premium.earn.demo') : t('premium.earn.rule')}</Text>
+    </Animated.View>
+  );
+}
+
+function Membership({ plan, until, discreetOn, onDiscreet, onCancel, cancelling, founder, gifted }: {
+  plan: PlanId; until: string | null; discreetOn: boolean; onDiscreet: (v: boolean) => void; onCancel?: () => void; cancelling: boolean;
+  founder: boolean; gifted: boolean;
 }) {
   const { t } = useTranslation();
   return (
@@ -330,6 +392,8 @@ function Membership({ plan, until, discreetOn, onDiscreet, onCancel, cancelling 
         <Text variant="overline" style={{ color: N.sand }}>{t('premium.yourPlan')}</Text>
         <Text style={{ fontFamily: fonts.display, fontSize: 30, lineHeight: 34, color: N.text }}>{t(`premium.plan.${plan}`)}</Text>
         {until ? <Text variant="caption" style={{ color: N.muted }}>{t('premium.until', { date: until })}</Text> : null}
+        {gifted ? <Text variant="caption" style={{ color: N.sand }}>{t('premium.earn.gifted')}</Text> : null}
+        {founder ? <Text variant="caption" style={{ color: N.sand }}>{t('premium.founder.yours')}</Text> : null}
       </View>
       {LIMITS[plan].discreet ? (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }}>
@@ -340,9 +404,11 @@ function Membership({ plan, until, discreetOn, onDiscreet, onCancel, cancelling 
           <Switch value={discreetOn} onValueChange={onDiscreet} trackColor={{ true: N.sand, false: N.line }} {...switchThumb('#fff')} accessibilityLabel={t('premium.discreetTitle')} />
         </View>
       ) : null}
-      <Pressable onPress={onCancel} disabled={cancelling} accessibilityRole="button" style={{ minHeight: hitSlop, justifyContent: 'center' }}>
-        {cancelling ? <ActivityIndicator color={N.sand} /> : <Text variant="label" style={{ color: N.muted, textDecorationLine: 'underline' }}>{t('premium.cancel')}</Text>}
-      </Pressable>
+      {onCancel ? (
+        <Pressable onPress={onCancel} disabled={cancelling} accessibilityRole="button" style={{ minHeight: hitSlop, justifyContent: 'center' }}>
+          {cancelling ? <ActivityIndicator color={N.sand} /> : <Text variant="label" style={{ color: N.muted, textDecorationLine: 'underline' }}>{t('premium.cancel')}</Text>}
+        </Pressable>
+      ) : null}
     </View>
   );
 }
