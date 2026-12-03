@@ -5,7 +5,8 @@ import { useTranslation } from 'react-i18next';
 import { radius, space } from '@kapara/design';
 import { useProfile } from '../../src/api/hooks';
 import { useMe } from '../../src/me/store';
-import { useLikesInbox } from '../../src/premium/store';
+import { passLike, useLikesInbox } from '../../src/premium/store';
+import { useQueryClient } from '@tanstack/react-query';
 import { likedItem } from '../../src/social/liked';
 import { useTheme } from '../../src/theme';
 import { LikedItemQuote } from '../../src/ui/LikedItem';
@@ -32,6 +33,14 @@ export default function Profile() {
   // A photo is liked in one gesture; a match is said on top, a plain like by the line at the bottom.
   const quick = useQuickLike((matched, prof) => { setViewing(null); if (matched) setNotice(sentNotice(t, prof, true)); });
   const theirLike = from === 'like' ? inbox.data?.items.find((it) => it.from.id === id) : undefined;
+  const qc = useQueryClient();
+  const [passing, setPassing] = useState(false);
+  // "Pas pour moi": the like leaves my list (the next one shows on the free plan); they are not told.
+  const pass = () => {
+    setPassing(true);
+    void passLike(id).then(() => qc.invalidateQueries({ queryKey: ['likes-inbox'] }))
+      .then(() => (router.canGoBack() ? router.back() : router.replace('/likes')), () => setPassing(false));
+  };
 
   if (q.isLoading) return <Screen back="close"><ActivityIndicator color={c.accent} style={{ marginTop: space.xxxl }} accessibilityLabel={t('common.loading')} /></Screen>;
   if (q.isError) return <Screen back="close"><EmptyState title={t('pick.errorTitle')} body={t('common.offline')} action={{ label: t('common.retry'), onPress: () => void q.refetch() }} /></Screen>;
@@ -47,6 +56,7 @@ export default function Profile() {
           <LikedItemQuote mine item={likedItem(theirLike.target, me)} comment={theirLike.comment}
             label={theirLike.target?.kind === 'photo' ? t('liked.nameLikedPhoto', { name: p.firstName }) : theirLike.target?.kind === 'prompt' ? t('liked.nameLikedAnswer', { name: p.firstName }) : t('liked.nameLikedYou', { name: p.firstName })} />
           <Text variant="caption" tone="textMuted">{t('liked.likeBackHint', { name: p.firstName })}</Text>
+          <Button kind="ghost" icon="close" label={t('liked.pass')} loading={passing} onPress={pass} style={{ alignSelf: 'flex-start', paddingHorizontal: 0 }} />
         </View>
       ) : null}
       {from === 'share' && !notice ? (

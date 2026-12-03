@@ -888,6 +888,7 @@ const en: DeepPartial<typeof fr> = {
     progress: '{{current}} of {{total}}',
   },
   liked: {
+    pass: 'Not for me',
     howToQuick: 'Double-tap a photo to like it. On an answer, the heart lets you add a word. {{name}} will see what caught your eye.',
     likeThisPhoto: 'Like this photo',
     doubleTapHint: 'Tap to open it full screen, double-tap to like it',
@@ -1543,6 +1544,10 @@ const en: DeepPartial<typeof fr> = {
     reportsN_other: '{{count}} reports',
   },
   premium: {
+    likesWaiting_one: '{{count}} more person is waiting',
+    likesWaiting_other: '{{count}} more people are waiting',
+    likesOneByOne: 'Answer or pass to see the next person. With Plus or Cercle, see them all at once.',
+    seeAll: 'See them all with Plus',
     overline: '{{name}} · Membership',
     title: 'Meet with more freedom.',
     subtitle: 'Two clear plans. Everything essential stays free, for everyone.',
