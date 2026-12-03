@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Pressable, Switch, View } from 'react-native';
-import { hitSlop, radius, space } from '@kapara/design';
+import { hitSlop, radius, shadow, space } from '@kapara/design';
 import { useTheme } from '../theme';
 import { Icon } from './Icon';
 import { Text } from './Text';
@@ -18,7 +18,7 @@ export function Section({ title, aside, intro, footnote, children }: { title?: s
         </View>
       ) : null}
       {intro ? <Text variant="caption" tone="textMuted" style={{ marginHorizontal: space.sm }}>{intro}</Text> : null}
-      <View style={{ backgroundColor: c.surface, borderRadius: radius.lg, borderWidth: 1, borderColor: c.border, overflow: 'hidden' }}>{children}</View>
+      <View style={[{ backgroundColor: c.surface, borderRadius: radius.lg, overflow: 'hidden' }, shadow.card]}>{children}</View>
       {footnote ? <Text variant="caption" tone="textSubtle" style={{ marginHorizontal: space.sm }}>{footnote}</Text> : null}
     </View>
   );

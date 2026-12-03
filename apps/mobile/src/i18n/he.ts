@@ -1937,6 +1937,8 @@ const he: Catalog<typeof fr> = {
     premiumNote: 'ורד חינם בכל חודש, לכולם. עוד ורדים לפי יחידה.',
   },
   entry: {
+    /** Under the logo on the welcome screen: what the name means. */
+    meaning: 'זיו · אור וזוהר',
     create: 'ליצירת הפרופיל שלי',
     haveAccount: 'כבר יש לי חשבון',
     createTitle: 'יצירת הפרופיל שלי',

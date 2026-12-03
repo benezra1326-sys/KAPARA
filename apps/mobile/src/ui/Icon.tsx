@@ -23,12 +23,21 @@ export function Icon({ name, size = 24, color, filled }: { name: IconName; size?
   const flip = isRTL && DIRECTIONAL.includes(name) ? { transform: [{ scaleX: -1 }] } : undefined;
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24" style={flip} accessibilityElementsHidden importantForAccessibility="no-hide-descendants" pointerEvents="none">
-      {name === 'forYou' || name === 'sparkle' ? <Path d="M12 3.5c.7 4.4 2.6 6.3 7 7-4.4.7-6.3 2.6-7 7-.7-4.4-2.6-6.3-7-7 4.4-.7 6.3-2.6 7-7Z" {...fillIf} /> : null}
+      {/* Pour toi: an arch, a doorway to one person at a time. */}
+      {name === 'forYou' ? (
+        <>
+          <Path d="M5.5 20.5V11a6.5 6.5 0 0 1 13 0v9.5Z" {...fillIf} />
+          {filled ? null : <Circle cx={12} cy={12.5} r={1.4} fill={color} />}
+        </>
+      ) : null}
+      {/* A small flame: the light that "ziv" means (reasons, introductions). Never the AI sparkle. */}
+      {name === 'sparkle' ? <Path d="M12 3.5c2.6 3 4.6 5.4 4.6 8.9a4.6 4.6 0 0 1-9.2 0c0-1.9.8-3.3 2-4.4.2 1.4.9 2.3 1.8 2.6-.4-2.5-.1-4.7.8-7.1Z" {...fillIf} /> : null}
+      {/* Croisés: two paths that cross. */}
       {name === 'crossed' ? (
         <>
-          <Circle cx={9} cy={12} r={5.75} {...p} />
-          <Circle cx={15} cy={12} r={5.75} {...p} />
-          {filled ? <Path d="M12 7.2a5.75 5.75 0 0 1 0 9.6 5.75 5.75 0 0 1 0-9.6Z" {...p} fill={color} /> : null}
+          <Path d="M3.5 18c5.5 0 6.5-12 17-12" {...p} />
+          <Path d="M3.5 6c10.5 0 11.5 12 17 12" {...p} />
+          <Circle cx={12} cy={12} r={filled ? 2.4 : 1.5} fill={color} />
         </>
       ) : null}
       {name === 'live' ? (

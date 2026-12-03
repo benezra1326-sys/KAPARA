@@ -1898,6 +1898,8 @@ const en: DeepPartial<typeof fr> = {
     premiumNote: 'One free rose every month, for everyone. More one by one.',
   },
   entry: {
+    /** Under the logo on the welcome screen: what the name means. */
+    meaning: '“radiance” in Hebrew · זיו',
     create: 'Create my profile',
     haveAccount: 'I already have an account',
     createTitle: 'Create my profile',
