@@ -4,7 +4,7 @@ Tout ce qui se fait sans compte est prêt dans le dépôt : identifiant `app.ziv
 lancement (logo « Éclat »), connexion Apple, manifeste de confidentialité, chiffrement déclaré (aucun dossier
 d'export à chaque envoi), profil EAS `testflight`, envoi automatique sur TestFlight depuis GitHub Actions.
 Fiche App Store : [fiche.md](fiche.md). Étiquettes de confidentialité : [confidentialite.md](confidentialite.md).
-Captures 6,9 pouces : `captures/`.
+Captures 6,9 pouces (1320 × 2868, à envoyer telles quelles dans App Store Connect) : `captures/`. Elles viennent de la démo et portent la mention « démonstration » : les refaire depuis un vrai compte avant la publication publique.
 
 ## Ce qu'Avishay fait une seule fois (environ 30 minutes, sur iPhone ou ordinateur)
 1. **Compte Apple Developer** (99 $/an) : https://developer.apple.com/programs/enroll/ (app « Apple Developer »
