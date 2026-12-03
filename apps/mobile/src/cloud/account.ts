@@ -2,6 +2,8 @@ import type { Session } from '@supabase/supabase-js';
 import { Platform } from 'react-native';
 import * as Linking from 'expo-linking';
 import * as WebBrowser from 'expo-web-browser';
+import * as AppleAuthentication from 'expo-apple-authentication';
+import * as Crypto from 'expo-crypto';
 import { useSyncExternalStore } from 'react';
 import { LAUNCH_REGION } from '@kapara/config';
 import { meStore, type MyProfile } from '../me/store';
@@ -237,6 +239,33 @@ export const cloudAccount = {
     if (failed || !done.session) return false;
     await adopt(done.session);
     return 'signed_in';
+  },
+
+  /**
+   * iPhone: Sign in with Apple, native sheet (App Store rule 4.8 when Google is offered).
+   * Apple signs an ID token for the app's bundle id; Supabase checks it and the nonce.
+   * Returns null when the member closes the sheet.
+   */
+  async signInWithApple(): Promise<{ hasProfile: boolean } | 'unavailable' | null> {
+    if (Platform.OS !== 'ios' || !(await AppleAuthentication.isAvailableAsync())) return 'unavailable';
+    const raw = Crypto.randomUUID();
+    const hashed = await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, raw);
+    let token: string | null = null;
+    try {
+      const cred = await AppleAuthentication.signInAsync({
+        requestedScopes: [AppleAuthentication.AppleAuthenticationScope.FULL_NAME, AppleAuthentication.AppleAuthenticationScope.EMAIL],
+        nonce: hashed,
+      });
+      token = cred.identityToken;
+    } catch (e) {
+      if ((e as { code?: string }).code === 'ERR_REQUEST_CANCELED') return null;
+      throw e;
+    }
+    if (!token) throw new Error('apple_no_token');
+    const { data, error } = await sb.auth.signInWithIdToken({ provider: 'apple', token, nonce: raw });
+    if (error || !data.session) throw error ?? new Error('apple_no_session');
+    await adopt(data.session);
+    return { hasProfile: meStore.get().onboarded };
   },
 
   /** Web: Google's own button hands back an ID token; Supabase checks it (and the nonce). */

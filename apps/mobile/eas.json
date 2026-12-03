@@ -34,9 +34,27 @@
         "EXPO_PUBLIC_BACKEND": "api",
         "EXPO_PUBLIC_APP_ENV": "production"
       }
+    },
+    "testflight": {
+      "distribution": "store",
+      "autoIncrement": true,
+      "env": {
+        "EXPO_PUBLIC_BACKEND": "test",
+        "EXPO_PUBLIC_APP_ENV": "preview",
+        "EXPO_PUBLIC_SUPABASE_URL": "https://gvtixevqemhsahhxiqsr.supabase.co",
+        "EXPO_PUBLIC_SUPABASE_KEY": "sb_publishable_1Wi8S_y_xIYd02QRTU0nLg_dGQggaFo"
+      },
+      "ios": {
+        "resourceClass": "m-medium"
+      }
     }
   },
   "submit": {
-    "production": {}
+    "testflight": {
+      "ios": {}
+    },
+    "production": {
+      "ios": {}
+    }
   }
 }
