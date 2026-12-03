@@ -219,7 +219,6 @@ const en: DeepPartial<typeof fr> = {
     genders: {
       woman: 'Women',
       man: 'Men',
-      nonbinary: 'Non-binary',
     },
     filtersLocked: 'With a subscription',
     filtersLockedBody: 'Choosing gender and city is part of the subscription. Without it, requests go out at random, worldwide, among people who match your “Looking for”.',
@@ -492,7 +491,6 @@ const en: DeepPartial<typeof fr> = {
     gender: {
       woman: 'Woman',
       man: 'Man',
-      nonbinary: 'Non-binary',
     },
     seeking: 'I’d like to meet',
     noPhotos: 'Add at least one photo to appear in suggestions.',
@@ -1432,14 +1430,12 @@ const en: DeepPartial<typeof fr> = {
     genders: {
       woman: 'A woman',
       man: 'A man',
-      nonbinary: 'Non-binary',
     },
     seeks: 'I’m looking for',
     seeksHint: 'Choose one or more. You only see people who are looking for you too.',
     seeking: {
       woman: 'A woman',
       man: 'A man',
-      nonbinary: 'A non-binary person',
     },
     headline: 'A line about you',
     headlineHint: 'Optional.',
@@ -1669,7 +1665,7 @@ const en: DeepPartial<typeof fr> = {
     },
     byCity: 'Members by city',
     byGender: 'Breakdown',
-    gender: { woman: 'Women', man: 'Men', nonbinary: 'Non-binary' },
+    gender: { woman: 'Women', man: 'Men' },
     hoursAgo_one: '{{count}} hour ago',
     hoursAgo_other: '{{count}} hours ago',
     context: { profile: 'Profile', conversation: 'Conversation', live: 'Live call', crossed: 'Crossed paths' },

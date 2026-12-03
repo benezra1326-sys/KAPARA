@@ -15,7 +15,7 @@ export interface Criterion { mode: CriterionMode; values: string[]; weight: 1 | 
 export const AGE_MIN = 18;
 export const AGE_MAX = 99;
 export const DISTANCE_STEPS = [5, 10, 25, 50, 100, 250, 500] as const;
-export const GENDERS: Gender[] = ['woman', 'man', 'nonbinary'];
+export const GENDERS: Gender[] = ['woman', 'man'];
 export const CRITERIA = Object.keys(MATCHABLE_FIELDS) as MatchableField[];
 
 /** Demo: starts from the demo viewer's fictional preferences, then lives in memory. */

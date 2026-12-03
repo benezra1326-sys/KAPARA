@@ -15,7 +15,7 @@
  */
 import type { JewishLife } from '@kapara/shared';
 
-export type Gender = 'woman' | 'man' | 'nonbinary';
+export type Gender = 'woman' | 'man';
 export type Visibility = 'private' | 'matches' | 'members';
 
 type Field<T> = { value: T | null; preferNotToSay: boolean; note?: string; visibility: Visibility; useForMatching: boolean };
@@ -393,8 +393,8 @@ export const DEMO_PEOPLE: DemoPerson[] = [
     privacy: careful, preferences: { ageMin: 32, ageMax: 46, maxDistanceKm: 20 },
   },
   {
-    key: 'sacha', firstName: 'Sacha', gender: 'nonbinary', seeks: ['woman', 'man', 'nonbinary'], birthDate: '1996-06-06', regionCode: 'fr-paris',
-    languages: ['fr', 'ru', 'en'], headline: 'Illustrateur·rice jeunesse', verified: false,
+    key: 'sacha', firstName: 'Sacha', gender: 'woman', seeks: ['man'], birthDate: '1996-06-06', regionCode: 'fr-paris',
+    languages: ['fr', 'ru', 'en'], headline: 'Illustratrice jeunesse', verified: false,
     jewishLife: {
       practice: s('exploring'), partnerImportance: s('open_to_jewish_life'), shabbat: s('sometimes'), holidays: s('some'),
       culturalBackground: s(['Ashkénaze', 'Russie']), traditionPlace: s('personal_choice'),

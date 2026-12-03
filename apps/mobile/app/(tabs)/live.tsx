@@ -339,7 +339,7 @@ function RoundButton({ icon, label, hint, onPress, tone, disabled }: { icon: 'cl
   );
 }
 
-const GENDERS = ['woman', 'man', 'nonbinary'] as const;
+const GENDERS = ['woman', 'man'] as const;
 
 /** Who I am looking for. Paid plans only; otherwise shown locked with one line of explanation. */
 function Filters({ allowed, value, onChange }: { allowed: boolean; value: LiveSearchFilters; onChange: (f: LiveSearchFilters) => void }) {

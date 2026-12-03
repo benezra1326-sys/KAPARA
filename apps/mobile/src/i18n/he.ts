@@ -30,7 +30,6 @@ const he: Catalog<typeof fr> = {
     genders: {
       woman: 'נשים',
       man: 'גברים',
-      nonbinary: 'א־בינאריים',
     },
     filtersLocked: 'עם מינוי',
     filtersLockedBody: 'בחירת מגדר ועיר כלולה במינוי. בלי מינוי, הבקשות נשלחות באקראי, לכל העולם, בין האנשים שמתאימים למה שאתם מחפשים.',
@@ -609,7 +608,6 @@ const he: Catalog<typeof fr> = {
     gender: {
       woman: 'אישה',
       man: 'גבר',
-      nonbinary: 'א־בינארי',
     },
     seeking: 'מעוניין/ת להכיר',
     noPhotos: 'כדי להופיע בהצעות צריך להוסיף לפחות תמונה אחת.',
@@ -1445,14 +1443,12 @@ const he: Catalog<typeof fr> = {
     genders: {
       woman: 'אישה',
       man: 'גבר',
-      nonbinary: 'א־בינארי/ת',
     },
     seeks: 'מחפש/ת',
     seeksHint: 'אפשר לבחור יותר מאחד. רואים רק מי שמחפשים גם אותך.',
     seeking: {
       woman: 'אישה',
       man: 'גבר',
-      nonbinary: 'אדם א־בינארי',
     },
     headline: 'משפט עליך',
     headlineHint: 'רשות.',
@@ -1682,7 +1678,7 @@ const he: Catalog<typeof fr> = {
     },
     byCity: 'חברים לפי עיר',
     byGender: 'התפלגות',
-    gender: { woman: 'נשים', man: 'גברים', nonbinary: 'א-בינאריים' },
+    gender: { woman: 'נשים', man: 'גברים' },
     hoursAgo_one: 'לפני שעה',
     hoursAgo_two: 'לפני שעתיים',
     hoursAgo_other: 'לפני {{count}} שעות',

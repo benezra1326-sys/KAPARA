@@ -6,7 +6,7 @@ import type { Gender } from '@kapara/shared';
  * women sees women who seek men; a man seeking men sees men who seek men.
  * Without an answer yet, a default from the member's own gender.
  */
-export const ALL_GENDERS: Gender[] = ['woman', 'man', 'nonbinary'];
+export const ALL_GENDERS: Gender[] = ['woman', 'man'];
 
 export const defaultSeeks = (gender?: Gender): Gender[] =>
   gender === 'man' ? ['woman'] : gender === 'woman' ? ['man'] : [...ALL_GENDERS];

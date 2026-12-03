@@ -221,7 +221,6 @@ export default {
     genders: {
       woman: 'Femmes',
       man: 'Hommes',
-      nonbinary: 'Non binaires',
     },
     filtersLocked: 'Avec l’abonnement',
     filtersLockedBody: 'Choisir le genre et la ville fait partie de l’abonnement. Sans abonnement, les demandes partent au hasard, dans le monde entier, parmi les personnes qui correspondent à votre « Je recherche ».',
@@ -494,7 +493,6 @@ export default {
     gender: {
       woman: 'Femme',
       man: 'Homme',
-      nonbinary: 'Non binaire',
     },
     seeking: 'Je souhaite rencontrer',
     noPhotos: 'Ajoutez au moins une photo pour apparaître dans les suggestions.',
@@ -1434,14 +1432,12 @@ export default {
     genders: {
       woman: 'Une femme',
       man: 'Un homme',
-      nonbinary: 'Non-binaire',
     },
     seeks: 'Je recherche',
     seeksHint: 'Plusieurs choix possibles. Vous ne voyez que les personnes qui vous recherchent aussi.',
     seeking: {
       woman: 'Une femme',
       man: 'Un homme',
-      nonbinary: 'Une personne non-binaire',
     },
     headline: 'Une phrase sur vous',
     headlineHint: 'Facultatif.',
@@ -1671,7 +1667,7 @@ export default {
     },
     byCity: 'Membres par ville',
     byGender: 'Répartition',
-    gender: { woman: 'Femmes', man: 'Hommes', nonbinary: 'Non binaires' },
+    gender: { woman: 'Femmes', man: 'Hommes' },
     hoursAgo_one: 'il y a {{count}} heure',
     hoursAgo_other: 'il y a {{count}} heures',
     context: { profile: 'Profil', conversation: 'Conversation', live: 'Appel Live', crossed: 'Croisés' },

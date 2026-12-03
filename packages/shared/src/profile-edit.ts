@@ -7,7 +7,8 @@ import {
 import { PHOTO_LIMITS, PhotoRef } from './media';
 import { Preferences, Prompt, PROMPT_KEYS } from './profile';
 
-export const Gender = z.enum(['woman', 'man', 'nonbinary']);
+/** ZIV: Homme / Femme only (Avishay, 3/12). */
+export const Gender = z.enum(['woman', 'man']);
 export type Gender = z.infer<typeof Gender>;
 
 export const JewishLifeField = z.enum(Object.keys(JewishLife.shape) as [keyof JewishLife, ...(keyof JewishLife)[]]);
