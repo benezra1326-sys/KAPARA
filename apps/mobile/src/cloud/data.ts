@@ -104,10 +104,11 @@ export const cloud = {
   },
 
   async blocks(): Promise<{ userId: string; firstName: string; blockedAt: string }[]> {
+    // Only the first names of the people I blocked (member_cards no longer returns the whole catalogue).
+    const { data, error } = await sb.rpc('my_blocks');
+    if (!error) return data as { userId: string; firstName: string; blockedAt: string }[];
     const rows = must(await sb.from('blocks').select('blocked_id, created_at')) as { blocked_id: string; created_at: string }[];
-    if (!rows.length) return [];
-    const names = new Map((must(await sb.rpc('member_cards', { ids: null })) as Card[]).map((c) => [c.id, c.firstName]));
-    return rows.map((r) => ({ userId: r.blocked_id, firstName: names.get(r.blocked_id) ?? '', blockedAt: r.created_at }));
+    return rows.map((r) => ({ userId: r.blocked_id, firstName: '', blockedAt: r.created_at }));
   },
 
   async block(userId: string) {

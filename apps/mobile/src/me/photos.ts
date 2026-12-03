@@ -141,14 +141,28 @@ async function sendCloud(id: string, uri: string) {
     if (blob.size > PHOTO_LIMITS.maxBytes) throw new ApiError(413, 'photo_too_large');
     const { data: u } = await sb.auth.getUser();
     if (!u.user) throw new ApiError(401, 'signed_out');
-    const path = `${u.user.id}/${Date.now()}-${Math.random().toString(36).slice(2, 10)}.jpg`;
-    const { error } = await sb.storage.from('photos').upload(path, blob, { contentType: 'image/jpeg', upsert: false });
-    if (error) throw new ApiError(500, 'photo_upload_failed');
-    const url = sb.storage.from('photos').getPublicUrl(path).data.publicUrl;
+    const { path, url } = await uploadThroughServer(blob, u.user.id);
     patch(id, { id: path, url, status: undefined });
   } catch {
     patch(id, { status: 'error' });
   }
+}
+
+/**
+ * The `photo` edge function checks that the file really is a JPEG, strips
+ * every metadata block (EXIF, GPS…) and anything appended after the image,
+ * then stores it. Members cannot write to the bucket themselves. While the
+ * function is not deployed yet (404), the former direct upload is used.
+ */
+async function uploadThroughServer(blob: Blob, uid: string): Promise<{ path: string; url: string }> {
+  const { data, error } = await sb.functions.invoke<{ path: string; url: string }>('photo', { body: blob, headers: { 'content-type': 'image/jpeg' } });
+  if (!error && data?.path) return data;
+  const status = (error as { context?: Response } | null)?.context?.status;
+  if (status !== 404) throw new ApiError(status ?? 500, 'photo_upload_failed');
+  const path = `${uid}/${Date.now()}-${Math.random().toString(36).slice(2, 10)}.jpg`;
+  const { error: direct } = await sb.storage.from('photos').upload(path, blob, { contentType: 'image/jpeg', upsert: false });
+  if (direct) throw new ApiError(500, 'photo_upload_failed');
+  return { path, url: sb.storage.from('photos').getPublicUrl(path).data.publicUrl };
 }
 
 /** Removes the file from storage too (real accounts). */
