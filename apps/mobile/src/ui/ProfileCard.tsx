@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import type { ProfilePublic, Recommendation } from '@kapara/shared';
 import { radius, shadow, space } from '@kapara/design';
 import { photoSource } from '../demo/images';
-import { ALL_FIELDS } from '../me/fields';
+import { ABOUT_FIELDS, answerLabel, JEWISH_FIELDS } from '../me/fields';
 import { cityOf } from '../me/identity';
 import { useTheme } from '../theme';
 import { useMe } from '../me/store';
@@ -263,17 +263,26 @@ function Why({ reasons, profile: p }: { reasons: Recommendation['reasons']; prof
 function SharedLife({ profile: p }: { profile: ProfilePublic }) {
   const { c } = useTheme();
   const { t } = useTranslation();
-  const items = ALL_FIELDS.flatMap((f) => {
-    const a = p.jewishLife[f.key];
-    if (!a || a.value === null || a.preferNotToSay) return [];
-    const v = a.value;
-    const text = Array.isArray(v) ? v.map((x) => t(`jl.tags.${x}`, { defaultValue: x })).join(', ')
-      : f.kind === 'single' ? t(`jl.options.${f.key}.${String(v)}`, { defaultValue: String(v) }) : String(v);
-    return [{ key: f.key, label: t(`jl.short.${f.key}`), text, note: a.note }];
+  const has = (k: (typeof JEWISH_FIELDS)[number]['key']) => { const a = p.jewishLife[k]; return !!a && a.value !== null && a.value !== undefined && !a.preferNotToSay; };
+  const items = JEWISH_FIELDS.filter((f) => has(f.key)).map((f) => {
+    const a = p.jewishLife[f.key]!;
+    return { key: f.key, label: t(`jl.short.${f.key}`), text: answerLabel(t, f, a), note: a.note };
   });
-  if (!items.length) return null;
+  // Height, job, situation, habits: one short line, like the info row of other apps.
+  const about = ABOUT_FIELDS.filter((f) => has(f.key)).map((f) => answerLabel(t, f, p.jewishLife[f.key]));
+  if (!items.length && !about.length) return null;
   return (
     <View style={{ backgroundColor: c.surfaceAlt, borderRadius: radius.lg, padding: space.xl, gap: space.lg }}>
+      {about.length ? (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }} accessibilityLabel={about.join(', ')}>
+          {about.map((x) => (
+            <View key={x} style={{ paddingHorizontal: space.md, paddingVertical: space.xs, borderRadius: radius.pill, borderWidth: 1, borderColor: c.border }}>
+              <Text variant="caption">{x}</Text>
+            </View>
+          ))}
+        </View>
+      ) : null}
+      {items.length ? <>
       <View style={{ gap: space.xs }}>
         <Text variant="overline" tone="textMuted" accessibilityRole="header">{t('jl.sharedTitle')}</Text>
         <View style={{ flexDirection: 'row', gap: space.xs, alignItems: 'flex-start' }}>
@@ -288,6 +297,7 @@ function SharedLife({ profile: p }: { profile: ProfilePublic }) {
           {it.note ? <Text variant="quote" style={{ fontSize: 19, lineHeight: 24 }}>« {it.note} »</Text> : null}
         </View>
       ))}
+      </> : null}
     </View>
   );
 }

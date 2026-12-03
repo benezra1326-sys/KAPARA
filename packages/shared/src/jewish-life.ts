@@ -33,6 +33,18 @@ export const ChildrenWish = z.enum([
   'want', 'have_and_want_more', 'have_no_more', 'open', 'dont_want', 'not_sure',
 ]);
 
+
+/* Profile answers added 03/12 (benchmark « Les questions et les critères »). */
+export const Situation = z.enum(['never_married', 'divorced', 'widowed']);
+export const Education = z.enum(['high_school', 'vocational', 'bachelor', 'master', 'doctorate', 'yeshiva_seminary', 'other']);
+export const Smoking = z.enum(['never', 'socially', 'regularly', 'quitting']);
+export const Drinking = z.enum(['never', 'rarely', 'socially', 'regularly']);
+export const LivingPlan = z.enum(['stay', 'aliyah', 'open_to_move', 'not_sure']);
+export const MoveHorizon = z.enum(['within_1y', 'in_1_3y', 'in_3_5y', 'someday']);
+export const Houppa = z.enum(['wanted', 'indifferent', 'no']);
+export const KidsSchool = z.enum(['jewish', 'public', 'decide_together']);
+export const HebrewLevel = z.enum(['none', 'basics', 'conversational', 'fluent', 'native']);
+
 export const JewishLife = z.object({
   practice: sensitive(PracticeRelation),
   partnerImportance: sensitive(ImportanceOfJewishPartner),
@@ -46,7 +58,22 @@ export const JewishLife = z.object({
   culturalBackground: sensitive(z.array(z.string().max(40)).max(6)), // free tags, member-provided only
   relationshipIntent: sensitive(RelationshipIntent),
   children: sensitive(ChildrenWish),
+  houppa: sensitive(Houppa),
+  kidsSchool: sensitive(KidsSchool),
+  livingPlan: sensitive(LivingPlan),
+  moveHorizon: sensitive(MoveHorizon),
+  hebrew: sensitive(HebrewLevel),
+  // Personal, not religious (not GDPR art. 9), but stored the same way: optional, member-controlled visibility.
+  situation: sensitive(Situation),
+  height: sensitive(z.number().int().min(120).max(230)), // cm
+  job: sensitive(z.string().max(60)),
+  education: sensitive(Education),
+  smoking: sensitive(Smoking),
+  drinking: sensitive(Drinking),
 });
 export type JewishLife = z.infer<typeof JewishLife>;
+
+/** Answers that say nothing about religion: no special-category consent screen, shown to members by default. */
+export const PERSONAL_FIELDS = ['situation', 'height', 'job', 'education', 'smoking', 'drinking'] as const satisfies readonly (keyof JewishLife)[];
 
 export const JEWISH_LIFE_FIELDS = Object.keys(JewishLife.shape) as (keyof JewishLife)[];

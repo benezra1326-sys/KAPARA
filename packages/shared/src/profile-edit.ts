@@ -1,7 +1,8 @@
 import { z } from 'zod';
 import {
-  ChildrenWish, CommunityAttendance, HolidaysPractice, ImportanceOfJewishPartner, JewishLife,
-  KashrutPractice, PracticeRelation, RelationshipIntent, ShabbatPractice, TraditionPlace,
+  ChildrenWish, CommunityAttendance, Drinking, Education, HebrewLevel, HolidaysPractice, Houppa, ImportanceOfJewishPartner,
+  JewishLife, KashrutPractice, KidsSchool, LivingPlan, MoveHorizon, PracticeRelation, RelationshipIntent, ShabbatPractice,
+  Situation, Smoking, TraditionPlace,
 } from './jewish-life';
 import { PHOTO_LIMITS, PhotoRef } from './media';
 import { Preferences, Prompt, PROMPT_KEYS } from './profile';
@@ -34,6 +35,15 @@ export const MATCHABLE_FIELDS = {
   traditionPlace: TraditionPlace.options,
   relationshipIntent: RelationshipIntent.options,
   children: ChildrenWish.options,
+  houppa: Houppa.options,
+  kidsSchool: KidsSchool.options,
+  livingPlan: LivingPlan.options,
+  moveHorizon: MoveHorizon.options,
+  hebrew: HebrewLevel.options,
+  situation: Situation.options,
+  education: Education.options,
+  smoking: Smoking.options,
+  drinking: Drinking.options,
 } as const satisfies Partial<Record<keyof JewishLife, readonly string[]>>;
 export type MatchableField = keyof typeof MATCHABLE_FIELDS;
 export const isMatchableField = (k: string): k is MatchableField => Object.hasOwn(MATCHABLE_FIELDS, k);
