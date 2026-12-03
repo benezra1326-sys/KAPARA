@@ -1,6 +1,7 @@
 import { router } from 'expo-router';
 import { useMemo, useState } from 'react';
-import { Alert, KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
+import { showDialog } from '../../src/ui/Dialog';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { fonts, radius, space } from '@kapara/design';
@@ -42,10 +43,10 @@ export default function NewIntroduction() {
   const submit = () => {
     if (!a || !b) return;
     propose.mutate({ personAId: a, personBId: b, note: note.trim() }, {
-      onSuccess: () => Alert.alert(t('intro.submitted'), undefined, [{ text: t('common.close'), onPress: () => router.back() }]),
+      onSuccess: () => showDialog(t('intro.submitted'), undefined, [{ text: t('common.close'), onPress: () => router.back() }]),
       onError: (e) => {
         const key = `intro.errors.${e.message}`;
-        Alert.alert(t('intro.newTitle'), t(key, { defaultValue: t('common.error') }));
+        showDialog(t('intro.newTitle'), t(key, { defaultValue: t('common.error') }));
       },
     });
   };

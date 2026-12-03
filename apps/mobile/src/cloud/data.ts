@@ -42,10 +42,11 @@ export const cloud = {
    * the selection to it; it only returns people from that city.
    */
   async forYou(regionCode = meStore.get().regionCode): Promise<Recommendation[]> {
-    const cards = must(await sb.rpc('for_you', { max_count: 40, region: regionCode })) as Card[];
-    return cards.map((c, i) => {
+    // Today's selection is fixed on the server (same list all day), with what was already done.
+    const cards = must(await sb.rpc('for_you', { max_count: 40, region: regionCode })) as (Card & { pickState?: Recommendation['state'] })[];
+    return cards.map(({ pickState, ...c }, i) => {
       const profile = withCity(c);
-      return { profile, score: Math.max(0.5, Math.round((0.95 - i * 0.03) * 100) / 100), reasons: reasonsFor(profile) };
+      return { profile, score: Math.max(0.5, Math.round((0.95 - i * 0.03) * 100) / 100), reasons: reasonsFor(profile), state: pickState ?? 'new' };
     });
   },
 
@@ -99,6 +100,16 @@ export const cloud = {
   onMessages(conversationId: string, cb: () => void) {
     const ch = sb.channel(`messages:${conversationId}`)
       .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: `conversation_id=eq.${conversationId}` }, cb)
+      .subscribe();
+    return () => { void sb.removeChannel(ch); };
+  },
+
+  /** Anything new for me (Realtime; row-level security only sends what I may read). */
+  onInbox(cb: (what: 'message' | 'match' | 'like') => void) {
+    const ch = sb.channel('inbox')
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages' }, () => cb('message'))
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'conversations' }, () => cb('match'))
+      .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'likes' }, () => cb('like'))
       .subscribe();
     return () => { void sb.removeChannel(ch); };
   },

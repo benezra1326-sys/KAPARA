@@ -6,6 +6,7 @@
  */
 export default {
   nav: {
+    newBadge: 'du nouveau',
     demoFooter: 'Démonstration : profils fictifs, rien n’est envoyé.',
   },
   ux: {
@@ -353,6 +354,10 @@ export default {
     },
   },
   messages: {
+    newMatches: 'Nouveaux matchs',
+    conversations: 'Conversations',
+    unseen: 'Nouveau',
+    newMatchA11y: 'Nouveau match avec {{name}} : écrire le premier mot',
     callAudio: 'Appeler {{name}}',
     callVideo: 'Appel vidéo avec {{name}}',
     title: 'Messages',
@@ -967,6 +972,12 @@ export default {
     howWeMet: 'Ce qui vous a rapprochés',
     demoComment1: 'Votre réponse m’a fait sourire. Vous avez une adresse à conseiller ?',
     demoComment2: 'Pareil pour moi, c’est exactement ce que je cherche.',
+  },
+  match: {
+    title: 'C’est réciproque',
+    body: '{{name}} et vous vous plaisez. Un premier mot sur ce qui vous a plu, c’est souvent le plus simple.',
+    write: 'Écrire à {{name}}',
+    later: 'Plus tard',
   },
   pick: {
     counter: 'Profil {{current}} sur {{total}}',

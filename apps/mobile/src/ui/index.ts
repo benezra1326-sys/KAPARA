@@ -24,3 +24,4 @@ export * from './switchThumb';
 export * from './EnvBadge';
 export * from './TermsConsent';
 export * from './Completion';
+export * from './Dialog';

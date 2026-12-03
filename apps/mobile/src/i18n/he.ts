@@ -263,6 +263,7 @@ const he: Catalog<typeof fr> = {
     demoBanner: 'הדגמה: שיחה מדומה, שום דבר לא מועבר.',
   },
   nav: {
+    newBadge: 'יש משהו חדש',
     demoFooter: 'הדגמה: פרופילים בדויים, שום דבר לא נשלח.',
   },
   ux: {
@@ -461,6 +462,10 @@ const he: Catalog<typeof fr> = {
     zoneAddedOn: 'נוסף ב־{{date}}',
   },
   messages: {
+    newMatches: 'התאמות חדשות',
+    conversations: 'שיחות',
+    unseen: 'חדש',
+    newMatchA11y: 'התאמה חדשה עם {{name}}: לכתוב את המילה הראשונה',
     callAudio: 'להתקשר אל {{name}}',
     callVideo: 'שיחת וידאו עם {{name}}',
     title: 'הודעות',
@@ -977,6 +982,12 @@ const he: Catalog<typeof fr> = {
     howWeMet: 'מה שקירב ביניכם',
     demoComment1: 'התשובה שלך העלתה לי חיוך. יש מקום שכדאי לנסות?',
     demoComment2: 'גם אצלי, זה בדיוק מה שאני מחפש.',
+  },
+  match: {
+    title: 'זה הדדי',
+    body: 'את/ה ו{{name}} מוצאים חן זה בעיני זה. מילה ראשונה על מה שמצא חן בעיניך היא לרוב ההתחלה הכי פשוטה.',
+    write: 'לכתוב ל{{name}}',
+    later: 'אחר כך',
   },
   pick: {
     counter: 'פרופיל {{current}} מתוך {{total}}',

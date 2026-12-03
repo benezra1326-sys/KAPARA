@@ -1,5 +1,5 @@
 -- Ville du profil : un compte gratuit ne peut plus en changer après l'inscription (Plus et Cercle seulement).
--- Même fonction que 20261203120000_ziv_securite_2.sql, avec la règle ajoutée à la fin.
+-- Même fonction que 20261203120100_ziv_securite_2.sql, avec la règle ajoutée à la fin.
 create or replace function public.members_validate()
 returns trigger language plpgsql security definer set search_path = '' as $$
 declare

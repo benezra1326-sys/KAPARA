@@ -1,6 +1,7 @@
 import * as Location from 'expo-location';
 import { useState } from 'react';
-import { Alert, ScrollView, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
+import { showDialog } from '../../src/ui/Dialog';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { radius, space } from '@kapara/design';
@@ -29,9 +30,9 @@ export default function Zones() {
   const addHere = async () => {
     if (DEMO_MODE) { add.mutate({ lat: 0, lng: 0, kind }); return; }
     const perm = await Location.requestForegroundPermissionsAsync();
-    if (!perm.granted) { Alert.alert(t('crossed.permissionTitle'), t('crossed.permissionDenied')); return; }
+    if (!perm.granted) { showDialog(t('crossed.permissionTitle'), t('crossed.permissionDenied')); return; }
     const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Balanced });
-    add.mutate({ lat: pos.coords.latitude, lng: pos.coords.longitude, kind }, { onError: () => Alert.alert(t('common.error')) });
+    add.mutate({ lat: pos.coords.latitude, lng: pos.coords.longitude, kind }, { onError: () => showDialog(t('common.error')) });
   };
 
   return (

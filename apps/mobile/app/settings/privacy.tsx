@@ -1,5 +1,6 @@
 import { router } from 'expo-router';
-import { Alert, View } from 'react-native';
+import { View } from 'react-native';
+import { showDialog } from '../../src/ui/Dialog';
 import { useTranslation } from 'react-i18next';
 import { space } from '@kapara/design';
 import { useSaveMe } from '../../src/me/api';
@@ -15,7 +16,7 @@ export default function Privacy() {
   const answered = ALL_FIELDS.filter((f) => me.jewishLife[f.key]);
   const fmt = (iso: string) => { const d = new Date(iso); return Number.isNaN(d.getTime()) ? '' : new Intl.DateTimeFormat(i18n.language, { dateStyle: 'medium' }).format(d); };
 
-  const confirm = (title: string, body: string, action: () => void) => Alert.alert(title, body, [
+  const confirm = (title: string, body: string, action: () => void) => showDialog(title, body, [
     { text: t('ui.cancel'), style: 'cancel' },
     { text: t('ui.confirm'), style: 'destructive', onPress: action },
   ]);

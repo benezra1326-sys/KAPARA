@@ -28,6 +28,8 @@ import { ThemeProvider, useTheme } from '../src/theme';
 import { useLayout } from '../src/ui/layout';
 import { CONFIG_BLOCKED } from '../src/env';
 import { ConfigError } from '../src/ui/EnvBadge';
+import { DialogHost } from '../src/ui/Dialog';
+import { MatchHost } from '../src/social/MatchMoment';
 
 void SplashScreen.preventAutoHideAsync();
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, staleTime: 60_000 } } });
@@ -82,6 +84,8 @@ function Root() {
         <Stack.Screen name="credits" options={{ presentation: 'modal', contentStyle: { backgroundColor: palette.night } }} />
         <Stack.Screen name="call/[id]" options={{ presentation: 'fullScreenModal', animation: 'fade', gestureEnabled: false, contentStyle: full }} />
       </Stack>
+      <DialogHost />
+      <MatchHost />
     </LiveProvider>
     </NavThemeProvider>
   );
