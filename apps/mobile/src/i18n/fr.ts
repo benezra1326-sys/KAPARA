@@ -486,6 +486,9 @@ export default {
     notFoundBody: 'Ce profil n’est plus disponible ou n’est pas visible pour vous.',
   },
   preferences: {
+    useMine: 'Utiliser ma réponse',
+    useMineHint: 'Votre réponse « {{answer}} » reste privée mais ne sert pas encore aux suggestions. Activez-la pour que les personnes qui recherchent la même chose puissent vous trouver.',
+    mineUsed: 'Votre propre réponse sert aussi à vos suggestions.',
     moreCriteria: 'Voir les {{n}} autres critères',
     addCriteria: 'Choisir parmi {{n}} critères',
     criteriaExamples: 'Shabbat, cacherout, communauté, tradition…',
@@ -1121,7 +1124,7 @@ export default {
     privateHint: 'Personne d’autre ne la voit.',
     matchesHint: 'Visible seulement des personnes avec qui la réaction est réciproque.',
     membersHint: 'Visible des membres qui voient votre profil.',
-    matchingHint: 'Sert à vos suggestions et à vos critères, sans être affichée si elle reste privée.',
+    matchingHint: 'Même privée, elle aide à vous proposer aux personnes qui recherchent cette réponse. Ce que vous recherchez vous-même se règle dans Qui je recherche.',
     usedShort: 'sert aux suggestions',
     footnote: 'Vous pouvez changer ou retirer ce choix à tout moment, avec effet immédiat.',
     answerFirst: 'Répondez d’abord à la question pour choisir sa visibilité.',
@@ -1140,6 +1143,7 @@ export default {
     decline: 'Ne pas enregistrer',
   },
   photos: {
+    onbRule: '{{n}} photo(s) · une suffit pour apparaître, {{good}} c’est l’idéal',
     main: 'Principale',
     mainPhoto: 'Photo principale',
     add: 'Ajouter une photo',
@@ -1338,6 +1342,9 @@ export default {
     pickAnother: 'Choisir une autre ville',
   },
   onb: {
+    noPhotoTitle: 'Votre profil n’apparaît pas encore',
+    noPhotoBody: 'Sans photo, personne ne vous voit dans Pour toi, Croisés ou Live. Une seule suffit.',
+    addPhoto: 'Ajouter une photo',
     skipAll: 'Passer',
     skipAllHint: 'Passer les étapes facultatives, je compléterai mon profil plus tard',
     doneSeeProfile: 'Voir mon profil',

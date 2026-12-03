@@ -16,9 +16,10 @@ export default function OnbDone() {
   const { c } = useTheme();
   const insets = useSafeAreaInsets();
   const firstName = useMe((s) => s.firstName);
+  const hasPhoto = useMe((s) => s.photos.some((p) => !(p as { status?: string }).status));
   const save = useSaveMe();
   // Then: today's selection, or first a look at one's own profile as others will see it.
-  const go = (to: '/' | '/profile/preview') => {
+  const go = (to: '/' | '/profile/preview' | '/profile/edit') => {
     const s = meStore.get();
     save.mutate(
       { force: true, basics: true, grant: Object.keys(s.consents) as JLKey[], answers: s.jewishLife, photos: true },
@@ -35,10 +36,17 @@ export default function OnbDone() {
         <Icon name="sparkle" size={28} color={c.highlight} filled />
         <Text variant="hero" accessibilityRole="header">{t('onb.doneTitle', { name: firstName })}</Text>
         <Text tone="textMuted">{t('onb.doneBody')}</Text>
+        {!hasPhoto ? (
+          <View style={{ padding: space.lg, gap: space.sm, borderRadius: 16, backgroundColor: c.accentSoft }}>
+            <Text variant="bodyStrong">{t('onb.noPhotoTitle')}</Text>
+            <Text variant="caption" tone="textMuted">{t('onb.noPhotoBody')}</Text>
+          </View>
+        ) : null}
       </Animated.View>
       <View style={{ gap: space.sm }}>
         {save.isError ? <Text variant="caption" style={{ color: c.danger }}>{t('edit.saveError')}</Text> : null}
-        <Button label={t('onb.doneCta')} onPress={() => go('/')} loading={save.isPending} />
+        {!hasPhoto ? <Button label={t('onb.addPhoto')} onPress={() => go('/profile/edit')} disabled={save.isPending} /> : null}
+        <Button kind={hasPhoto ? 'primary' : 'secondary'} label={t('onb.doneCta')} onPress={() => go('/')} loading={save.isPending} />
         <Button kind="ghost" label={t('onb.doneSeeProfile')} onPress={() => go('/profile/preview')} disabled={save.isPending} />
       </View>
     </View>

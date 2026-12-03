@@ -484,6 +484,9 @@ const en: DeepPartial<typeof fr> = {
     notFoundBody: 'This profile is no longer available or isn’t visible to you.',
   },
   preferences: {
+    useMine: 'Use my answer',
+    useMineHint: 'Your answer “{{answer}}” stays private but isn’t used for suggestions yet. Turn it on so people looking for the same thing can find you.',
+    mineUsed: 'Your own answer is used for suggestions too.',
     moreCriteria: 'See the {{n}} other criteria',
     addCriteria: 'Choose from {{n}} criteria',
     criteriaExamples: 'Shabbat, kashrut, community, tradition…',
@@ -1119,7 +1122,7 @@ const en: DeepPartial<typeof fr> = {
     privateHint: 'Nobody else can see it.',
     matchesHint: 'Only people you have a mutual reaction with.',
     membersHint: 'Members who can see your profile.',
-    matchingHint: 'Used for your suggestions and criteria, without being shown if it stays private.',
+    matchingHint: 'Even private, it helps suggest you to people looking for this answer. What you look for yourself is set in Who I’m looking for.',
     usedShort: 'used for suggestions',
     footnote: 'You can change or withdraw this anytime, effective immediately.',
     answerFirst: 'Answer the question first to choose who sees it.',
@@ -1138,6 +1141,7 @@ const en: DeepPartial<typeof fr> = {
     decline: 'Don’t save',
   },
   photos: {
+    onbRule: '{{n}} photo(s) · one is enough to appear, {{good}} is ideal',
     main: 'Main',
     mainPhoto: 'Main photo',
     add: 'Add a photo',
@@ -1336,6 +1340,9 @@ const en: DeepPartial<typeof fr> = {
     pickAnother: 'Pick another city',
   },
   onb: {
+    noPhotoTitle: 'Your profile isn’t showing yet',
+    noPhotoBody: 'Without a photo, nobody sees you in For you, Crossed or Live. One is enough.',
+    addPhoto: 'Add a photo',
     skipAll: 'Skip',
     skipAllHint: 'Skip the optional steps, I will finish my profile later',
     doneSeeProfile: 'See my profile',
