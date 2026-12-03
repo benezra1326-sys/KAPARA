@@ -6,7 +6,6 @@ import type { TFunction } from 'i18next';
 import { useTranslation } from 'react-i18next';
 import { MATCHABLE_FIELDS, type MatchableField } from '@kapara/shared';
 import { hitSlop, radius, space } from '@kapara/design';
-import { confirm, notify } from '../src/account/confirm';
 import { DEMO_MODE } from '../src/api/client';
 import { CLOUD } from '../src/cloud/client';
 import {
@@ -14,18 +13,24 @@ import {
   type Criterion, type Prefs,
 } from '../src/me/preferences';
 import { useTheme } from '../src/theme';
-import { Button, ChoiceList, Chips, CitySheet, EmptyState, Row, Screen, Section, Sheet, Text } from '../src/ui';
+import { Button, ChoiceList, Chips, CitySheet, EmptyState, Icon, Row, Screen, Section, Sheet, Text } from '../src/ui';
 import { useBrowseRegion } from '../src/me/browse';
 import { cityOf } from '../src/me/identity';
-import { useMe } from '../src/me/store';
+import { storesData, useMe, type SensitiveField } from '../src/me/store';
 import { openPaywall, usePlan } from '../src/premium/store';
 
 /**
- * "Mes préférences": who the member wants to meet. Hard limits (age,
- * distance, genders, mutual dealbreakers) and weighted soft preferences.
- * Only answers other members chose to share for matching are compared;
- * someone who hasn't answered is never excluded.
+ * "Qui je recherche": who the member wants to meet. Two blocks only:
+ * l'essentiel (ville, genre, âge, distance) and "ce qui compte pour moi"
+ * (projet de vie, vie juive), each criterion being sans importance, une
+ * préférence or indispensable. Everything saves by itself (Avishay, 3/12:
+ * one save model, no "Enregistrer" to forget). Only answers other members
+ * chose to share for matching are compared; someone who hasn't answered is
+ * never excluded.
  */
+const SAVE_DELAY = 700;
+const LIFE: MatchableField[] = ['relationshipIntent', 'children'];
+
 export default function PreferencesScreen() {
   const { t } = useTranslation();
   const { c } = useTheme();
@@ -34,45 +39,46 @@ export default function PreferencesScreen() {
   const [draft, setDraft] = useState<Prefs | null>(null);
   const [editing, setEditing] = useState<MatchableField | null>(null);
   const [cityOpen, setCityOpen] = useState(false);
+  const [allCriteria, setAllCriteria] = useState(false);
+  const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
   const browse = useBrowseRegion();
-  const languages = useMe((s) => s.languages);
+  const me = useMe();
   // Choosing the gender is paid (Avishay, 2/12): free sees everyone. The database applies the same rule.
   const plan = usePlan();
   const choose = plan.data?.liveFiltersAllowed ?? false;
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pending = useRef<Prefs | null>(null);
 
   useEffect(() => { if (q.data && !draft) setDraft(q.data); }, [q.data, draft]);
 
-  const dirty = !!draft && !!q.data && (q.data.isDefault || !samePrefs(draft, q.data));
-  const valid = !!draft && draft.genders.length > 0 && draft.ageMin <= draft.ageMax;
+  const isValid = (p: Prefs) => p.genders.length > 0 && p.ageMin <= p.ageMax;
+  const valid = !!draft && isValid(draft);
+
+  const flush = () => {
+    if (timer.current) { clearTimeout(timer.current); timer.current = null; }
+    const p = pending.current;
+    pending.current = null;
+    if (!p) return;
+    setStatus('saving');
+    save.mutate(p, {
+      onSuccess: () => { if (!pending.current) setStatus('saved'); },
+      onError: () => setStatus('error'),
+    });
+  };
+  // Leaving saves what is still waiting: nothing is ever lost by closing.
+  useEffect(() => () => flush(), []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const update = (next: Prefs, now = false) => {
+    setDraft(next);
+    if (!isValid(next) || samePrefs(next, q.data ?? next) && !q.data?.isDefault && !pending.current) return;
+    pending.current = next;
+    setStatus('saving');
+    if (timer.current) clearTimeout(timer.current);
+    if (now) flush(); else timer.current = setTimeout(flush, SAVE_DELAY);
+  };
 
   // Opened from a shared link or after a reload, the web demo has no screen to go back to.
-  const close = () => (router.canGoBack() ? router.back() : router.replace('/moi'));
-  // react-native-web's Alert shows nothing: confirm/notify also work in Safari.
-  const leave = () => {
-    if (!dirty) return close();
-    confirm(t('preferences.discardTitle'), t('preferences.discardBody'), t('preferences.discard'), t('ui.cancel'), close);
-  };
-  const submit = () => {
-    if (!draft || !valid) return;
-    save.mutate(draft, {
-      onSuccess: () => { void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); close(); },
-      onError: () => notify(t('common.error'), t('errors.generic')),
-    });
-  };
-  // A criterion (vie juive, projet de vie) is saved as soon as its sheet is confirmed (Avishay, 2/12):
-  // choosing then leaving without "Enregistrer" used to lose the change.
-  const [savedKey, setSavedKey] = useState<MatchableField | null>(null);
-  const saveCriterion = (key: MatchableField, cr: Criterion) => {
-    if (!draft) return;
-    const next = withCriterion(draft, key, cr);
-    setDraft(next);
-    setEditing(null);
-    if (!(next.genders.length > 0 && next.ageMin <= next.ageMax)) return;
-    save.mutate(next, {
-      onSuccess: () => { void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); setSavedKey(key); },
-      onError: () => notify(t('common.error'), t('errors.generic')),
-    });
-  };
+  const close = () => { flush(); if (router.canGoBack()) router.back(); else router.replace('/moi'); };
 
   if (q.isLoading || (!draft && !q.isError)) {
     return <Screen back="back" title={t('preferences.title')}><ActivityIndicator style={{ marginTop: space.xxxl }} color={c.accent} /></Screen>;
@@ -85,24 +91,32 @@ export default function PreferencesScreen() {
     );
   }
 
-  const set = (patch: Partial<Prefs>) => setDraft({ ...draft, ...patch });
-  const intent = criterionOf(draft, 'relationshipIntent' as MatchableField);
+  const set = (patch: Partial<Prefs>) => update({ ...draft, ...patch });
   const toggleGender = (g: string) => set({ genders: draft.genders.includes(g as Prefs['genders'][number]) ? draft.genders.filter((x) => x !== g) : [...draft.genders, g as Prefs['genders'][number]] });
+  const saveCriterion = (key: MatchableField, cr: Criterion) => {
+    setEditing(null);
+    update(withCriterion(draft, key, cr), true);
+    void Haptics.selectionAsync();
+  };
+  const life = CRITERIA.filter((k) => LIFE.includes(k));
+  const jewish = CRITERIA.filter((k) => !LIFE.includes(k));
+  const activeJewish = jewish.filter((k) => criterionOf(draft, k).mode !== 'none');
+  const criterionRows = (keys: MatchableField[]) => keys.map((key, i) => {
+    const cr = criterionOf(draft, key);
+    return (
+      <Row key={key} first={i === 0} title={t(`jl.short.${key}`)} onPress={() => setEditing(key)} value={summary(t, key, cr)}
+        trailing={cr.mode === 'dealbreaker' ? <Tag label={t('preferences.mode.dealbreaker')} strong /> : cr.mode === 'soft' ? <Tag label={t(`preferences.weight.${cr.weight}`)} /> : undefined} />
+    );
+  });
 
   return (
     <Screen
       title={t('preferences.title')}
-      right={<Pressable onPress={leave} accessibilityRole="button" accessibilityLabel={t('ui.close')}
-        style={{ minWidth: hitSlop, minHeight: hitSlop, alignItems: 'center', justifyContent: 'center' }}>
-        <Text variant="heading" style={{ fontSize: 24 }}>×</Text>
-      </Pressable>}
-      footer={<>
-        {!valid ? <Text variant="caption" style={{ color: c.danger }} accessibilityLiveRegion="polite">{t('preferences.gendersRequired')}</Text> : null}
-        <Button label={t('common.save')} onPress={submit} loading={save.isPending} disabled={!dirty || !valid || save.isPending} />
-      </>}
+      right={<Button kind="ghost" label={t('common.done')} onPress={close} />}
     >
-      <View style={{ paddingHorizontal: space.xl, gap: space.md, marginBottom: space.xl }}>
+      <View style={{ paddingHorizontal: space.xl, gap: space.sm, marginBottom: space.xl }}>
         <Text tone="textMuted">{t('preferences.intro')}</Text>
+        <SaveLine status={status} onRetry={() => { pending.current = draft; flush(); }} />
         {DEMO_MODE && !CLOUD ? (
           <View style={{ paddingHorizontal: space.lg, paddingVertical: space.sm, borderRadius: radius.md, backgroundColor: c.surfaceAlt }}>
             <Text variant="caption" tone="textMuted">{t('preferences.demoNotice')}</Text>
@@ -110,6 +124,7 @@ export default function PreferencesScreen() {
         ) : null}
       </View>
 
+      <Heading title={t('preferences.basicsTitle')} intro={t('preferences.basicsIntro')} />
       <Block title={t('preferences.cityBlock')} value={cityOf(browse.code)}>
         <Text variant="caption" tone="textMuted">{t('preferences.cityNote', { home: cityOf(browse.home) })}</Text>
         <Button kind="secondary" icon="pin" label={t('preferences.change')} onPress={() => setCityOpen(true)} style={{ alignSelf: 'flex-start' }} />
@@ -118,8 +133,11 @@ export default function PreferencesScreen() {
 
       <Block title={t('profile.seeking')} value={choose ? undefined : t('preferences.everyone')}>
         {choose ? (
-          <Chips label={t('profile.seeking')} values={draft.genders} onToggle={toggleGender}
-            options={GENDERS.map((g) => ({ id: g, label: t(`profile.gender.${g}`) }))} />
+          <>
+            <Chips label={t('profile.seeking')} values={draft.genders} onToggle={toggleGender}
+              options={GENDERS.map((g) => ({ id: g, label: t(`profile.gender.${g}`) }))} />
+            {!valid ? <Text variant="caption" style={{ color: c.danger }} accessibilityLiveRegion="polite">{t('preferences.gendersRequired')}</Text> : null}
+          </>
         ) : (
           <>
             <Text variant="caption" tone="textMuted">{t('preferences.genderLocked')}</Text>
@@ -141,38 +159,54 @@ export default function PreferencesScreen() {
           options={DISTANCE_STEPS.map((km) => ({ id: String(km), label: t('preferences.km', { km }) }))} />
       </Block>
 
-      {CRITERIA.includes('relationshipIntent' as MatchableField) ? (
-        <Block title={t('preferences.intentBlock')}>
-          <Text>{intent.mode === 'none' ? t('preferences.intentNone') : summary(t, 'relationshipIntent' as MatchableField, intent)}</Text>
-          <Button kind="secondary" label={t('preferences.change')} onPress={() => { setSavedKey(null); setEditing('relationshipIntent' as MatchableField); }} style={{ alignSelf: 'flex-start' }} />
-        </Block>
-      ) : null}
-
-      <Block title={t('preferences.languagesBlock')}>
-        <Text variant="caption" tone="textMuted">{t('preferences.languagesNote', { list: languages.map((l) => t(`lang.${l}`, { defaultValue: l })).join(', ') })}</Text>
-        <Button kind="ghost" label={t('preferences.editLanguages')} onPress={() => router.push('/profile/basics')} style={{ alignSelf: 'flex-start', paddingHorizontal: 0 }} />
-      </Block>
-
-      <View style={{ paddingHorizontal: space.xl, gap: space.xs, marginBottom: space.md }}>
-        <Text variant="heading" accessibilityRole="header">{t('preferences.criteria')}</Text>
-        <Text tone="textMuted">{t('preferences.criteriaIntro')}</Text>
-      </View>
-      <Section footnote={t('preferences.dealbreakersHint')}>
-        {CRITERIA.map((key, i) => {
-          const cr = criterionOf(draft, key);
-          return (
-            <Row key={key} first={i === 0} title={t(`jl.short.${key}`)} onPress={() => { setSavedKey(null); setEditing(key); }}
-              value={savedKey === key && !save.isPending ? `${summary(t, key, cr)} · ${t('preferences.saved')}` : summary(t, key, cr)}
-              trailing={cr.mode === 'dealbreaker' ? <Tag label={t('preferences.mode.dealbreaker')} strong /> : cr.mode === 'soft' ? <Tag label={t(`preferences.weight.${cr.weight}`)} /> : undefined} />
-          );
-        })}
+      <Heading title={t('preferences.criteria')} intro={t('preferences.criteriaIntro')} />
+      {life.length ? <Section title={t('jl.groups.future')}>{criterionRows(life)}</Section> : null}
+      {/* Only the criteria in use are listed; the others are one tap away (8 "Sans importance" rows were too long). */}
+      <Section title={t('jewishLife.sectionTitle')} footnote={t('preferences.dealbreakersHint')}>
+        {criterionRows(allCriteria ? jewish : activeJewish)}
+        {!allCriteria && activeJewish.length < jewish.length ? (
+          <Row first={!activeJewish.length} title={t(activeJewish.length ? 'preferences.moreCriteria' : 'preferences.addCriteria', { n: jewish.length - activeJewish.length })}
+            value={t('preferences.criteriaExamples')} onPress={() => setAllCriteria(true)} trailing={<Text tone="accent" variant="heading">＋</Text>} />
+        ) : null}
       </Section>
 
       {editing ? (
-        <CriterionSheet field={editing} initial={criterionOf(draft, editing)} onClose={() => setEditing(null)}
-          onDone={(cr) => saveCriterion(editing, cr)} />
+        <CriterionSheet field={editing} initial={criterionOf(draft, editing)} mine={me.jewishLife[editing]} onClose={() => setEditing(null)}
+          onDone={(cr) => saveCriterion(editing, cr)}
+          onAnswer={() => { const key = editing; setEditing(null); router.push({ pathname: '/profile/field/[key]', params: { key } }); }} />
       ) : null}
     </Screen>
+  );
+}
+
+function Heading({ title, intro }: { title: string; intro?: string }) {
+  return (
+    <View style={{ paddingHorizontal: space.xl, gap: space.xs, marginBottom: space.md, marginTop: space.sm }}>
+      <Text variant="heading" accessibilityRole="header">{title}</Text>
+      {intro ? <Text tone="textMuted">{intro}</Text> : null}
+    </View>
+  );
+}
+
+/** "Enregistré automatiquement" / "Enregistrement…" / failure with retry. */
+function SaveLine({ status, onRetry }: { status: 'idle' | 'saving' | 'saved' | 'error'; onRetry: () => void }) {
+  const { t } = useTranslation();
+  const { c } = useTheme();
+  if (status === 'error') {
+    return (
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md }} accessibilityLiveRegion="polite">
+        <Text variant="caption" style={{ color: c.danger, flex: 1 }}>{t('preferences.saveFailed')}</Text>
+        <Button kind="ghost" label={t('common.retry')} onPress={onRetry} />
+      </View>
+    );
+  }
+  return (
+    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }} accessibilityLiveRegion="polite">
+      {status === 'saved' ? <Icon name="check" size={14} color={c.accent} /> : null}
+      <Text variant="caption" tone={status === 'saved' ? 'accent' : 'textSubtle'}>
+        {t(status === 'saving' ? 'preferences.saving' : status === 'saved' ? 'preferences.savedAll' : 'preferences.autosave')}
+      </Text>
+    </View>
   );
 }
 
@@ -230,7 +264,9 @@ function Stepper({ label, value, min, max, onChange }: { label: string; value: n
   );
 }
 
-function CriterionSheet({ field, initial, onClose, onDone }: { field: MatchableField; initial: Criterion; onClose: () => void; onDone: (c: Criterion) => void }) {
+function CriterionSheet({ field, initial, mine, onClose, onDone, onAnswer }: {
+  field: MatchableField; initial: Criterion; mine?: SensitiveField; onClose: () => void; onDone: (c: Criterion) => void; onAnswer: () => void;
+}) {
   const { t } = useTranslation();
   const { c } = useTheme();
   const [cr, setCr] = useState<Criterion>(initial);
@@ -262,6 +298,12 @@ function CriterionSheet({ field, initial, onClose, onDone }: { field: MatchableF
           ) : <Text variant="caption" tone="textMuted">{t('preferences.dealbreakersHint')}</Text>}
         </View>
       ) : null}
+        {cr.mode !== 'none' && !(mine && storesData(mine) && mine.useForMatching) ? (
+          <View style={{ padding: space.lg, gap: space.sm, borderRadius: radius.md, backgroundColor: c.surfaceAlt }}>
+            <Text variant="caption" tone="textMuted">{t('preferences.yourAnswerHint')}</Text>
+            <Button kind="secondary" label={t('preferences.yourAnswer')} onPress={onAnswer} style={{ alignSelf: 'flex-start' }} />
+          </View>
+        ) : null}
       </ScrollView>
       {needsValues ? <Text variant="caption" style={{ color: c.danger }} accessibilityLiveRegion="polite">{t('preferences.pickOne')}</Text> : null}
       <Button label={t('common.save')} disabled={needsValues} onPress={() => onDone(cr)} />
