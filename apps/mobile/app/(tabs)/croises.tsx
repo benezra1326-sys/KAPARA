@@ -17,6 +17,7 @@ import { Button, columnsFor, DemoBadge, EmptyState, Icon, Screen, Text, useLayou
 import { DEMO_MODE } from '../../src/api/client';
 import { photoSource } from '../../src/demo/images';
 import { imageFade } from '../../src/ui/imageFade';
+import { ForYouSwitch } from '../../src/ui/ForYouSwitch';
 import { openPaywall, usePlan } from '../../src/premium/store';
 
 type Perm = 'unknown' | 'granted' | 'denied';
@@ -52,12 +53,14 @@ export default function Crossed() {
     if (await askPermission()) setCrossed.mutate(true);
   };
 
-  if (settings.isLoading) return <Screen title={t('crossed.title')} subtitle={t('crossed.subtitle')}><Loading /></Screen>;
+  if (settings.isLoading) return <Screen title={t('crossed.title')} subtitle={t('crossed.subtitle')}>
+        <View style={{ paddingHorizontal: space.xl, marginBottom: space.lg }}><ForYouSwitch active="crossed" /></View><Loading /></Screen>;
   if (settings.isError) return <Screen title={t('crossed.title')}><EmptyState title={t('common.offline')} action={{ label: t('common.retry'), onPress: () => void settings.refetch() }} /></Screen>;
 
   if (!enabled) {
     return (
       <Screen title={t('crossed.title')} subtitle={t('crossed.subtitle')}>
+        <View style={{ paddingHorizontal: space.xl, marginBottom: space.lg }}><ForYouSwitch active="crossed" /></View>
         <DemoNotice />
         <StateLine on={false} />
         <View style={{ marginHorizontal: space.lg, gap: space.lg }}>
@@ -79,6 +82,7 @@ export default function Crossed() {
   if (perm === 'denied') {
     return (
       <Screen title={t('crossed.title')} subtitle={t('crossed.subtitle')}>
+        <View style={{ paddingHorizontal: space.xl, marginBottom: space.lg }}><ForYouSwitch active="crossed" /></View>
         <View style={{ marginHorizontal: space.lg, gap: space.lg }}><PermissionDenied /></View>
         <Footer />
       </Screen>
@@ -111,6 +115,7 @@ function CrossedList() {
   return (
     <Screen title={t('crossed.title')} subtitle={t('crossed.subtitle')} width="wide"
       refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => void q.refetch()} tintColor={c.accent} />}>
+      <View style={{ paddingHorizontal: space.xl, marginBottom: space.lg }}><ForYouSwitch active="crossed" /></View>
       <DemoNotice />
       <StateLine on />
       {q.isLoading || plan.isLoading ? <Loading /> : q.isError ? (

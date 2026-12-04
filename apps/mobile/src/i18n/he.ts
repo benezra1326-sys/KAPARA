@@ -308,6 +308,15 @@ const he: Catalog<typeof fr> = {
     messages: 'הודעות',
     me: 'אני',
   },
+  story: {
+    selection: 'הבחירה',
+    pageOf: 'עמוד {{current}} מתוך {{total}}',
+    hint: 'הקישו בצד ימין להמשך, בצד שמאל כדי לחזור. החליקו ימינה כדי לאהוב, שמאלה כדי לדלג.',
+    like: 'אהבתי',
+    likeA11y: 'אהבתי את {{name}}',
+    about: 'בכמה מילים',
+    switchA11y: 'הבחירה היומית או הצטלבויות',
+  },
   common: {
     demoBadge: 'פרופיל לדוגמה',
     demoShort: 'הדגמה',

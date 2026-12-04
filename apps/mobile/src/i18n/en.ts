@@ -43,6 +43,15 @@ const en: DeepPartial<typeof fr> = {
     messages: 'Messages',
     me: 'Me',
   },
+  story: {
+    selection: 'Selection',
+    pageOf: 'page {{current}} of {{total}}',
+    hint: 'Tap right for more, left to go back. Swipe right to like, left to pass.',
+    like: 'Like',
+    likeA11y: 'Like {{name}}',
+    about: 'In a few words',
+    switchA11y: 'Today’s selection or Crossed paths',
+  },
   common: {
     demoBadge: 'Demo profile',
     demoShort: 'Demo',

@@ -31,7 +31,7 @@ export default function Messages() {
   const talking = all.filter((c) => c.lastMessage);
 
   return (
-    <Screen title={t('messages.title')} subtitle={t('messages.subtitle')}
+    <Screen title={t('messages.title')}
       refreshControl={<RefreshControl refreshing={q.isRefetching} onRefresh={() => { void q.refetch(); void inbox.refetch(); }} tintColor={c.accent} />}>
       <DemoNotice real />
       {noticed > 0 ? (
@@ -89,7 +89,6 @@ export default function Messages() {
           ) : null}
         </View>
       )}
-      <Text variant="caption" tone="textSubtle" style={{ textAlign: 'center', marginTop: space.xl, paddingHorizontal: space.xxl }}>{t('messages.noReceipts')}</Text>
     </Screen>
   );
 }

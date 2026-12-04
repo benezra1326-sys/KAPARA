@@ -1,8 +1,8 @@
 import { Redirect, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useState, type ReactNode } from 'react';
 import { ScrollView, View, type ViewStyle } from 'react-native';
+import { Image } from 'expo-image';
 import { LinearGradient } from 'expo-linear-gradient';
-import Svg, { Circle, Defs, RadialGradient, Stop } from 'react-native-svg';
 import Animated, { Easing, useAnimatedStyle, useReducedMotion, useSharedValue, withDelay, withTiming } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
@@ -128,41 +128,31 @@ export default function Welcome() {
     );
   }
 
-  // Phone and tablet: « Éclat ». The screen warms from candlelight to garnet;
-  // the name glows at the top, the choices sit at thumb reach.
+  // Phone and tablet: « Plein cadre ». A photo takes the whole screen like a cover;
+  // the name, the promise and the two choices sit at the bottom, at thumb reach.
   return (
     <View style={{ flex: 1, backgroundColor: palette.wine0 }}>
-      <LinearGradient colors={['#FFDDB0', palette.amber, '#B33A4F', '#3A0F1C']} locations={[0, 0.3, 0.64, 1]}
+      <Image source={WELCOME_PHOTO} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} contentFit="cover" contentPosition="top"
+        accessible={false} transition={300} />
+      <LinearGradient colors={['rgba(26,13,17,0.35)', 'rgba(26,13,17,0)', 'rgba(26,13,17,0.55)', 'rgba(26,13,17,0.94)']} locations={[0, 0.2, 0.5, 0.86]}
         style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0 }} pointerEvents="none" />
       <ScrollView style={{ flex: 1 }} contentContainerStyle={{ flexGrow: 1 }}>
-        <View style={{ flexGrow: 1, width: '100%', maxWidth: isPhone ? 440 : 520, alignSelf: 'center',
-          paddingTop: insets.top + space.xxl, paddingBottom: insets.bottom + space.lg, paddingHorizontal: space.xl }}>
-          <View style={{ alignItems: 'center' }}>
-            <Halo />
-            <Reveal rise={8} style={{ marginTop: -170 }}><Wordmark size={46} header ground="light" /></Reveal>
-            <Reveal delay={160} style={{ marginTop: space.sm }}>
-              <Text variant="label" style={{ color: '#5A1A2A', textAlign: 'center', fontSize: 16 }}>{t('entry.meaning')}</Text>
-            </Reveal>
-          </View>
-          <View style={{ flexGrow: 1, justifyContent: 'flex-end', gap: space.lg, paddingTop: space.xxl }}>
-            <Reveal delay={300}>
-              <Text variant="title" style={{ color: palette.cream, textAlign: 'center', fontSize: 28, lineHeight: 34 }}>{tagline}</Text>
-            </Reveal>
-            <Reveal delay={400}>
-              <Text style={{ color: 'rgba(255,246,236,0.86)', textAlign: 'center' }}>{t('entry.launch')}</Text>
-            </Reveal>
-            <Reveal delay={520} style={{ gap: space.sm, alignSelf: 'stretch', marginTop: space.md }}>
-              <Button kind="onColor" label={t('entry.create')} onPress={() => setIntent('create')} />
-              <Button kind="onColorGhost" label={t('entry.haveAccount')} onPress={() => setIntent('signin')} />
-              <Text variant="caption" style={{ color: 'rgba(255,246,236,0.78)', textAlign: 'center', marginTop: space.xs }}>
-                {t('entry.privacy')}{DEMO_MODE && !CLOUD ? `\n${t('signin.demoNotice')}` : ''}
-              </Text>
-              <EnvBadge />
-            </Reveal>
-          </View>
-          <Reveal delay={640} style={{ marginTop: space.xxl, padding: space.lg, borderRadius: radius.xl, backgroundColor: c.bg, gap: space.sm }}>
-            <MeetWays />
-            <Text variant="caption" tone="textSubtle" style={{ textAlign: 'center' }}>{t('entry.previewHint')}</Text>
+        <View style={{ flexGrow: 1, justifyContent: 'flex-end', width: '100%', maxWidth: isPhone ? 440 : 520, alignSelf: 'center',
+          paddingTop: insets.top + space.xxl, paddingBottom: insets.bottom + space.lg, paddingHorizontal: space.xl, gap: space.md }}>
+          <Reveal rise={8}><Wordmark size={40} header ground="dark" /></Reveal>
+          <Reveal delay={160}>
+            <Text variant="title" style={{ color: palette.cream, fontSize: 30, lineHeight: 36 }}>{tagline}</Text>
+          </Reveal>
+          <Reveal delay={260}>
+            <Text style={{ color: 'rgba(255,246,236,0.86)' }}>{t('entry.launch')}</Text>
+          </Reveal>
+          <Reveal delay={380} style={{ gap: space.sm, alignSelf: 'stretch', marginTop: space.md }}>
+            <Button kind="onColor" label={t('entry.create')} onPress={() => setIntent('create')} />
+            <Button kind="onColorGhost" label={t('entry.haveAccount')} onPress={() => setIntent('signin')} />
+            <Text variant="caption" style={{ color: 'rgba(255,246,236,0.74)', textAlign: 'center', marginTop: space.xs }}>
+              {t('entry.privacy')}{DEMO_MODE && !CLOUD ? `\n${t('signin.demoNotice')}` : ''}
+            </Text>
+            <EnvBadge />
           </Reveal>
         </View>
         {sheet}
@@ -171,18 +161,6 @@ export default function Welcome() {
   );
 }
 
-/** The glow behind the name: a soft disc of candlelight (drawn, so it is the same on every platform). */
-function Halo() {
-  return (
-    <Svg width={300} height={260} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-      <Defs>
-        <RadialGradient id="welcomeHalo" cx="50%" cy="50%" r="50%">
-          <Stop offset="0" stopColor="#FFF6E6" stopOpacity={1} />
-          <Stop offset="0.4" stopColor="#FFECCE" stopOpacity={0.7} />
-          <Stop offset="1" stopColor="#FFECCE" stopOpacity={0} />
-        </RadialGradient>
-      </Defs>
-      <Circle cx={150} cy={130} r={130} fill="url(#welcomeHalo)" />
-    </Svg>
-  );
-}
+/** Welcome cover: a generated portrait (no real member is ever shown here). */
+const WELCOME_PHOTO = require('../../assets/demo/portraits/yael.jpg');
+
