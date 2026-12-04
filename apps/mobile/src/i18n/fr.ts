@@ -1762,8 +1762,9 @@ export default {
       '6m': 'Choisir {{plan}} · {{price}} pour 6 mois',
     },
     founder: {
-      offer: 'Prix fondateur : les {{count}} premiers abonnés gardent ce prix à vie. Encore {{left}} places.',
-      yours: 'Prix fondateur : votre prix est gardé à vie.',
+      offer: 'Prix fondateur : −{{discount}} % à vie pour les {{count}} premiers abonnés. Encore {{left}} places.',
+      yours: 'Prix fondateur : −50 %, gardé à vie.',
+      was: 'au lieu de {{price}}',
     },
     earn: {
       overline: 'Offert, sans payer',
