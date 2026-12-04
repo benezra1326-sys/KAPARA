@@ -12,7 +12,7 @@ import { AppNav, useLayout } from '../../src/ui';
 
 export const unstable_settings = { initialRouteName: 'index' };
 
-/** Three universes up front (Croisés · Pour toi · Live), then messages and me. */
+/** Four tabs: Pour toi (with Croisés inside), Live, Messages, Moi. */
 export default function TabsLayout() {
   const { c } = useTheme();
   const { t } = useTranslation();
@@ -45,11 +45,12 @@ export default function TabsLayout() {
         sceneStyle: { backgroundColor: c.bg },
       }}
     >
-      <Tabs.Screen name="croises" options={{ title: t('tabs.crossed') }} />
       <Tabs.Screen name="index" options={{ title: t('tabs.forYou') }} />
       <Tabs.Screen name="live" options={{ title: t('tabs.live') }} />
       <Tabs.Screen name="messages" options={{ title: t('tabs.messages') }} />
       <Tabs.Screen name="moi" options={{ title: t('tabs.me') }} />
+      {/* Reached from « Pour toi » (Sélection · Croisés); no tab of its own. */}
+      <Tabs.Screen name="croises" options={{ title: t('tabs.crossed') }} />
     </Tabs>
   );
 }

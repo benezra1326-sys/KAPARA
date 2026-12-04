@@ -1,6 +1,9 @@
 import type { ComponentProps } from 'react';
 import type { Tabs } from 'expo-router';
-import { Pressable, View } from 'react-native';
+import { BlurView } from 'expo-blur';
+import { useEffect, useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { fonts, hitSlop, layout, palette, radius, shadow, space } from '@kapara/design';
@@ -15,14 +18,19 @@ import { Text } from './Text';
 
 type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
 
+/** Croisés lives inside « Pour toi » (Sélection · Croisés): no tab of its own. */
+const HIDDEN = new Set(['croises']);
+/** Height the floating phone bar takes at the bottom of the screen. */
+export const phoneNavSpace = (bottomInset: number) => space.sm + 62 + Math.max(bottomInset, space.md);
+
 /** Tab route name → icon. */
 export const TAB_ICONS: Record<string, IconName> = { croises: 'crossed', index: 'forYou', live: 'live', messages: 'messages', moi: 'me' };
 
 /**
- * Main navigation. Phone: a floating dark pill above the safe area, icons
- * only (each tab keeps its name for screen readers), the open tab lit by a
- * cream disc. Tablet: a bar with labels beside icons, centred. Desktop: a
- * sidebar with the wordmark, so pages keep a readable width.
+ * Main navigation, four tabs. Phone: a light floating bar with icons and
+ * labels; on « Pour toi » it turns to frosted glass over the photo. A small
+ * amber line springs to the open tab. Tablet: a bar with labels beside
+ * icons, centred. Desktop: a sidebar with the wordmark.
  */
 export function AppNav({ state, descriptors, emitter, navigateToTab }: TabBarProps) {
   const { c, dark } = useTheme();
@@ -33,32 +41,36 @@ export function AppNav({ state, descriptors, emitter, navigateToTab }: TabBarPro
   const phone = bp === 'phone';
   const hasNew = useHasNew();
 
-  const items = state.routes.map((route, index) => {
+  const current = state.routes[state.index]?.name;
+  const visible = state.routes.filter((r) => !HIDDEN.has(r.name));
+  const openName = current && HIDDEN.has(current) ? 'index' : current;
+  const onPhoto = phone && current === 'index';
+  const openIndex = Math.max(0, visible.findIndex((r) => r.name === openName));
+  const items = visible.map((route) => {
     const { options } = descriptors[route.key]!;
     const label = typeof options.title === 'string' ? options.title : route.name;
-    const focused = state.index === index;
+    const focused = route.name === openName;
     const onPress = () => {
       const e = emitter.emit({ type: 'tabPress', target: route.key, canPreventDefault: true });
-      if (!focused && !e.defaultPrevented) navigateToTab(route.key);
+      if (current !== route.name && !e.defaultPrevented) navigateToTab(route.key);
     };
-    const color = phone ? (focused ? palette.ink : 'rgba(255,246,236,0.62)') : focused ? c.accent : c.textSubtle;
+    const color = onPhoto ? (focused ? palette.cream : 'rgba(255,246,236,0.74)') : focused ? c.accent : c.textSubtle;
     // A small dot: something new in Messages (a match, a message, a like). Never a number, never pressure.
     const dot = route.name === 'messages' && hasNew;
     const a11y = dot ? `${label}, ${t('nav.newBadge')}` : label;
     const icon = (
       <View>
         <Icon name={TAB_ICONS[route.name] ?? 'sparkle'} size={sidebar ? 22 : 21} color={color} filled={focused} />
-        {dot ? <View style={{ position: 'absolute', top: -2, right: -4, width: 9, height: 9, borderRadius: 5, backgroundColor: phone ? palette.amber : c.accent,
-          borderWidth: 1.5, borderColor: phone ? (focused ? palette.cream : dark ? palette.wine2 : palette.ink) : c.bg }} /> : null}
+        {dot ? <View style={{ position: 'absolute', top: -2, right: -4, width: 9, height: 9, borderRadius: 5, backgroundColor: onPhoto ? palette.amber : c.accent,
+          borderWidth: 1.5, borderColor: onPhoto ? 'transparent' : phone ? c.surface : c.bg }} /> : null}
       </View>
     );
     if (phone) {
       return (
         <Pressable key={route.key} onPress={onPress} accessibilityRole="tab" accessibilityState={{ selected: focused }} accessibilityLabel={a11y}
-          style={({ pressed }) => ({ flex: 1, height: 58, alignItems: 'center', justifyContent: 'center', opacity: pressed ? 0.75 : 1 })}>
-          <View style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: focused ? palette.cream : 'transparent' }}>
-            {icon}
-          </View>
+          style={({ pressed }) => ({ flex: 1, height: 62, alignItems: 'center', justifyContent: 'center', gap: 2, transform: [{ scale: pressed ? 0.94 : 1 }] })}>
+          {icon}
+          <Text numberOfLines={1} maxFontSizeMultiplier={1.2} style={{ color, fontFamily: focused ? fonts.bodySemibold : fonts.bodyMedium, fontSize: 11, lineHeight: 14 }}>{label}</Text>
         </Pressable>
       );
     }
@@ -93,9 +105,13 @@ export function AppNav({ state, descriptors, emitter, navigateToTab }: TabBarPro
   }
   if (phone) {
     return (
-      <View style={{ backgroundColor: c.bg, paddingHorizontal: space.lg, paddingTop: space.sm, paddingBottom: Math.max(insets.bottom, space.md) }}>
-        <View accessibilityRole="tablist" style={[{ flexDirection: 'row', borderRadius: 34, paddingHorizontal: space.sm,
-          backgroundColor: dark ? palette.wine2 : 'rgba(42,20,24,0.94)', borderWidth: dark ? 1 : 0, borderColor: c.border }, shadow.float]}>
+      <View style={onPhoto ? { position: 'absolute', left: 0, right: 0, bottom: 0, paddingHorizontal: space.lg, paddingTop: space.sm, paddingBottom: Math.max(insets.bottom, space.md) }
+        : { backgroundColor: c.bg, paddingHorizontal: space.lg, paddingTop: space.sm, paddingBottom: Math.max(insets.bottom, space.md) }}>
+        <View accessibilityRole="tablist" style={[{ flexDirection: 'row', height: 62, borderRadius: 31, paddingHorizontal: space.xs, overflow: 'hidden', borderWidth: 1,
+          borderColor: onPhoto ? 'rgba(255,246,236,0.3)' : c.border, backgroundColor: onPhoto ? 'rgba(255,246,236,0.14)' : dark ? palette.wine1 : 'rgba(255,255,255,0.94)' },
+          onPhoto ? null : shadow.card]}>
+          {onPhoto ? <BlurView intensity={28} tint="dark" style={StyleSheet.absoluteFill} /> : null}
+          <Marker index={openIndex} count={visible.length} />
           {items}
         </View>
       </View>
@@ -104,6 +120,24 @@ export function AppNav({ state, descriptors, emitter, navigateToTab }: TabBarPro
   return (
     <View style={{ backgroundColor: c.bg, borderTopWidth: 1, borderTopColor: c.border, paddingBottom: insets.bottom }}>
       <View accessibilityRole="tablist" style={{ flexDirection: 'row', width: '100%', maxWidth: bp === 'tablet' ? 720 : undefined, alignSelf: 'center' }}>{items}</View>
+    </View>
+  );
+}
+
+/** The small amber line under the open tab; it springs from one tab to the next. */
+function Marker({ index, count }: { index: number; count: number }) {
+  const reduce = useReducedMotion();
+  const [w, setW] = useState(0);
+  const x = useSharedValue(-100);
+  useEffect(() => {
+    if (!w) return;
+    const to = (w / count) * (index + 0.5) - 9;
+    x.value = reduce || x.value < 0 ? to : withSpring(to, { damping: 18, stiffness: 260 });
+  }, [index, count, w]); // eslint-disable-line react-hooks/exhaustive-deps
+  const style = useAnimatedStyle(() => ({ transform: [{ translateX: x.value }] }));
+  return (
+    <View pointerEvents="none" style={[StyleSheet.absoluteFill, { marginHorizontal: space.xs }]} onLayout={(e) => setW(e.nativeEvent.layout.width)}>
+      <Animated.View style={[{ position: 'absolute', bottom: 5, width: 18, height: 3, borderRadius: 2, backgroundColor: palette.amber }, style]} />
     </View>
   );
 }

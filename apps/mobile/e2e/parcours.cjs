@@ -106,26 +106,33 @@ async function run(base, scheme) {
   await click('Continuer'); await check('inscription-fin'); await click('Découvrir ma sélection');
   // Pour toi.
   await check('pour-toi');
-  await click('Réagir'); await check('pour-toi-reagir'); await p.keyboard.press('Escape');
-  await p.goto(`${base}/`); await p.waitForTimeout(1200);
-  // Aimer une photo en un geste : double-tap sur la photo principale, sans écran intermédiaire,
-  // puis « Ajouter un mot ? » (facultatif) sous la page.
-  last = 'double-tap sur la photo';
-  await p.getByRole('button', { name: 'Aimer cette photo' }).first().waitFor({ timeout: 8000 });
-  const hero = p.getByRole('button', { name: 'Aimer cette photo' }).first();
-  const box = await hero.boundingBox();
-  await p.mouse.dblclick(box.x - 120, box.y - 120);
+  // « Récit » : toucher à droite = page suivante (photo et réponse), rien ne défile tout seul.
+  last = 'page suivante du récit';
+  const vw = p.viewportSize();
+  await p.mouse.click(vw.width * 0.8, vw.height * 0.45); await p.waitForTimeout(700); await check('pour-toi-page-2');
+  await p.mouse.click(vw.width * 0.15, vw.height * 0.45); await p.waitForTimeout(500);
+  // Glisser à moitié puis lâcher : la carte suit le doigt, montre « Pas pour moi », puis revient.
+  last = 'glisser la carte';
+  await p.mouse.move(vw.width * 0.6, vw.height * 0.45); await p.mouse.down();
+  for (let k = 1; k <= 8; k++) { await p.mouse.move(vw.width * 0.6 - k * 12, vw.height * 0.45); await p.waitForTimeout(30); }
+  await shot('pour-toi-glisser'); await p.mouse.up(); await p.waitForTimeout(900);
+  // Aimer en un toucher (bouton cœur), puis « Ajouter un mot ? » facultatif.
+  last = 'bouton J’aime';
+  await p.getByRole('button', { name: /^J’aime / }).first().click();
   await p.waitForTimeout(250); await shot('pour-toi-coeur');
   await T('Ajouter un mot ?').waitFor({ timeout: 6000 }); await check('pour-toi-aime');
   await click('Ajouter un mot ?');
   await p.locator('textarea:visible').last().fill('Superbe lumière sur cette photo.'); await check('pour-toi-un-mot');
   await click('Envoyer mon mot'); await T('Votre mot est parti avec votre j’aime.').waitFor({ timeout: 6000 }); await check('pour-toi-mot-envoye');
-  // Aimer une réponse : un seul toucher sur son cœur, aucune fenêtre à valider.
-  last = 'cœur d’une réponse';
-  await p.getByRole('button', { name: /^Aimer « / }).first().click();
-  await p.getByText(/^Vous aimez la réponse /).first().waitFor({ timeout: 6000 }); await check('pour-toi-reponse-aimee');
-  await p.goto(`${base}/`); await p.waitForTimeout(1200);
-  await click('Pas pour moi'); await check('pour-toi-pas-pour-moi');
+  // Aimer en faisant glisser la carte vers la droite, d'un geste franc.
+  last = 'glisser pour aimer';
+  await p.goto(`${base}/`); await p.waitForTimeout(1500);
+  await p.mouse.move(vw.width * 0.3, vw.height * 0.45); await p.mouse.down();
+  for (let k = 1; k <= 10; k++) { await p.mouse.move(vw.width * 0.3 + k * 26, vw.height * 0.45); await p.waitForTimeout(12); }
+  await p.mouse.up();
+  await T('Ajouter un mot ?').waitFor({ timeout: 6000 }); await check('pour-toi-glisse-aime');
+  await p.goto(`${base}/`); await p.waitForTimeout(1500);
+  last = 'Pas pour moi'; await p.getByRole('button', { name: 'Pas pour moi' }).first().click(); await p.waitForTimeout(1200); await check('pour-toi-pas-pour-moi');
   // Onglets.
   for (const [tab, name] of [['Croisés', 'croises'], ['Live', 'live'], ['Messages', 'messages'], ['Moi', 'moi']]) {
     await p.getByRole('tab', { name: tab }).or(T(tab)).first().click(); await check(name);

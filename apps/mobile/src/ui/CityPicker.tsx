@@ -90,20 +90,24 @@ export function CitySheet({ visible, onClose, mode = 'browse' }: { visible: bool
 }
 
 /** "PARIS ⌄": which city "Pour toi" shows; opens the browse sheet. */
-export function CityButton() {
+export function CityButton({ onPhoto }: { onPhoto?: boolean } = {}) {
   const { t } = useTranslation();
   const { c } = useTheme();
   const { code, elsewhere } = useBrowseRegion();
   const city = cityOf(code);
+  // Over a photo (« Pour toi »): cream on a light veil.
+  const ink = onPhoto ? '#FFF6EC' : elsewhere ? c.accent : c.text;
   const [open, setOpen] = useState(false);
   return (
     <>
       <Pressable onPress={() => setOpen(true)} accessibilityRole="button" accessibilityLabel={t('city.change', { city })} hitSlop={6}
         style={({ pressed }) => ({ minHeight: 36, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: space.md,
-          borderRadius: radius.pill, borderWidth: 1, borderColor: elsewhere ? c.accent : c.border, backgroundColor: elsewhere ? c.accentSoft : 'transparent', opacity: pressed ? 0.6 : 1 })}>
-        <Icon name="pin" size={14} color={elsewhere ? c.accent : c.text} />
-        <Text variant="overline" style={{ color: elsewhere ? c.accent : c.text }}>{city}</Text>
-        <View style={{ transform: [{ rotate: '90deg' }] }}><Icon name="chevron" size={12} color={c.textMuted} /></View>
+          borderRadius: radius.pill, borderWidth: 1,
+          borderColor: onPhoto ? 'rgba(255,246,236,0.42)' : elsewhere ? c.accent : c.border,
+          backgroundColor: onPhoto ? 'rgba(42,20,24,0.28)' : elsewhere ? c.accentSoft : 'transparent', opacity: pressed ? 0.6 : 1 })}>
+        <Icon name="pin" size={14} color={ink} />
+        <Text variant="overline" style={{ color: ink }}>{city}</Text>
+        <View style={{ transform: [{ rotate: '90deg' }] }}><Icon name="chevron" size={12} color={onPhoto ? ink : c.textMuted} /></View>
       </Pressable>
       <CitySheet visible={open} onClose={() => setOpen(false)} />
     </>
