@@ -20,7 +20,9 @@ type Signal =
   | { t: 'offer'; sdp: string }
   | { t: 'answer'; sdp: string }
   | { t: 'ice'; c: RTCIceCandidateInit }
-  | { t: 'cam'; on: boolean };
+  | { t: 'cam'; on: boolean }
+  /** My own phone detected sexual content on my camera and cut it. */
+  | { t: 'guard' };
 
 export interface RtcView {
   status: 'connecting' | 'connected' | 'failed';
@@ -31,6 +33,10 @@ export interface RtcView {
   remote: MediaStream | null;
   /** The other person's camera is on and sending. */
   peerCamera: boolean;
+  /** My camera was cut for the rest of the call (sexual content detected on my phone). */
+  selfBlocked: boolean;
+  /** The other person's phone detected sexual content on their camera: their video stays hidden. */
+  peerFlagged: boolean;
 }
 
 function iceServers(): RTCIceServer[] {
@@ -48,6 +54,8 @@ export class RtcSession {
   private mic: MediaStreamTrack | null = null;
   private cam: MediaStreamTrack | null = null;
   private wantCamera = false;
+  private blocked = false;
+  private paused = false;
   private front = true;
   private micOn = true;
   private remoteSet = false;
@@ -59,7 +67,7 @@ export class RtcSession {
   private closed = false;
   private camBusy: Promise<void> = Promise.resolve();
   private readonly listeners = new Set<() => void>();
-  view: RtcView = { status: 'connecting', issue: null, local: null, remote: null, peerCamera: false };
+  view: RtcView = { status: 'connecting', issue: null, local: null, remote: null, peerCamera: false, selfBlocked: false, peerFlagged: false };
 
   constructor(readonly callId: string, private readonly initiator: boolean, private readonly onFailed: () => void) {}
 
@@ -92,7 +100,7 @@ export class RtcSession {
       clearTimeout(this.failTimer);
       if (s === 'connected') {
         this.patch({ status: 'connected', issue: this.view.issue === 'connect_failed' ? null : this.view.issue });
-        void this.send({ t: 'cam', on: !!this.cam }); // in case the first one was sent too early
+        void this.send({ t: 'cam', on: !!this.cam && !this.paused }); // in case the first one was sent too early
       }
       else if (s === 'failed') this.fail();
       // A short network drop can recover by itself; past 12 s, the call is over.
@@ -126,9 +134,40 @@ export class RtcSession {
 
   /** On only when the call is in video and I chose it. Off = the camera is released. */
   setCamera(on: boolean, front = true) {
+    if (this.blocked) on = false;
     const changed = on !== this.wantCamera || (on && front !== this.front);
     this.wantCamera = on; this.front = front;
     if (changed) this.camBusy = this.camBusy.then(() => this.applyCamera());
+  }
+
+  /**
+   * A doubtful image on my camera: stop sending it right away (my own preview
+   * keeps running so the check can continue), resume once it is clean again.
+   */
+  setOutgoingPaused(paused: boolean) {
+    if (this.blocked || this.closed || paused === this.paused) return;
+    this.paused = paused;
+    const sender = this.videoSender();
+    void sender?.replaceTrack(paused ? null : this.cam).catch(() => undefined);
+    void this.send({ t: 'cam', on: !paused && !!this.cam });
+  }
+
+  /**
+   * Sexual content seen on my own camera: the camera is released at once and
+   * cannot be turned back on during this call. The other person is told, so
+   * their screen stays covered even before their own phone sees anything.
+   */
+  blockCamera() {
+    if (this.blocked || this.closed) return;
+    this.blocked = true;
+    this.wantCamera = false;
+    // Immediate: stop sending before anything else (the queue may be busy).
+    const sender = this.videoSender();
+    void sender?.replaceTrack(null).catch(() => undefined);
+    this.cam?.stop();
+    this.patch({ selfBlocked: true, local: null, issue: 'camera_blocked' });
+    void this.send({ t: 'guard' });
+    this.camBusy = this.camBusy.then(() => this.applyCamera());
   }
 
   close() {
@@ -167,11 +206,11 @@ export class RtcSession {
       this.cam?.stop();
       const track = (await this.p.getUserMedia({ video: { facingMode: this.front ? 'user' : 'environment', width: { ideal: 720 }, height: { ideal: 1280 } } })).getVideoTracks()[0];
       if (!track) throw new Error('no_camera');
-      if (this.closed || !this.wantCamera) { track.stop(); return; }
+      if (this.closed || !this.wantCamera || this.blocked) { track.stop(); return; }
       this.cam = track;
-      await sender.replaceTrack(track);
+      await sender.replaceTrack(this.paused ? null : track);
       this.patch({ local: new this.p.MediaStream([track]), issue: this.view.issue === 'camera_denied' ? null : this.view.issue });
-      void this.send({ t: 'cam', on: true });
+      void this.send({ t: 'cam', on: !this.paused });
     } catch {
       this.patch({ issue: 'camera_denied', local: null });
       void this.send({ t: 'cam', on: false });
@@ -218,6 +257,9 @@ export class RtcSession {
         case 'cam':
           this.patch({ peerCamera: s.on });
           return;
+        case 'guard':
+          this.patch({ peerFlagged: true });
+          return;
       }
     } catch {
       this.fail();
@@ -243,3 +285,13 @@ export const rtcSessions = {
   set(s: RtcSession | null) { active = s; watchers.forEach((w) => w()); },
   subscribe(w: () => void) { watchers.add(w); return () => { watchers.delete(w); }; },
 };
+
+/**
+ * Tells the server that sexual content was detected during this call (no image
+ * is sent: only the fact). `self`: on my own camera; `peer`: on the other person's.
+ * The server records it for the team and, if it repeats, puts the profile on hold
+ * until a person from the team reviews it.
+ */
+export async function flagCall(callId: string, who: 'self' | 'peer') {
+  await sb.rpc('call_guard_flag', { call_id: callId, who }).then(() => undefined, () => undefined);
+}

@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import type { TFunction } from 'i18next';
 import { CallReportReason, type CallSnapshot } from '@kapara/shared';
+import { APP } from '@kapara/config';
 import { palette, radius, space } from '@kapara/design';
 import { CallMedia } from '../../src/live/CallMedia';
 import { Icon, type IconName } from '../../src/live/icons';
@@ -46,6 +47,8 @@ export default function CallScreen() {
   const call = s.call;
   const back = useCallback(() => { store.clearEnded(); router.canGoBack() ? router.back() : router.replace('/live'); }, [router, store]);
 
+  // Sexual content detected on my camera: it stays off for the rest of the call.
+  useEffect(() => { if (issue === 'camera_blocked') setCameraOn(false); }, [issue]);
   // A new video round always starts with my camera on (I just accepted it).
   useEffect(() => { if (call?.state === 'video_on') setCameraOn(true); }, [call?.state]);
   // As soon as the call stops (I hang up, the other person hangs up, or nobody took it),
@@ -171,7 +174,7 @@ export default function CallScreen() {
       {issue ? (
         <Animated.View entering={FadeInDown} exiting={FadeOut} style={{ position: 'absolute', left: space.lg, right: space.lg, bottom: insets.bottom + 210,
           padding: space.lg, borderRadius: radius.md, backgroundColor: 'rgba(20,17,24,0.92)', borderWidth: 1, borderColor: GLASS, gap: space.sm }} accessibilityRole="alert">
-          <Text variant="caption" style={{ color: INK }}>{t(`call.issues.${issue}`)}</Text>
+          <Text variant="caption" style={{ color: INK }}>{t(`call.issues.${issue}`, { app: APP.name })}</Text>
           {issue === 'mic_denied' || issue === 'camera_denied' ? (
             <Pressable onPress={() => void Linking.openSettings()} accessibilityRole="button" hitSlop={8}>
               <Text variant="label" style={{ color: palette.grenatRose }}>{t('call.openSettings')}</Text>
