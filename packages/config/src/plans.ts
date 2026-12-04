@@ -112,6 +112,13 @@ export const GIFT_DAYS = 7;
 export const FOUNDER_SEATS = 1000;
 export const FOUNDER_GRID = 'launch-2026';
 
+/**
+ * Founder price (Avishay, 04/12): the first FOUNDER_SEATS subscribers pay
+ * half price, for life. Rounded down to the cent (23,99 → 11,99).
+ */
+export const FOUNDER_DISCOUNT = 50;
+export const founderPrice = (price: number) => Math.floor((Math.round(price * 100) * (100 - FOUNDER_DISCOUNT)) / 100) / 100;
+
 /** Total charged for a commitment, rounded to the cent. */
 export const total = (plan: Exclude<PlanId, 'free'>, months: Months) => Math.round(PRICES[plan][months] * months * 100) / 100;
 

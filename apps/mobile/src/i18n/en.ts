@@ -1760,8 +1760,9 @@ const en: DeepPartial<typeof fr> = {
       '6m': 'Choose {{plan}} · {{price}} for 6 months',
     },
     founder: {
-      offer: 'Founder price: the first {{count}} subscribers keep this price for life. {{left}} places left.',
-      yours: 'Founder price: your price is kept for life.',
+      offer: 'Founder price: −{{discount}}% for life for the first {{count}} subscribers. {{left}} places left.',
+      yours: 'Founder price: −50%, kept for life.',
+      was: 'instead of {{price}}',
     },
     earn: {
       overline: 'Free, no payment',

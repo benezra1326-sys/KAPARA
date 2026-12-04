@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { canFilterLive, isQuotaError, LIMITS, planFor, PRICES, remaining, saving, total } from '../premium/plans';
+import { canFilterLive, founderPrice, isQuotaError, LIMITS, planFor, PRICES, remaining, saving, total } from '../premium/plans';
 import { CREDIT_PACKS, creditSaving, DIRECT_MESSAGE_COST, directIncluded, isNoCreditError } from '@kapara/config';
 
 test('free plan: 30 reactions a day, then nothing left; Live never capped', () => {
@@ -80,5 +80,9 @@ test('Hinge-style lengths: one week, one, three, six months, cheaper per month t
   }
   assert.equal(termPrice('plus', '1m'), 23.99);
   assert.equal(termPrice('plus', '1w'), 9.99);
+  // Founder price: half, rounded down to the cent (Avishay, 04/12).
+  assert.equal(founderPrice(23.99), 11.99);
+  assert.equal(founderPrice(9.99), 4.99);
+  assert.equal(founderPrice(44.99), 22.49);
   assert.equal(termPrice('cercle', '3m'), 98.97);
 });

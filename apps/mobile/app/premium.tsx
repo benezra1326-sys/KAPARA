@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTranslation } from 'react-i18next';
 import { APP, FOUNDER_SEATS, ROSE_PACKS } from '@kapara/config';
 import { fonts, hitSlop, radius, shadow, space } from '@kapara/design';
-import { LIMITS, TERMS, termMonthly, termPrice, termSaving, type PlanId, type Term } from '../src/premium/plans';
+import { founderPrice, FOUNDER_DISCOUNT, LIMITS, TERMS, termMonthly, termPrice, termSaving, type PlanId, type Term } from '../src/premium/plans';
 import { GIFT_DAYS, shareInvite, useRewards, type Rewards } from '../src/premium/rewards';
 import { PAYMENTS, useCancelPlan, usePlan, useSetAdminPreviewFree, useSetDiscreet, useSubscribe, type PaywallReason } from '../src/premium/store';
 import { useShopColors } from '../src/premium/shopColors';
@@ -41,6 +41,9 @@ export default function Premium() {
   const preview = useSetAdminPreviewFree();
   const rewards = useRewards();
   const rw = rewards.data;
+  // Founder price: −50 % for life while seats are left, or for a member who already holds one.
+  const founderOn = !!rw && (rw.founder || rw.founderSeatsLeft > 0);
+  const pay = (n: number) => (founderOn ? founderPrice(n) : n);
   const suggested: Paid = reason === 'discreet' || plan.data?.subscribed === 'plus' ? 'cercle' : 'plus';
   const [choice, setChoice] = useState<Paid>(suggested);
   const [term, setTerm] = useState<Term>('3m');
@@ -120,14 +123,15 @@ export default function Premium() {
                     <View accessibilityRole="radiogroup" style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
                       {TERMS.map((x) => (
                         <TermTile key={x} term={x} selected={term === x} onPress={() => setTerm(x)} popular={x === '3m'}
-                          price={money(termPrice(choice, x))} monthly={termMonthly(choice, x)} off={termSaving(choice, x)} money={money} wide={!isPhone} />
+                          price={money(pay(termPrice(choice, x)))} monthly={termMonthly(choice, x) == null ? null : pay(termMonthly(choice, x)!)} off={termSaving(choice, x)} money={money} wide={!isPhone}
+                          was={founderOn ? money(termMonthly(choice, x) ?? termPrice(choice, x)) : undefined} />
                       ))}
                     </View>
                     {rw && !rw.founder && rw.founderSeatsLeft > 0 ? (
                       <View accessible style={{ flexDirection: 'row', gap: space.sm, alignItems: 'flex-start', marginTop: space.sm, paddingHorizontal: space.xs }}>
                         <Icon name="sparkle" size={16} color={N.sand} />
                         <Text variant="caption" style={{ color: N.muted, flex: 1, fontSize: 13.5, lineHeight: 19 }}>
-                          {t('premium.founder.offer', { count: new Intl.NumberFormat(i18n.language).format(FOUNDER_SEATS), left: new Intl.NumberFormat(i18n.language).format(rw.founderSeatsLeft) })}
+                          {t('premium.founder.offer', { discount: FOUNDER_DISCOUNT, count: new Intl.NumberFormat(i18n.language).format(FOUNDER_SEATS), left: new Intl.NumberFormat(i18n.language).format(rw.founderSeatsLeft) })}
                         </Text>
                       </View>
                     ) : null}
@@ -165,7 +169,7 @@ export default function Premium() {
               </>
             ) : (
               <>
-                <SandButton label={t(`premium.ctaTerm.${term}`, { plan: t(`premium.plan.${choice}`), price: money(termPrice(choice, term)) })}
+                <SandButton label={t(`premium.ctaTerm.${term}`, { plan: t(`premium.plan.${choice}`), price: money(pay(termPrice(choice, term))) })}
                   onPress={buy} loading={subscribe.isPending} />
                 {subscribe.isError ? <Text variant="caption" style={{ color: N.danger, textAlign: 'center' }}>{t('premium.error')}</Text> : null}
                 <Text variant="caption" style={{ color: N.subtle, textAlign: 'center' }}>{t('premium.demoPayment')}</Text>
@@ -236,8 +240,10 @@ function TierCard({ id, recommended, focus }: { id: Paid; recommended: boolean; 
 }
 
 /** One length: its name, the price per month (or per week), the total, and the saving. */
-function TermTile({ term, selected, onPress, price, monthly, off, money, popular, wide }: {
+function TermTile({ term, selected, onPress, price, monthly, off, money, popular, wide, was }: {
   term: Term; selected: boolean; onPress: () => void; price: string; monthly: number | null; off: number; money: (n: number) => string; popular: boolean; wide: boolean;
+  /** Founder price: the usual price, struck through above the founder one. */
+  was?: string;
 }) {
   const { t } = useTranslation();
   const N = useShopColors();
@@ -245,7 +251,7 @@ function TermTile({ term, selected, onPress, price, monthly, off, money, popular
   const totalLine = term === '1w' ? t('premium.weekNote') : term === '1m' ? t('premium.monthNote') : t('premium.totalLine', { price });
   return (
     <Pressable onPress={onPress} accessibilityRole="radio" accessibilityState={{ selected }}
-      accessibilityLabel={`${t(`premium.term.${term}`)}, ${per}, ${totalLine}${off ? `, −${off} %` : ''}${popular ? `, ${t('premium.popular')}` : ''}`}
+      accessibilityLabel={`${t(`premium.term.${term}`)}, ${was ? `${t('premium.founder.was', { price: was })}, ` : ''}${per}, ${totalLine}${off ? `, −${off} %` : ''}${popular ? `, ${t('premium.popular')}` : ''}`}
       style={({ pressed }) => ({
         width: wide ? '23.5%' : '48.5%', flexGrow: 1, minHeight: 112, borderRadius: radius.lg, padding: space.md, gap: 4, justifyContent: 'space-between',
         borderWidth: selected ? 1.5 : 1, borderColor: selected ? N.sand : N.line, backgroundColor: selected ? N.cardOn : N.card,
@@ -260,6 +266,7 @@ function TermTile({ term, selected, onPress, price, monthly, off, money, popular
           </View>
         ) : null}
       </View>
+      {was ? <Text variant="caption" style={{ color: N.subtle, fontSize: 12.5, lineHeight: 16, textDecorationLine: 'line-through' }}>{was}</Text> : null}
       <Text style={{ color: N.text, fontFamily: fonts.bodySemibold, fontSize: 19, lineHeight: 24 }}>{per}</Text>
       <Text variant="caption" style={{ color: N.muted, fontSize: 12.5, lineHeight: 16 }}>{totalLine}</Text>
       {popular ? <Text variant="overline" style={{ color: N.sand, fontSize: 10.5 }}>{t('premium.popular')}</Text> : null}
