@@ -1,9 +1,11 @@
 import { useState } from 'react';
-import { Pressable, ScrollView, View } from 'react-native';
+import * as Location from 'expo-location';
+import { ActivityIndicator, Platform, Pressable, ScrollView, TextInput, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
-import { REGIONS } from '@kapara/config';
-import { hitSlop, radius, space } from '@kapara/design';
-import { browseStore, useBrowseRegion } from '../me/browse';
+import { REGIONS, type Region } from '@kapara/config';
+import { fonts, hitSlop, radius, space } from '@kapara/design';
+import { browseStore, recentCities, useBrowseRegion, useRecentCities } from '../me/browse';
+import { flagOf, groupByCountry, nearestCity, searchCities } from '../me/cities';
 import { cityOf } from '../me/identity';
 import { meStore } from '../me/store';
 import { canBrowseOtherCity } from '../premium/plans';
@@ -11,56 +13,91 @@ import { openPaywall, usePlan } from '../premium/store';
 import { useTheme } from '../theme';
 import { Icon } from './Icon';
 import { Sheet } from './Sheet';
-import { Text } from './Text';
+import { fontFor, Text } from './Text';
 
 /** Country name in the app's language, when the platform knows it. */
 function countryName(code: string, lang: string) {
   try { return new Intl.DisplayNames([lang], { type: 'region' }).of(code) ?? code; } catch { return code; }
 }
 
+type NearState = 'idle' | 'busy' | 'denied' | 'failed';
+
 /**
- * Choosing a city. Two different questions, never mixed:
+ * Choosing a city, redone on 04/12 after Hinge's "My neighborhood" and
+ * Tinder's Passport (Avishay: "le code de la ville doit être mieux fait"):
+ * a search field, "Near me" in one tap, the last cities picked, and every
+ * city grouped by country with its flag. Two different questions, never mixed:
  * - mode "home": where do I live? Part of the profile. Chosen freely at
  *   sign-up; changing it afterwards is Plus and Cercle (rule of 03/12, also
  *   enforced by the database, which answers "premium_required").
  * - mode "browse": which city does "Pour toi" show? One's own city is free;
  *   another city is Plus and Cercle (Avishay, 23/11): a locked city opens
  *   the offer page instead of being chosen.
- * No city is hard-coded: the list comes from REGIONS.
+ * No city is hard-coded: the list comes from REGIONS. The position used by
+ * "Near me" stays on the phone: only the nearest city is kept.
  */
 export function CitySheet({ visible, onClose, mode = 'browse' }: { visible: boolean; onClose: () => void; mode?: 'home' | 'browse' }) {
   const { t, i18n } = useTranslation();
   const { c } = useTheme();
   const { code: current, home } = useBrowseRegion();
+  const recent = useRecentCities();
   const plan = usePlan();
   const paid = plan.data ? canBrowseOtherCity(plan.data.plan, plan.data.isAdmin) : false;
   const onboarded = meStore.get().onboarded;
   const allowed = paid || (mode === 'home' && !onboarded);
   const selected = mode === 'home' ? home : current;
-  const cities = [...REGIONS].filter((r) => mode === 'home' || r.code !== home).sort((a, b) => cityOf(a.code).localeCompare(cityOf(b.code), i18n.language));
+  const [query, setQuery] = useState('');
+  const [near, setNear] = useState<NearState>('idle');
+  const lang = i18n.language;
+  const label = (r: Region) => ({ city: cityOf(r.code), country: countryName(r.country, lang) });
+  const homeRegion = REGIONS.find((r) => r.code === home);
+  const close = () => { setQuery(''); setNear('idle'); onClose(); };
+  const locked = (code: string) => !allowed && code !== home;
+
   const pick = (code: string) => {
+    if (locked(code)) { close(); openPaywall('otherCity'); return; }
+    if (code !== home) recentCities.add(code);
     if (mode === 'home') {
-      if (code !== home && !allowed) { onClose(); openPaywall('otherCity'); return; }
       if (code !== home) { meStore.set({ regionCode: code }); browseStore.set(null); }
-      onClose();
-      return;
+    } else {
+      browseStore.set(code === home ? null : code);
     }
-    if (code !== home && !allowed) { onClose(); openPaywall('otherCity'); return; }
-    browseStore.set(code === home ? null : code);
-    onClose();
+    close();
   };
-  const row = (code: string, city: string, country: string, i: number, hint?: string, locked?: boolean) => {
-    const on = code === selected;
+
+  const nearMe = async () => {
+    setNear('busy');
+    try {
+      const perm = await Location.requestForegroundPermissionsAsync();
+      if (!perm.granted) { setNear('denied'); return; }
+      const pos = await Location.getCurrentPositionAsync({ accuracy: Location.Accuracy.Low });
+      setNear('idle');
+      pick(nearestCity({ lat: pos.coords.latitude, lng: pos.coords.longitude }).region.code);
+    } catch {
+      setNear('failed');
+    }
+  };
+
+  const searching = query.trim().length > 0;
+  const found = searching ? searchCities(query, label) : [];
+  const recentRegions = recent.map((code) => REGIONS.find((r) => r.code === code)).filter((r): r is Region => !!r && r.code !== selected).slice(0, 4);
+  const listed = REGIONS.filter((r) => mode === 'home' || r.code !== home);
+  const groups = groupByCountry(listed, label, homeRegion?.country, lang);
+
+  const row = (r: Region, i: number, hint?: string) => {
+    const on = r.code === selected;
+    const { city, country } = label(r);
+    const lock = locked(r.code);
     return (
-      <Pressable key={code} onPress={() => pick(code)} accessibilityRole="radio" accessibilityState={{ checked: on }}
-        accessibilityLabel={`${city}, ${country}${locked ? `, ${t('browse.lockedHint')}` : ''}`}
+      <Pressable key={r.code} onPress={() => pick(r.code)} accessibilityRole="radio" accessibilityState={{ checked: on }}
+        accessibilityLabel={`${city}, ${country}${lock ? `, ${t('browse.lockedHint')}` : ''}`}
         style={({ pressed }) => ({ minHeight: hitSlop + 4, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.xs,
           borderTopWidth: i ? 1 : 0, borderTopColor: c.border, opacity: pressed ? 0.6 : 1 })}>
         <View style={{ flex: 1 }}>
           <Text variant={on ? 'bodyStrong' : 'body'} style={on ? { color: c.accent } : undefined}>{city}</Text>
-          <Text variant="caption" tone="textSubtle">{hint ?? country}</Text>
+          {hint ? <Text variant="caption" tone="textSubtle">{hint}</Text> : null}
         </View>
-        {on ? <Icon name="check" size={20} color={c.accent} /> : locked ? (
+        {on ? <Icon name="check" size={20} color={c.accent} /> : lock ? (
           <View style={{ paddingHorizontal: space.sm, paddingVertical: 2, borderRadius: radius.pill, backgroundColor: c.accentSoft }}>
             <Text variant="caption" tone="accent">{t('browse.locked')}</Text>
           </View>
@@ -68,22 +105,91 @@ export function CitySheet({ visible, onClose, mode = 'browse' }: { visible: bool
       </Pressable>
     );
   };
-  const homeRegion = REGIONS.find((r) => r.code === home);
+
+  const overline = (text: string, first?: boolean) => (
+    <Text variant="overline" tone="textSubtle" style={{ marginTop: first ? 0 : space.lg, marginBottom: space.xs }}>{text}</Text>
+  );
+
   return (
-    <Sheet visible={visible} onClose={onClose}>
+    <Sheet visible={visible} onClose={close}>
       <View style={{ gap: space.xs }}>
         <Text variant="heading" accessibilityRole="header">{t(mode === 'home' ? 'browse.homeTitle' : 'browse.title')}</Text>
         <Text variant="caption" tone="textMuted">{t(mode === 'home' ? 'browse.homeBody' : 'browse.body')}</Text>
       </View>
-      <ScrollView style={{ maxHeight: 440 }} accessibilityRole="radiogroup">
-        {mode === 'browse' && homeRegion ? (
-          <View style={{ marginBottom: space.md }}>
-            <Text variant="overline" tone="textSubtle">{t('browse.mine')}</Text>
-            {row(homeRegion.code, cityOf(homeRegion.code), countryName(homeRegion.country, i18n.language), 0, t('browse.mineHint'))}
-            <Text variant="overline" tone="textSubtle" style={{ marginTop: space.lg }}>{t('browse.others')}</Text>
-          </View>
+
+      {/* Search, as on Hinge: type a city or a country. */}
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.sm, minHeight: 48, borderRadius: radius.pill, borderWidth: 1,
+        borderColor: c.border, backgroundColor: c.surface, paddingHorizontal: space.lg }}>
+        <Icon name="pin" size={18} color={c.textMuted} />
+        <TextInput value={query} onChangeText={setQuery} placeholder={t('browse.search')} placeholderTextColor={c.textSubtle}
+          accessibilityLabel={t('browse.search')} autoCorrect={false} autoCapitalize="words" returnKeyType="search" selectionColor={c.accent}
+          onSubmitEditing={() => { if (found[0]) pick(found[0].code); }}
+          style={{ flex: 1, minHeight: 46, color: c.text, fontFamily: fontFor(fonts.body), fontSize: 16,
+            ...(Platform.OS === 'web' ? ({ outlineStyle: 'none' } as object) : {}) }} />
+        {searching ? (
+          <Pressable onPress={() => setQuery('')} accessibilityRole="button" accessibilityLabel={t('browse.clear')} hitSlop={12}>
+            <Icon name="close" size={18} color={c.textMuted} />
+          </Pressable>
         ) : null}
-        {cities.map((r, i) => row(r.code, cityOf(r.code), countryName(r.country, i18n.language), i, undefined, !allowed && r.code !== home))}
+      </View>
+
+      <ScrollView style={{ maxHeight: 440 }} accessibilityRole="radiogroup" keyboardShouldPersistTaps="handled">
+        {searching ? (
+          found.length ? found.map((r, i) => row(r, i, `${flagOf(r.country)} ${label(r).country}`)) : (
+            <View style={{ paddingVertical: space.lg, gap: space.xs }}>
+              <Text variant="bodyStrong">{t('browse.noResult', { query: query.trim() })}</Text>
+              <Text variant="caption" tone="textMuted">{t('browse.noResultBody')}</Text>
+            </View>
+          )
+        ) : (
+          <>
+            {/* Near me, in one tap (Tinder Passport, Hinge's compass). */}
+            <Pressable onPress={nearMe} disabled={near === 'busy'} accessibilityRole="button" accessibilityLabel={t('browse.nearMe')}
+              style={({ pressed }) => ({ minHeight: hitSlop + 4, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.xs, opacity: pressed ? 0.6 : 1 })}>
+              <View style={{ width: 32, height: 32, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: c.accentSoft }}>
+                {near === 'busy' ? <ActivityIndicator size="small" color={c.accent} /> : <Icon name="pin" size={16} color={c.accent} />}
+              </View>
+              <View style={{ flex: 1 }}>
+                <Text variant="bodyStrong" tone="accent">{t('browse.nearMe')}</Text>
+                <Text variant="caption" tone={near === 'denied' || near === 'failed' ? 'danger' : 'textSubtle'}>
+                  {t(near === 'denied' ? 'browse.nearMeDenied' : near === 'failed' ? 'browse.nearMeFailed' : 'browse.nearMeHint')}
+                </Text>
+              </View>
+            </Pressable>
+
+            {mode === 'browse' && homeRegion ? (
+              <View>
+                {overline(t('browse.mine'))}
+                {row(homeRegion, 0, t('browse.mineHint'))}
+              </View>
+            ) : null}
+
+            {recentRegions.length ? (
+              <View>
+                {overline(t('browse.recent'))}
+                <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
+                  {recentRegions.map((r) => (
+                    <Pressable key={r.code} onPress={() => pick(r.code)} accessibilityRole="button"
+                      accessibilityLabel={`${label(r).city}${locked(r.code) ? `, ${t('browse.lockedHint')}` : ''}`}
+                      style={({ pressed }) => ({ minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: space.md,
+                        borderRadius: radius.pill, borderWidth: 1, borderColor: c.border, opacity: pressed ? 0.6 : 1 })}>
+                      <Text variant="body">{flagOf(r.country)}</Text>
+                      <Text variant="body">{label(r).city}</Text>
+                      {locked(r.code) ? <Icon name="lock" size={12} color={c.accent} /> : null}
+                    </Pressable>
+                  ))}
+                </View>
+              </View>
+            ) : null}
+
+            {groups.map((g) => (
+              <View key={g.country}>
+                {overline(`${flagOf(g.country)}  ${g.name}`)}
+                {g.cities.map((r, i) => row(r, i))}
+              </View>
+            ))}
+          </>
+        )}
       </ScrollView>
     </Sheet>
   );
