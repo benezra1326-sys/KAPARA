@@ -40,9 +40,14 @@ export interface PlanLimits {
   directMessages: boolean;
 }
 
+/**
+ * Free is generous on purpose (Avishay, 04/12: "well over 20 actions"): 30
+ * reactions a day (Hinge gives about 8, Bumble about 25), 12 profiles, the 5
+ * latest Croisés. Same values as the `plans` table in the Supabase base.
+ */
 export const LIMITS: Record<PlanId, PlanLimits> = {
-  free: { likesPerDay: 10, picksPerDay: 8, liveCallsPerDay: null, seeLikes: false, rewind: false, discreet: false, liveFilters: false, otherCity: false, crossedVisible: 3, directMessages: false },
-  plus: { likesPerDay: 60, picksPerDay: 20, liveCallsPerDay: null, seeLikes: true, rewind: true, discreet: false, liveFilters: true, otherCity: true, crossedVisible: 7, directMessages: true },
+  free: { likesPerDay: 30, picksPerDay: 12, liveCallsPerDay: null, seeLikes: false, rewind: false, discreet: false, liveFilters: false, otherCity: false, crossedVisible: 5, directMessages: false },
+  plus: { likesPerDay: 100, picksPerDay: 25, liveCallsPerDay: null, seeLikes: true, rewind: true, discreet: false, liveFilters: true, otherCity: true, crossedVisible: 10, directMessages: true },
   cercle: { likesPerDay: null, picksPerDay: 40, liveCallsPerDay: null, seeLikes: true, rewind: true, discreet: true, liveFilters: true, otherCity: true, crossedVisible: null, directMessages: true },
 };
 

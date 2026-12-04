@@ -9,7 +9,7 @@ import type { CallState } from '@kapara/shared';
 export interface DemoPick { key: string; reasons: { key: string; params?: Record<string, string> }[] }
 
 /**
- * "Pour toi": a finite daily selection (RULES.dailyPicks = 8), each one explained.
+ * "Pour toi": a finite daily selection (RULES.dailyPicks = 12), each one explained.
  * Reason keys and params use the API format (apps/api/src/discovery/scoring.ts).
  */
 export const DEMO_PICKS_PLAN: DemoPick[] = [

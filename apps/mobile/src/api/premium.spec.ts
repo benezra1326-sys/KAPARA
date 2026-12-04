@@ -3,9 +3,10 @@ import { test } from 'node:test';
 import { canFilterLive, isQuotaError, LIMITS, planFor, PRICES, remaining, saving, total } from '../premium/plans';
 import { CREDIT_PACKS, creditSaving, DIRECT_MESSAGE_COST, directIncluded, isNoCreditError } from '@kapara/config';
 
-test('free plan: 10 reactions a day, then nothing left; Live never capped', () => {
-  assert.equal(remaining(LIMITS.free, { like: 0, liveCall: 0 }, 'like'), 10);
-  assert.equal(remaining(LIMITS.free, { like: 25, liveCall: 0 }, 'like'), 0);
+test('free plan: 30 reactions a day, then nothing left; Live never capped', () => {
+  assert.equal(remaining(LIMITS.free, { like: 0, liveCall: 0 }, 'like'), 30);
+  assert.equal(remaining(LIMITS.free, { like: 30, liveCall: 0 }, 'like'), 0);
+  assert.ok(LIMITS.free.likesPerDay! > 20, 'free must get well over 20 actions (Avishay, 04/12)');
   assert.equal(remaining(LIMITS.free, { like: 0, liveCall: 99 }, 'liveCall'), null);
 });
 

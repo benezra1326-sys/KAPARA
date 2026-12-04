@@ -79,7 +79,7 @@ export const RULES = {
   /** A profile shown in "Pour toi" is not shown again for this many days (unless nothing else is left). */
   picksCooldownDays: 14,
   /** "Pour toi": curated daily selection instead of infinite swipe. */
-  dailyPicks: 8,
+  dailyPicks: 12,
   /** Live presence expires without heartbeat. */
   livePresenceTtlSeconds: 90,
   liveInviteTtlSeconds: 60,

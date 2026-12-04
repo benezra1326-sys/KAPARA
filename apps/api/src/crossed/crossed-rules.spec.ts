@@ -17,9 +17,9 @@ test('privacy rules stay strict', () => {
   assert.ok(RULES.crossedSensitiveZoneMeters > RULES.crossedRadiusMeters);
 });
 
-test('Croisés per plan: 3 latest free, 7 with Plus, everyone with Cercle', () => {
-  assert.equal(LIMITS.free.crossedVisible, 3);
-  assert.equal(LIMITS.plus.crossedVisible, 7);
+test('Croisés per plan: 5 latest free, 10 with Plus, everyone with Cercle', () => {
+  assert.equal(LIMITS.free.crossedVisible, 5);
+  assert.equal(LIMITS.plus.crossedVisible, 10);
   assert.equal(LIMITS.cercle.crossedVisible, null);
   assert.equal(crossedVisible('free', true), null);
   assert.equal(planFor('crossed', 'free'), 'plus');
