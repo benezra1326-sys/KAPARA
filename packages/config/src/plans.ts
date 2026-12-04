@@ -51,10 +51,14 @@ export const LIMITS: Record<PlanId, PlanLimits> = {
   cercle: { likesPerDay: null, picksPerDay: 40, liveCallsPerDay: null, seeLikes: true, rewind: true, discreet: true, liveFilters: true, otherCity: true, crossedVisible: null, directMessages: true },
 };
 
-/** Monthly price in euros for each commitment (total = monthly × months). */
+/**
+ * Monthly price in euros for each commitment (total = monthly × months).
+ * Grid set by Avishay on 04/12: Plus 9,99 the week and about 24 the month,
+ * Cercle in the forties; 3 and 6 months bring the monthly price down.
+ */
 export const PRICES: Record<Exclude<PlanId, 'free'>, Record<Months, number>> = {
-  plus: { 1: 12.99, 3: 10.49, 6: 8.99 },
-  cercle: { 1: 24.99, 3: 19.99, 6: 16.99 },
+  plus: { 1: 23.99, 3: 17.99, 6: 13.99 },
+  cercle: { 1: 44.99, 3: 32.99, 6: 24.99 },
 };
 
 export const PLAN_ORDER: PlanId[] = ['free', 'plus', 'cercle'];
@@ -71,8 +75,8 @@ export const TERMS: Term[] = ['1w', '1m', '3m', '6m'];
 /** Months covered by each length (the week is 0: it is counted in days). */
 export const TERM_MONTHS: Record<Term, 0 | Months> = { '1w': 0, '1m': 1, '3m': 3, '6m': 6 };
 
-/** Price of one week, in euros (proposal, to validate). */
-export const WEEK_PRICES: Record<Exclude<PlanId, 'free'>, number> = { plus: 5.99, cercle: 11.99 };
+/** Price of one week, in euros (Avishay, 04/12: Plus 9,99 the week). */
+export const WEEK_PRICES: Record<Exclude<PlanId, 'free'>, number> = { plus: 9.99, cercle: 17.99 };
 
 /** Total charged for a length, in euros. */
 export const termPrice = (plan: Exclude<PlanId, 'free'>, term: Term) => {

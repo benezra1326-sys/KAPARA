@@ -36,9 +36,9 @@ test('the paywall suggests the cheapest plan that answers the need', () => {
 });
 
 test('prices: longer commitments cost less per month', () => {
-  assert.equal(total('plus', 3), 31.47);
-  assert.equal(PRICES.plus[1], 12.99);
-  assert.equal(PRICES.cercle[1], 24.99);
+  assert.equal(total('plus', 3), 53.97);
+  assert.equal(PRICES.plus[1], 23.99);
+  assert.equal(PRICES.cercle[1], 44.99);
   assert.equal(saving('plus', 1), 0);
   assert.ok(saving('cercle', 6) > saving('cercle', 3));
 });
@@ -78,6 +78,7 @@ test('Hinge-style lengths: one week, one, three, six months, cheaper per month t
     // A week is a trial: dearer per day than a month.
     assert.ok(termPrice(p, '1w') / 7 > termPrice(p, '1m') / 30);
   }
-  assert.equal(termPrice('plus', '1m'), 12.99);
-  assert.equal(termPrice('cercle', '3m'), 59.97);
+  assert.equal(termPrice('plus', '1m'), 23.99);
+  assert.equal(termPrice('plus', '1w'), 9.99);
+  assert.equal(termPrice('cercle', '3m'), 98.97);
 });

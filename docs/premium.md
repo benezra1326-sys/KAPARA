@@ -7,17 +7,21 @@ Ce qui est limité, **par jour** (remise à zéro à minuit, heure locale du mem
 
 | | Gratuit | Plus | Cercle |
 |---|---|---|---|
-| Réactions par jour | 20 | 60 | illimitées |
-| Profils par jour dans Pour toi | 8 | 20 | 40 |
+| Réactions par jour | 30 | 100 | illimitées |
+| Profils par jour dans Pour toi | 12 | 25 | 40 |
+| Croisés visibles | 5 derniers | 10 derniers | tous |
 | Live : choisir le sexe et la ville | non (hasard, monde entier) | oui | oui |
 | Voir qui vous a remarqué | nombre seulement | oui | oui |
 | Revenir sur un profil passé | non | oui | oui |
 | Mode discret (visible seulement des personnes remarquées) | non | non | oui |
-| Prix par mois (1 / 3 / 6 mois) | 0 € | 12,99 / 10,49 / 8,99 € | 24,99 / 19,99 / 16,99 € |
+| Prix d'une semaine | 0 € | 9,99 € | 17,99 € |
+| Prix par mois (1 / 3 / 6 mois) | 0 € | 23,99 / 17,99 / 13,99 € | 44,99 / 32,99 / 24,99 € |
 
 Le Live est gratuit et illimité pour tous, en appariement aléatoire mondial. Choisir le sexe et la ville est inclus dans Plus et Cercle, pour tout le monde sans exception selon le sexe (`can_filter_live()`, choix d'Avishay du 23/11 : un prix selon le sexe pose un risque juridique dans l'UE).
 
 L'administrateur (Avishay) a tout, sans limite.
+
+Grille fixée par Avishay le 04/12 : Plus 9,99 € la semaine et environ 24 € le mois, Cercle dans les 40 € le mois. Les 1000 premiers abonnés gardent ce prix à vie (prix fondateur).
 
 ## Où c'est appliqué
 - **Base Supabase** (`supabase/migrations/20261123130000_motek_premium.sql`) : table `plans`, formule sur `members` (`plan`, `plan_until`, `plan_source`, `timezone`), compteurs `usage_daily`. Une réaction au-delà de la limite est refusée par la base (`quota_exceeded`), « Pour toi » est coupé à la taille de la formule, `likes_inbox()` ne renvoie les profils qu'à Plus et Cercle, le mode discret est appliqué dans `visible_members()`. Un membre ne peut pas écrire sa formule lui-même.
