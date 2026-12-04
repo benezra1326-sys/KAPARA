@@ -18,8 +18,8 @@ import { Text } from './Text';
 
 type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>['tabBar']>>[0];
 
-/** Croisés lives inside « Pour toi » (Sélection · Croisés): no tab of its own. */
-const HIDDEN = new Set(['croises']);
+/** Routes kept out of the bar (none today: Croisés has its own tab again, Avishay 4/12). */
+const HIDDEN = new Set<string>();
 /** Height the floating phone bar takes at the bottom of the screen. */
 export const phoneNavSpace = (bottomInset: number) => space.sm + 62 + Math.max(bottomInset, space.md);
 
@@ -27,7 +27,7 @@ export const phoneNavSpace = (bottomInset: number) => space.sm + 62 + Math.max(b
 export const TAB_ICONS: Record<string, IconName> = { croises: 'crossed', index: 'forYou', live: 'live', messages: 'messages', moi: 'me' };
 
 /**
- * Main navigation, four tabs. Phone: a light floating bar with icons and
+ * Main navigation, five tabs. Phone: a light floating bar with icons and
  * labels; on « Pour toi » it turns to frosted glass over the photo. A small
  * amber line springs to the open tab. Tablet: a bar with labels beside
  * icons, centred. Desktop: a sidebar with the wordmark.
