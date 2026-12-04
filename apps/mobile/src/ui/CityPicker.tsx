@@ -11,6 +11,7 @@ import { meStore } from '../me/store';
 import { canBrowseOtherCity } from '../premium/plans';
 import { openPaywall, usePlan } from '../premium/store';
 import { useTheme } from '../theme';
+import { showDialog } from './Dialog';
 import { Icon } from './Icon';
 import { Sheet } from './Sheet';
 import { fontFor, Text } from './Text';
@@ -27,12 +28,12 @@ type NearState = 'idle' | 'busy' | 'denied' | 'failed';
  * Tinder's Passport (Avishay: "le code de la ville doit être mieux fait"):
  * a search field, "Near me" in one tap, the last cities picked, and every
  * city grouped by country with its flag. Two different questions, never mixed:
- * - mode "home": where do I live? Part of the profile. Chosen freely at
- *   sign-up; changing it afterwards is Plus and Cercle (rule of 03/12, also
- *   enforced by the database, which answers "premium_required").
+ * - mode "home": where do I live? Part of the profile. Free to change, any
+ *   time, for everyone (Avishay, 04/12; the database no longer refuses it).
  * - mode "browse": which city does "Pour toi" show? One's own city is free;
- *   another city is Plus and Cercle (Avishay, 23/11): a locked city opens
- *   the offer page instead of being chosen.
+ *   looking at another city without moving is Plus and Cercle (Avishay,
+ *   23/11). On the free plan, picking another city asks: make it my city
+ *   (free) or look at it with Plus.
  * No city is hard-coded: the list comes from REGIONS. The position used by
  * "Near me" stays on the phone: only the nearest city is kept.
  */
@@ -43,8 +44,8 @@ export function CitySheet({ visible, onClose, mode = 'browse' }: { visible: bool
   const recent = useRecentCities();
   const plan = usePlan();
   const paid = plan.data ? canBrowseOtherCity(plan.data.plan, plan.data.isAdmin) : false;
-  const onboarded = meStore.get().onboarded;
-  const allowed = paid || (mode === 'home' && !onboarded);
+  // One's own city is free to change, any time (Avishay, 04/12). Only looking at another city is paid.
+  const allowed = paid || mode === 'home';
   const selected = mode === 'home' ? home : current;
   const [query, setQuery] = useState('');
   const [near, setNear] = useState<NearState>('idle');
@@ -55,7 +56,16 @@ export function CitySheet({ visible, onClose, mode = 'browse' }: { visible: bool
   const locked = (code: string) => !allowed && code !== home;
 
   const pick = (code: string) => {
-    if (locked(code)) { close(); openPaywall('otherCity'); return; }
+    if (locked(code)) {
+      // Free plan in "Pour toi": make this city one's own (free), or look at it without moving (Plus).
+      const city = cityOf(code);
+      showDialog(city, t('browse.choiceBody', { city, home: cityOf(home) }), [
+        { text: t('browse.makeHome', { city }), onPress: () => { recentCities.add(code); meStore.set({ regionCode: code }); browseStore.set(null); close(); } },
+        { text: t('browse.lookWithPlus'), onPress: () => { close(); openPaywall('otherCity'); } },
+        { text: t('ui.cancel'), style: 'cancel' },
+      ]);
+      return;
+    }
     if (code !== home) recentCities.add(code);
     if (mode === 'home') {
       if (code !== home) { meStore.set({ regionCode: code }); browseStore.set(null); }
@@ -87,21 +97,16 @@ export function CitySheet({ visible, onClose, mode = 'browse' }: { visible: bool
   const row = (r: Region, i: number, hint?: string) => {
     const on = r.code === selected;
     const { city, country } = label(r);
-    const lock = locked(r.code);
     return (
       <Pressable key={r.code} onPress={() => pick(r.code)} accessibilityRole="radio" accessibilityState={{ checked: on }}
-        accessibilityLabel={`${city}, ${country}${lock ? `, ${t('browse.lockedHint')}` : ''}`}
+        accessibilityLabel={`${city}, ${country}`}
         style={({ pressed }) => ({ minHeight: hitSlop + 4, flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: space.xs,
           borderTopWidth: i ? 1 : 0, borderTopColor: c.border, opacity: pressed ? 0.6 : 1 })}>
         <View style={{ flex: 1 }}>
           <Text variant={on ? 'bodyStrong' : 'body'} style={on ? { color: c.accent } : undefined}>{city}</Text>
           {hint ? <Text variant="caption" tone="textSubtle">{hint}</Text> : null}
         </View>
-        {on ? <Icon name="check" size={20} color={c.accent} /> : lock ? (
-          <View style={{ paddingHorizontal: space.sm, paddingVertical: 2, borderRadius: radius.pill, backgroundColor: c.accentSoft }}>
-            <Text variant="caption" tone="accent">{t('browse.locked')}</Text>
-          </View>
-        ) : null}
+        {on ? <Icon name="check" size={20} color={c.accent} /> : null}
       </Pressable>
     );
   };
@@ -170,12 +175,11 @@ export function CitySheet({ visible, onClose, mode = 'browse' }: { visible: bool
                 <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: space.sm }}>
                   {recentRegions.map((r) => (
                     <Pressable key={r.code} onPress={() => pick(r.code)} accessibilityRole="button"
-                      accessibilityLabel={`${label(r).city}${locked(r.code) ? `, ${t('browse.lockedHint')}` : ''}`}
+                      accessibilityLabel={label(r).city}
                       style={({ pressed }) => ({ minHeight: 40, flexDirection: 'row', alignItems: 'center', gap: 6, paddingHorizontal: space.md,
                         borderRadius: radius.pill, borderWidth: 1, borderColor: c.border, opacity: pressed ? 0.6 : 1 })}>
                       <Text variant="body">{flagOf(r.country)}</Text>
                       <Text variant="body">{label(r).city}</Text>
-                      {locked(r.code) ? <Icon name="lock" size={12} color={c.accent} /> : null}
                     </Pressable>
                   ))}
                 </View>
