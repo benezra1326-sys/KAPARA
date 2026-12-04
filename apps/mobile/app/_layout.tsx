@@ -26,6 +26,7 @@ import { CONFIG_BLOCKED } from '../src/env';
 import { ConfigError } from '../src/ui/EnvBadge';
 import { DialogHost } from '../src/ui/Dialog';
 import { MatchHost } from '../src/social/MatchMoment';
+import { NoScreenshots } from '../src/safety/NoScreenshots';
 
 void SplashScreen.preventAutoHideAsync();
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, staleTime: 60_000 } } });
@@ -82,6 +83,7 @@ function Root() {
       </Stack>
       <DialogHost />
       <MatchHost />
+      <NoScreenshots />
     </LiveProvider>
     </NavThemeProvider>
   );

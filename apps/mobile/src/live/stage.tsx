@@ -47,7 +47,7 @@ export function DemoStage({ peer, videoOn, cameraOn, top }: { peer: LiveMember; 
   );
 }
 
-export type MediaIssue = 'mic_denied' | 'camera_denied' | 'connect_failed' | 'needs_dev_build' | 'web_unsupported';
+export type MediaIssue = 'mic_denied' | 'camera_denied' | 'camera_blocked' | 'connect_failed' | 'needs_dev_build' | 'web_unsupported';
 
 export interface CallMediaProps {
   peer: LiveMember;
