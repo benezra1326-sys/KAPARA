@@ -46,13 +46,11 @@ export default {
     me: 'Moi',
   },
   story: {
-    selection: 'Sélection',
     pageOf: 'page {{current}} sur {{total}}',
     hint: 'Touchez à droite pour la suite, à gauche pour revenir. Glissez vers la droite pour aimer, vers la gauche pour passer.',
     like: 'J’aime',
     likeA11y: 'J’aime {{name}}',
     about: 'En quelques mots',
-    switchA11y: 'Sélection du jour ou Croisés',
   },
   common: {
     demoBadge: 'Profil de démonstration',

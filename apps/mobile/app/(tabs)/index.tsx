@@ -16,7 +16,6 @@ import { useTheme } from '../../src/theme';
 import { Button, CityButton, CitySheet, EmptyState, Screen, Text, useLayout } from '../../src/ui';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { StoryCard } from '../../src/ui/StoryCard';
-import { ForYouSwitch } from '../../src/ui/ForYouSwitch';
 import { phoneNavSpace } from '../../src/ui/AppNav';
 import { AfterLikeBar, sentNotice, useQuickLike } from '../../src/social/QuickLike';
 
@@ -106,7 +105,6 @@ export default function ForYou() {
 
   if (!rec) return (
     <Screen title={t('forYou.title')} subtitle={date} right={<CityButton />}>
-      <View style={{ paddingHorizontal: space.xl, marginBottom: space.lg }}><ForYouSwitch active="selection" /></View>
       {notice ? <Text variant="label" tone="live" style={{ marginHorizontal: space.xl, marginBottom: space.lg }} accessibilityLiveRegion="polite">{notice}</Text> : null}
       <AfterLikeBarPanel quick={quick} />
       <Animated.View entering={FadeIn.duration(420)}>
@@ -124,8 +122,7 @@ export default function ForYou() {
   const frame = isPhone ? { position: 'absolute' as const, top: 0, left: 0, right: 0, bottom: 0 }
     : { width: Math.min(440, width - 48), height: Math.min(880, height - 48), borderRadius: 36, overflow: 'hidden' as const, alignSelf: 'center' as const };
   const topBar = (
-    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: space.md }}>
-      <ForYouSwitch active="selection" onPhoto />
+    <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-end', gap: space.md }}>
       <CityButton onPhoto />
     </View>
   );
